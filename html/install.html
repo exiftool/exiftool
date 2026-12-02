@@ -245,7 +245,8 @@ useful because it runs a full suite of tests to verify that ExifTool is working
 properly on your system.  The "<code>sudo make install</code>" command requires
 that you have su access, and will prompt for your password.  This will make
 ExifTool and its documentation accessible to all users on your system. If you
-don't have su access, you can run ExifTool in your own account by moving
+don't have su access, you can <a href="#install_Unix_local">install ExifTool for
+your account</a>, or run it without installing by moving
 "<code>exiftool</code>" and its "<code>lib</code>" directory to any convenient
 location, preferably somewhere in your PATH.)</span></li>
 </ol>
@@ -260,6 +261,23 @@ perldoc Image::ExifTool::TagNames
 man Image::ExifTool
 man Image::ExifTool::TagNames
 </pre></blockquote>
+
+<h3><a name="install_Unix_local">Installing without root access</a></h3>
+<p>To install the Perl distribution for your account, run these commands from
+the unpacked distribution directory:</p>
+<pre class='code'>
+    perl Makefile.PL INSTALL_BASE="$HOME/.local"
+    make test
+    make install
+    export PATH="$HOME/.local/bin:$PATH"
+    export PERL5LIB="$HOME/.local/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+    exiftool -ver
+</pre>
+<p><code>PATH</code> selects the installed command, and <code>PERL5LIB</code>
+lets Perl find its modules. Set both in each shell where you use this
+installation, or add the two <code>export</code> lines to your shell's startup
+file. If you choose a different <code>INSTALL_BASE</code>, use that path in both
+lines.</p>
 
 <h3><a name="uninstall_Unix">Uninstalling</a></h3>
 <ol type='i'>

@@ -1,10 +1,10 @@
-[ExifTool, ExifTool, ExifTool] ExifToolVersion - ExifTool Version Number: 13.61
+[ExifTool, ExifTool, ExifTool] ExifToolVersion - ExifTool Version Number: 13.65
 [File, System, Other] FileName - File Name: CanonRaw_9_failed.cr3
 [File, System, Other] Directory - Directory: t
 [File, System, Other] FileSize - File Size: 53 kB
-[File, System, Time] FileModifyDate - File Modification Date/Time: 2026:11:03 15:17:47-05:00
-[File, System, Time] FileAccessDate - File Access Date/Time: 2026:11:03 15:17:47-05:00
-[File, System, Time] FileInodeChangeDate - File Inode Change Date/Time: 2026:11:03 15:17:47-05:00
+[File, System, Time] FileModifyDate - File Modification Date/Time: 2026:11:20 11:48:35-05:00
+[File, System, Time] FileAccessDate - File Access Date/Time: 2026:11:20 11:48:35-05:00
+[File, System, Time] FileInodeChangeDate - File Inode Change Date/Time: 2026:11:20 11:48:35-05:00
 [File, System, Other] FilePermissions - File Permissions: -rw-r--r--
 [File, File, Other] FileType - File Type: CR3
 [File, File, Other] FileTypeExtension - File Type Extension: cr3
@@ -342,10 +342,28 @@
 [MakerNotes, Canon, Camera] 16441 - Canon 0x4039: 59 127 103 159 107 245 213 225 182 12 162 178 240 81 160 41
 [MakerNotes, Canon, Camera] 16444 - Canon 0x403c: 12 1 24
 [MakerNotes, Canon, Preview] THMB - Thumbnail Image: (Binary data 28 bytes)
+[MakerNotes, Track2, Image] 4 - CMP1 Version: 0100
 [MakerNotes, Track2, Image] 8 - Image Width: 1624
-[MakerNotes, Track2, Image] 10 - Image Height: 1080
-[MakerNotes, Track3, Image] 8 - Image Width: 3144
-[MakerNotes, Track3, Image] 10 - Image Height: 4056
+[MakerNotes, Track2, Image] 12 - Image Height: 1080
+[MakerNotes, Track2, Image] 16 - Tile Width: 1624
+[MakerNotes, Track2, Image] 20 - Tile Height: 1080
+[MakerNotes, Track2, Image] 24 - Stored Bit Depth: 14
+[MakerNotes, Track2, Image] 25 - Num Planes: 4
+[MakerNotes, Track2, Image] 25.1 - CFA Layout: GRBG
+[MakerNotes, Track2, Image] 26 - Encoding Type: Raw/craw
+[MakerNotes, Track2, Image] 26.1 - Wavelet Levels: 0
+[MakerNotes, Track2, Image] 2 - Image Dimensions: 1624x1080
+[MakerNotes, Track3, Image] 4 - CMP1 Version: 0100
+[MakerNotes, Track3, Image] 8 - Image Width: 6288
+[MakerNotes, Track3, Image] 12 - Image Height: 4056
+[MakerNotes, Track3, Image] 16 - Tile Width: 3144
+[MakerNotes, Track3, Image] 20 - Tile Height: 4056
+[MakerNotes, Track3, Image] 24 - Stored Bit Depth: 14
+[MakerNotes, Track3, Image] 25 - Num Planes: 4
+[MakerNotes, Track3, Image] 25.1 - CFA Layout: RGGB
+[MakerNotes, Track3, Image] 26 - Encoding Type: Raw/craw
+[MakerNotes, Track3, Image] 26.1 - Wavelet Levels: 0
+[MakerNotes, Track3, Image] 2 - Image Dimensions: 6288x4056
 [MakerNotes, Track4, Time] 1 - Time Stamp: 2018:02:21 12:08:56.21
 [MakerNotes, Track4, Image] 0 - Focal Length: 15.0 mm
 [MakerNotes, Track4, Image] 0 - F Number: 3.5
@@ -607,7 +625,7 @@
 [EXIF, ExifIFD, Image] 42037 - Lens Serial Number: 0000000000
 [EXIF, GPS, Location] 0 - GPS Version ID: 2.3.0.0
 [EXIF, ExifIFD, Camera] 41990 - Scene Capture Type: Standard
-[XMP, XMP-x, Document] xmptk - XMP Toolkit: Image::ExifTool 13.61
+[XMP, XMP-x, Document] xmptk - XMP Toolkit: Image::ExifTool 13.65
 [XMP, XMP-dc, Image] subject - Subject: CR3 test
 [XMP, XMP-exif, Image] ExposureBiasValue - Exposure Compensation: -1.3
 [XMP, XMP-xmp, Image] Rating - Rating: 0

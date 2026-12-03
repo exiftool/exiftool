@@ -4,10 +4,13 @@
 # Description:  Read Motion Industry Standards Board metadata
 #
 # Revisions:    2022/10/08 - P. Harvey Created
+#               2026/12/02 - PH Update to ST0601.19 and support BER-OID tag ID's and IMAPB values
 #
 # References: 1) https://dokumen.tips/documents/nato-standardization-agreement-stanag-4609-ed-3.html
 #             2) https://upload.wikimedia.org/wikipedia/commons/1/19/MISB_Standard_0601.pdf
 #             3) https://dokumen.tips/documents/misb-st-010211-standard-security-metadata-universal-standard-describes-the-use.html
+#             4) https://github.com/raytheonbbn/tak-video-restreamer/blob/main/shared/klv.py
+#             5) https://docs.rs/misb/latest/src/misb/st0601.rs.html
 #------------------------------------------------------------------------------
 
 package Image::ExifTool::MISB;
@@ -16,7 +19,7 @@ use strict;
 use vars qw($VERSION);
 use Image::ExifTool qw(:DataAccess :Utils);
 
-$VERSION = '1.00';
+$VERSION = '1.01';
 
 sub ProcessKLV($$$);
 
@@ -27,32 +30,48 @@ my %timeInfo = (
     PrintConv => '$self->ConvertDateTime($val)',
 );
 my %latInfo = (
-    Format => 'int32s',
-    ValueConv => '$val * 90 / 0x7fffffff',
+    Signed => 1,
+    Min => -90, Max => 90,
     PrintConv => 'Image::ExifTool::GPS::ToDMS($self, $val, 1, "N")',
 );
 my %lonInfo = (
-    Format => 'int32s',
-    ValueConv => '$val * 180 / 0x7fffffff',
+    Signed => 1,
+    Min => -180, Max => 180,
     PrintConv => 'Image::ExifTool::GPS::ToDMS($self, $val, 1, "E")',
 );
 my %altInfo = (
     Format => 'int16u',
-    ValueConv => '$val * 19900 / 0xffff - 900',
+    Min => -900, Max => 19000,
     PrintConv => 'sprintf("%.2f m", $val)',
 );
 
 # default format based on size of unknown KLV information
-my %defaultFormat = (
+my %defFormat = (
     1 => 'int8u',
     2 => 'int16u',
     4 => 'int32u',
     8 => 'int64u',
 );
+my %defSigned = (
+    1 => 'int8s',
+    2 => 'int16s',
+    4 => 'int32s',
+    8 => 'int64s',
+);
+
+# ranges of standard MISB integers
+my %stdRng = (
+    int8u  => [ 0, 0xff ],
+    int16u => [ 0, 0xffff ],
+    int32u => [ 0, 0xffffffff ],
+    int8s  => [ -127, 127 ],
+    int16s => [ -32767, 32767 ],
+    int32s => [ -2147483647, 2147483647 ],
+);
 
 %Image::ExifTool::MISB::Main = (
     GROUPS => { 0 => 'MISB', 1 => 'MISB', 2 => 'Other' },
-    VARS => { LONG_TAGS => 2 },
+    VARS => { LONG_TAGS => 2, NO_LOOKUP => 1 },
     NOTES => q{
         These tags are extracted from STANAG-4609 MISB (Motion Industry Standards
         Board) KLV-format metadata in M2TS videos.
@@ -82,55 +101,59 @@ my %defaultFormat = (
 %Image::ExifTool::MISB::UASDatalink = (
     GROUPS => { 0 => 'MISB', 1 => 'MISB', 2 => 'Location' },
     PROCESS_PROC => \&ProcessKLV,
-    NOTES => 'Tags extracted from the MISB ST 0601.11 UAS Datalink local set.',
-    1  => { Name => 'Checksum',                 Format => 'int16u' },
+    VARS => { ID_FMT => 'dec', NO_LOOKUP => 1 },
+    NOTES => 'Tags extracted from the MISB ST 0601.19 UAS Datalink local set.',
+#
+# Note: Tags without a Format default to unsigned integer of the stored length,
+#       or signed if the "Signed" flag is set
+#
+    1  => 'Checksum',
     2  => { Name => 'GPSDateTime',              %timeInfo },
     3  => { Name => 'MissionID',                Format => 'string' },
     4  => { Name => 'TailNumber',               Format => 'string' },
-    5  => { Name => 'GPSTrack',                 Format => 'int16u', ValueConv => '$val * 360 / 0xffff' },
-    6  => { Name => 'PitchAngle',               Format => 'int16s', ValueConv => '$val * 20 / 0x7fff' },
-    7  => { Name => 'RollAngle',                Format => 'int16s', ValueConv => '$val * 50 / 0x7fff' },
-    8  => { Name => 'TrueAirspeed',             Format => 'int8u',  PrintConv => '"$val m/s"' },
-    9  => { Name => 'IndicatedAirspeed',        Format => 'int8u',  PrintConv => '"$val m/s"' },
+    5  => { Name => 'GPSTrack',                 Min => 0, Max => 360 },
+    6  => { Name => 'PitchAngle',               Signed => 1, Min => -20, Max => 20 },
+    7  => { Name => 'RollAngle',                Signed => 1, Min => -50, Max => 50 },
+    8  => { Name => 'TrueAirspeed',             PrintConv => '"$val m/s"' },
+    9  => { Name => 'IndicatedAirspeed',        PrintConv => '"$val m/s"' },
     10 => { Name => 'ProjectIDCode',            Format => 'string' },
     11 => { Name => 'SensorName',               Format => 'string' },
     12 => { Name => 'ImageCoordinateSystem',    Format => 'string' },
     13 => { Name => 'GPSLatitude',              %latInfo },
     14 => { Name => 'GPSLongitude',             %lonInfo },
     15 => { Name => 'GPSAltitude',              %altInfo },
-    16 => { Name => 'HorizontalFieldOfView',    Format => 'int16u', ValueConv => '$val * 180 / 0xffff' },
-    17 => { Name => 'VerticalFieldOfView',      Format => 'int16u', ValueConv => '$val * 180 / 0xffff' },
-    18 => { Name => 'SensorRelativeAzimuthAngle',Format=> 'int32u', ValueConv => '$val * 360 / 0xffffffff' },
-    19 => { Name => 'SensorRelativeElevationAngle',Format=>'int32s',ValueConv => '$val * 180 / 0x7fffffff' },
-    20 => { Name => 'SensorRelativeRollAngle',  Format => 'int32u', ValueConv => '$val * 360 / 0xffffffff' },
-    21 => { Name => 'SlantRange',               Format => 'int32u', ValueConv => '$val * 5000000 / 0xffffffff' },
-    22 => { Name => 'TargetWidth',              Format => 'int16u', ValueConv => '$val * 10000 / 0xffff' },
+    16 => { Name => 'HorizontalFieldOfView',    Min => 0, Max => 180 },
+    17 => { Name => 'VerticalFieldOfView',      Min => 0, Max => 180 },
+    18 => { Name => 'SensorRelativeAzimuthAngle',Min=> 0, Max => 360 },
+    19 => { Name => 'SensorRelativeElevationAngle',Signed => 1, Min => -180, Max => 180 },
+    20 => { Name => 'SensorRelativeRollAngle',  Min => 0, Max => 360 },
+    21 => { Name => 'SlantRange',               Min => 0, Max => 5000000 },
+    22 => { Name => 'TargetWidth',              Min => 0, Max => 10000 },
     23 => { Name => 'FrameCenterLatitude',      %latInfo },
     24 => { Name => 'FrameCenterLongitude',     %lonInfo },
     25 => { Name => 'FrameCenterElevation',     %altInfo },
-    26 => { Name => 'OffsetCornerLatitude1',    Format => 'int16s', ValueConv => '$val * .075 / 0x7fff' },
-    27 => { Name => 'OffsetCornerLongitude1',   Format => 'int16s', ValueConv => '$val * .075 / 0x7fff' },
-    28 => { Name => 'OffsetCornerLatitude2',    Format => 'int16s', ValueConv => '$val * .075 / 0x7fff' },
-    29 => { Name => 'OffsetCornerLongitude2',   Format => 'int16s', ValueConv => '$val * .075 / 0x7fff' },
-    30 => { Name => 'OffsetCornerLatitude3',    Format => 'int16s', ValueConv => '$val * .075 / 0x7fff' },
-    31 => { Name => 'OffsetCornerLongitude3',   Format => 'int16s', ValueConv => '$val * .075 / 0x7fff' },
-    32 => { Name => 'OffsetCornerLatitude4',    Format => 'int16s', ValueConv => '$val * .075 / 0x7fff' },
-    33 => { Name => 'OffsetCornerLongitude4',   Format => 'int16s', ValueConv => '$val * .075 / 0x7fff' },
-    34 => { Name => 'IcingDetected',            Format => 'int8u',  PrintConv => { 0 => 'n/a', 1 => 'No', 2 => 'Yes' } },
-    35 => { Name => 'WindDirection',            Format => 'int16u', ValueConv => '$val * 360 / 0xffff' },
-    36 => { Name => 'WindSpeed',                Format => 'int8u',  ValueConv => '$val * 100 / 0xff', Notes => 'm/s' },
-    37 => { Name => 'StaticPressure',           Format => 'int16u', ValueConv => '$val * 5000 / 0xffff', Notes => 'mbar' },
-    38 => { Name => 'DensityAltitude',          Format => 'int16u', ValueConv => '$val * 19900 / 0xffff - 900' },
-    39 => { Name => 'AirTemperature',           Format => 'int8s' },
+    26 => { Name => 'OffsetCornerLatitude1',    Signed => 1, Min => -0.075, Max => 0.075 },
+    27 => { Name => 'OffsetCornerLongitude1',   Signed => 1, Min => -0.075, Max => 0.075 },
+    28 => { Name => 'OffsetCornerLatitude2',    Signed => 1, Min => -0.075, Max => 0.075 },
+    29 => { Name => 'OffsetCornerLongitude2',   Signed => 1, Min => -0.075, Max => 0.075 },
+    30 => { Name => 'OffsetCornerLatitude3',    Signed => 1, Min => -0.075, Max => 0.075 },
+    31 => { Name => 'OffsetCornerLongitude3',   Signed => 1, Min => -0.075, Max => 0.075 },
+    32 => { Name => 'OffsetCornerLatitude4',    Signed => 1, Min => -0.075, Max => 0.075 },
+    33 => { Name => 'OffsetCornerLongitude4',   Signed => 1, Min => -0.075, Max => 0.075 },
+    34 => { Name => 'IcingDetected',            PrintConv => { 0 => 'n/a', 1 => 'No', 2 => 'Yes' } },
+    35 => { Name => 'WindDirection',            Min => 0, Max => 360 },
+    36 => { Name => 'WindSpeed',                Min => 0, Max => 100,  PrintConv => '"$val m/s"' },
+    37 => { Name => 'StaticPressure',           Min => 0, Max => 5000, PrintConv => '"$val mbar"' },
+    38 => { Name => 'DensityAltitude',          Min => -900, Max => 19000 },
+    39 => { Name => 'AirTemperature',           Signed => 1, PrintConv => '"$val C"' },
     40 => { Name => 'TargetLocationLatitude',   %latInfo },
     41 => { Name => 'TargetLocationLongitude',  %lonInfo },
     42 => { Name => 'TargetLocationElevation',  %altInfo },
-    43 => { Name => 'TargetTrackGateWidth',     Format => 'int8u' },
-    44 => { Name => 'TargetTrackGateHeight',    Format => 'int8u' },
-    45 => { Name => 'TargetErrorEstimateCE90',  Format => 'int16u' },
-    46 => { Name => 'TargetErrorEstimateLE90',  Format => 'int16u' },
+    43 => { Name => 'TargetTrackGateWidth',     Min => 0, Max => 510 },
+    44 => { Name => 'TargetTrackGateHeight',    Min => 0, Max => 510 },
+    45 => { Name => 'TargetErrorEstimateCE90',  Min => 0, Max => 4095 },
+    46 => { Name => 'TargetErrorEstimateLE90',  Min => 0, Max => 4095 },
     47 => { Name => 'GenericFlagData01',
-        Format => 'int8u',
         PrintConv => { BITMASK => {
             0 => 'Laser range',
             1 => 'Auto-track',
@@ -141,21 +164,21 @@ my %defaultFormat = (
         }},
     },
     48 => { Name => 'SecurityLocalMetadataSet', SubDirectory => { TagTable => 'Image::ExifTool::MISB::Security' } },
-    49 => { Name => 'DifferentialPressure',     Format => 'int16u', ValueConv => '$val * 5000 / 0xffff' },
-    50 => { Name => 'AngleOfAttack',            Format => 'int16s', ValueConv => '$val * 20 / 0x7fff' },
-    51 => { Name => 'VerticalSpeed',            Format => 'int16s', ValueConv => '$val * 180 / 0x7fff', Notes => 'm/s' },
-    52 => { Name => 'SideslipAngle',            Format => 'int16s', ValueConv => '$val * 20 / 0x7fff' },
-    53 => { Name => 'AirfieldBarometricPressure',Format=> 'int16u', ValueConv => '$val * 5000 / 0xffff' },
+    49 => { Name => 'DifferentialPressure',     Min => 0, Max => 5000, PrintConv => '"$val mbar"' },
+    50 => { Name => 'AngleOfAttack',            Signed => 1, Min => -20, Max => 20 },
+    51 => { Name => 'VerticalSpeed',            Signed => 1, Min => -180, Max => 180, PrintConv => '"$val m/s"' },
+    52 => { Name => 'SideslipAngle',            Signed => 1, Min => -20, Max => 20 },
+    53 => { Name => 'AirfieldBarometricPressure',Format=> 'int16u', Min => 0, Max => 5000 },
     54 => { Name => 'AirfieldElevation',        %altInfo },
-    55 => { Name => 'RelativeHumidity',         Format => 'int8u',  ValueConv => '$val * 100 / 0xff' },
-    56 => { Name => 'GPSSpeed',                 Format => 'int8u',  Notes => 'm/s' },
-    57 => { Name => 'GroundRange',              Format => 'int32u', ValueConv => '$val * 5000000 / 0xffffffff' },
-    58 => { Name => 'FuelRemaining',            Format => 'int16u', ValueConv => '$val * 10000 / 0xffff', Notes => 'kg' },
+    55 => { Name => 'RelativeHumidity',         Min => 0, Max => 100, PrintConv => '"$val %"' },
+    56 => { Name => 'GPSSpeed',                 PrintConv => '"$val m/s"' },
+    57 => { Name => 'GroundRange',              Min => 0, Max => 5000000 },
+    58 => { Name => 'FuelRemaining',            Min => 0, Max => 10000, PrintConv => '"$val kg"' },
     59 => { Name => 'CallSign',                 Format => 'string' },
-    60 => { Name => 'WeaponLoad',               Format => 'int16u', PrintConv => 'sprintf("0x%.4x",$val)' },
-    61 => { Name => 'WeaponFired',              Format => 'int8u',  PrintConv => 'sprintf("0x%.2x",$val)' },
-    62 => { Name => 'LaserPRFCode',             Format => 'int16u' },
-    63 => { Name => 'SensorFieldOfViewName',    Format => 'int8u',
+    60 => { Name => 'WeaponLoad',               PrintConv => 'sprintf("0x%.4x",$val)' },
+    61 => { Name => 'WeaponFired',              PrintConv => 'sprintf("0x%.2x",$val)' },
+    62 => 'LaserPRFCode',
+    63 => { Name => 'SensorFieldOfViewName',
         PrintConv => {
             0 => 'Ultranarrow',
             1 => 'Narrow',
@@ -167,20 +190,20 @@ my %defaultFormat = (
             7 => '4x Ultranarrow',
         },
     },
-    64 => { Name => 'MagneticHeading',          Format => 'int16u', ValueConv => '$val * 360 / 0xffff' },
-    65 => { Name => 'UAS_LSVersionNumber',      Format => 'int8u' },
-    66 => { Name => 'TargetLocationCovarianceMatrix', Format => 'undef', ValueConv => '\$val' },
+    64 => { Name => 'MagneticHeading',          Min => 0, Max => 360 },
+    65 => 'UAS_LSVersionNumber',
+    66 => { Name => 'TargetLocationCovarianceMatrix', Format => 'undef', Binary => 1 },
     67 => { Name => 'AlternateLatitude',        %latInfo },
     68 => { Name => 'AlternateLongitude',       %lonInfo },
     69 => { Name => 'AlternateAltitude',        %altInfo },
     70 => { Name => 'AlternateName',            Format => 'string' },
-    71 => { Name => 'AlternateHeading',         Format => 'int16u', ValueConv => '$val * 360 / 0xffff' },
+    71 => { Name => 'AlternateHeading',         Min => 0, Max => 360 },
     72 => { Name => 'EventStartTime',           %timeInfo },
     73 => { Name => 'RVTLocalSet',              SubDirectory => { TagTable => 'Image::ExifTool::MISB::Unknown' } },
     74 => { Name => 'VMTIDataSet',              SubDirectory => { TagTable => 'Image::ExifTool::MISB::Unknown' } },
     75 => { Name => 'SensorEllipsoidHeight',    %altInfo },
     76 => { Name => 'AlternateEllipsoidHeight', %altInfo },
-    77 => { Name => 'OperationalMode',          Format => 'int8u',
+    77 => { Name => 'OperationalMode',
         PrintConv => {
             0 => 'Other',
             1 => 'Operational',
@@ -190,9 +213,9 @@ my %defaultFormat = (
         },
     },
     78 => { Name => 'FrameCenterHeightAboveEllipsoid', %altInfo },
-    79 => { Name => 'SensorVelocityNorth',      Format => 'int16s', ValueConv => '$val * 327 / 0x7fff' },
-    80 => { Name => 'SensorVelocityEast',       Format => 'int16s', ValueConv => '$val * 327 / 0x7fff' },
-    81 => { Name => 'ImageHorizonPixelPack',    Format => 'undef',  ValueConv => '\$val' },
+    79 => { Name => 'SensorVelocityNorth',      Signed => 1, Min => -327, Max => 327, PrintConv => '"$val m/s"' },
+    80 => { Name => 'SensorVelocityEast',       Signed => 1, Min => -327, Max => 327, PrintConv => '"$val m/s"' },
+    81 => { Name => 'ImageHorizonPixelPack',    Format => 'undef',  Binary => 1 },
     82 => { Name => 'CornerLatitude1',          %latInfo },
     83 => { Name => 'CornerLongitude1',         %lonInfo },
     84 => { Name => 'CornerLatitude2',          %latInfo },
@@ -201,28 +224,107 @@ my %defaultFormat = (
     87 => { Name => 'CornerLongitude3',         %lonInfo },
     88 => { Name => 'CornerLatitude4',          %latInfo },
     89 => { Name => 'CornerLongitude4',         %lonInfo },
-    90 => { Name => 'FullPitchAngle',           Format => 'int32s', ValueConv => '$val * 90 / 0x7fffffff' },
-    91 => { Name => 'FullRollAngle',            Format => 'int32s', ValueConv => '$val * 90 / 0x7fffffff' },
-    92 => { Name => 'FullAngleOfAttack',        Format => 'int32s', ValueConv => '$val * 90 / 0x7fffffff' },
-    93 => { Name => 'FullSideslipAngle',        Format => 'int32s', ValueConv => '$val * 90 / 0x7fffffff' },
-    94 => { Name => 'MIISCoreIdentifier',       Format => 'undef',  ValueConv => '\$val' },
+    90 => { Name => 'FullPitchAngle',           Signed => 1, Min => -90, Max => 90 },
+    91 => { Name => 'FullRollAngle',            Signed => 1, Min => -90, Max => 90 },
+    92 => { Name => 'FullAngleOfAttack',        Signed => 1, Min => -90, Max => 90 },
+    93 => { Name => 'FullSideslipAngle',        Signed => 1, Min => -180, Max => 180 },
+    94 => { Name => 'MIISCoreIdentifier',       Format => 'undef',  Binary => 1 },
     95 => { Name => 'SARMotionImageryData',     SubDirectory => { TagTable => 'Image::ExifTool::MISB::Unknown' } },
-    96 => { Name => 'TargetWidthExtended',      Format => 'undef',  ValueConv => '\$val' }, # IMAPB format
+    96 => { Name => 'TargetWidthExtended',      Format => 'IMAPB', Min => 0, Max => 1500000 },
     97 => { Name => 'RangeImageLocalSet',       SubDirectory => { TagTable => 'Image::ExifTool::MISB::Unknown' } },
     98 => { Name => 'GeoregistrationLocalSet',  SubDirectory => { TagTable => 'Image::ExifTool::MISB::Unknown' } },
     99 => { Name => 'CompositeImagingLocalSet', SubDirectory => { TagTable => 'Image::ExifTool::MISB::Unknown' } },
-    100=> { Name => 'SegmentLocalSet',          SubDirectory => { TagTable => 'Image::ExifTool::MISB::Unknown' } },
-    101=> { Name => 'AmendLocalSet',            SubDirectory => { TagTable => 'Image::ExifTool::MISB::Unknown' } },
-    102=> { Name => 'SDCC-FLP',                 Format => 'undef',  ValueConv => '\$val' }, # IMAPB format
-    103=> { Name => 'DensityAltitudeExtended',  Format => 'undef',  ValueConv => '\$val' }, # IMAPB format
-    104=> { Name => 'SensorEllipsoidHeightExtended', Format => 'undef',  ValueConv => '\$val' }, # IMAPB format
-    105=> { Name => 'AlternateEllipsoidHeightExtended', Format => 'undef',  ValueConv => '\$val' }, # IMAPB format
+    100 => { Name => 'SegmentLocalSet',         SubDirectory => { TagTable => 'Image::ExifTool::MISB::Unknown' } },
+    101 => { Name => 'AmendLocalSet',           SubDirectory => { TagTable => 'Image::ExifTool::MISB::Unknown' } },
+    102 => { Name => 'SDCC-FLP',                Format => 'undef', Binary => 1 },
+    103 => { Name => 'DensityAltitudeExt',      Format => 'IMAPB', Min => -900, Max => 40000 },
+    104 => { Name => 'SensorEllipsoidHeightExt',Format => 'IMAPB', Min => -900, Max => 40000 },
+    105 => { Name => 'AltEllipsoidHeightExt',   Format => 'IMAPB', Min => -900, Max => 40000 },
+    106 => { Name => 'StreamDesignator',        Format => 'string' },
+    107 => { Name => 'OperationalBase',         Format => 'string' },
+    108 => { Name => 'BroadcastSource',         Format => 'string' },
+    109 => { Name => 'RangeToRecoveryLocation', Format => 'IMAPB', Min => 0, Max => 21000, PrintConv => '"$val km"' },
+    110 => { Name => 'TimeAirborne',            PrintConv => '"$val s"' },
+    111 => { Name => 'PropulsionUnitSpeed',     PrintConv => '"$val rpm"' },
+    112 => { Name => 'PlatformCourseAngle',     Format => 'IMAPB', Min => 0, Max => 360 },
+    113 => { Name => 'AltitudeAGL',             Format => 'IMAPB', Min => -900, Max => 40000 },
+    114 => { Name => 'RadarAltimeter',          Format => 'IMAPB', Min => -900, Max => 40000 },
+    115 => { Name => 'ControlCommand',          Format => 'undef', Binary => 1 },
+    116 => { Name => 'CtrlCmdVerificationList', Format => 'undef', Binary => 1 },
+    117 => { Name => 'SensorAzimuthRate',       Format => 'IMAPB', Min => -1000, Max => 1000, PrintConv => '"$val deg/s"' },
+    118 => { Name => 'SensorElevationRate',     Format => 'IMAPB', Min => -1000, Max => 1000, PrintConv => '"$val deg/s"' },
+    119 => { Name => 'SensorRollRate',          Format => 'IMAPB', Min => -1000, Max => 1000, PrintConv => '"$val deg/s"' },
+    120 => { Name => 'OnboardMiStoragePercentFull',Format=>'IMAPB',Min => 0, Max => 100, PrintConv => '"$val %"' },
+    121 => { Name => 'ActiveWavelengthList',    Format => 'undef', Binary => 1 },
+    122 => { Name => 'CountryCodes',            Format => 'undef', Binary => 1 },
+    123 => 'NumberOfNavsatsInView',
+    124 => {
+        Name => 'PositioningMethodSource',
+        PrintConv => { BITMASK => {
+            0 => 'On-board Inertial',
+            1 => 'GPS',
+            2 => 'Galileo',
+            3 => 'QZSS',
+            4 => 'NAVIC',
+            5 => 'GLONASS',
+            6 => 'BeiDou-1',
+            7 => 'BeiDou-2',
+        }},
+    },
+    125 => {
+        Name => 'PlatformStatus',
+        PrintConv => {
+            0 => 'Active',
+            1 => 'Pre-flight',
+            2 => 'Pre-flight-taxiing',
+            3 => 'Run-up',
+            4 => 'Take-off',
+            5 => 'Ingress',
+            6 => 'Manual Operation',
+            7 => 'Automated-orbit',
+            8 => 'Transitioning',
+            9 => 'Egress',
+            10 => 'Landing',
+            11 => 'Landed-taxiing',
+            12 => 'Landed-parked',
+        },
+    },
+    126 => {
+        Name => 'SensorControlMode',
+        PrintConv => {
+            0 => 'Off',
+            1 => 'Home Position',
+            2 => 'Uncontrolled',
+            3 => 'Manual Control',
+            4 => 'Calibrating',
+            5 => 'Auto, Holding Position',
+            6 => 'Auto, Tracking',
+        },
+    },
+    127 => { Name => 'SensorFrameRatePack',     Format => 'undef', Binary => 1 },
+    128 => { Name => 'WavelengthsList',         Format => 'undef', Binary => 1 },
+    129 => { Name => 'TargetID',                Format => 'string' },
+    130 => { Name => 'AirbaseLocations',        Format => 'undef', Binary => 1 },
+    131 => { Name => 'TakeOffTime',             %timeInfo },
+    132 => { Name => 'TransmissionFrequency',   Format => 'IMAPB', Min => 1, Max => 99999, PrintConv => '"$val MHz"' },
+    133 => { Name => 'OnboardMiStorageCapacity',PrintConv => '"$val GB"' },
+    134 => { Name => 'ZoomPercentage',          Format => 'IMAPB', Min => 0, Max => 100, PrintConv => '"$val %"' },
+    135 => { Name => 'CommunicationsMethod',    Format => 'string' },
+    136 => { Name => 'LeapSeconds',             Signed => 1 },
+    137 => { Name => 'CorrectionOffset',        Signed => 1, PrintConv => '"$val us"' },
+    138 => { Name => 'PayloadList',             Format => 'undef', Binary => 1 },
+    139 => { Name => 'ActivePayloads',          Format => 'undef', Binary => 1 },
+    140 => { Name => 'Tag140',                  Format => 'undef', Binary => 1, Unknown => 1 },
+    141 => { Name => 'WaypointList',            Format => 'undef', Binary => 1 },
+    142 => { Name => 'ViewDomain',              Format => 'undef', Binary => 1 },
+    143 => { Name => 'MetadataSubstreamIDPack', Format => 'undef', Binary => 1 },
 );
 
 # tags from MISB ST 0102.11 local set
 %Image::ExifTool::MISB::Security = (
     GROUPS => { 0 => 'MISB', 1 => 'MISB', 2 => 'Document' },
     PROCESS_PROC => \&ProcessKLV,
+    VARS => { ID_FMT => 'dec', NO_LOOKUP => 1 },
     NOTES => 'Tags extracted from the MISB ST 0102.11 Security Metadata local set.',
     1  => { Name => 'SecurityClassification', PrintConv => {
         1 => 'Unclassified',
@@ -280,7 +382,7 @@ my %defaultFormat = (
     16 => 'StreamID',
     17 => 'TransportStreamID',
     21 => 'ItemDesignatorID',
-    22 => { Name => 'SecurityVersion', Format => 'int16u', PrintConv => '"0102.$val"' },
+    22 => { Name => 'SecurityVersion', PrintConv => '"0102.$val"' },
     23 => {
         Name => 'ClassifyingCountryCodingMethodDate',
         Groups => { 2 => 'Time' },
@@ -301,6 +403,7 @@ my %defaultFormat = (
     GROUPS => { 0 => 'MISB', 1 => 'MISB', 2 => 'Other' },
     PROCESS_PROC => \&ProcessKLV,
     TAG_PREFIX => 'ChurchillNav',
+    VARS => { ID_FMT => 'dec', NO_LOOKUP => 1 },
     NOTES => q{
         Proprietary tags used by Churchill Navigation units.  These tags are all
         currently unknown, but extracted with the Unknown option.
@@ -331,6 +434,37 @@ my %defaultFormat = (
 );
 
 #------------------------------------------------------------------------------
+# Read MISB IMAPB value (untested)
+# Inputs: 0) data ref, 1) position in data, 2) value length, 3/4) min/max scaling
+# Returns: decoded value or '<err>' on error
+sub ReadIMAPB($$$$$)
+{
+    my ($dataPt, $pos, $len, $min, $max) = @_;
+    return '<err>' if $len < 1 or $len > 8;
+    # read high byte and check for ST1201 special values (>= 0xc8)
+    my $end = $pos + $len;
+    my $raw = Get8u($dataPt, $pos++);
+    if ($raw >= 0xc8) {
+        return '+inf'  if $raw == 0xc8;
+        return '-inf'  if $raw == 0xe8;
+        return 'NaN'   if ($raw & 0xf8) == 0xd0; # Quiet/Signaling NaN
+        return 'undef' if ($raw & 0xf8) == 0xf0;
+        return '<reserved>';
+    }
+    # add the remaining bytes of the unsigned integer
+    $raw = $raw * 256 + Get8u($dataPt, $pos++) while $pos < $end;
+    # compute scaling factor: $scl = ceil(log2($max - $min))
+    my $dif = $max - $min;
+    my $scl = int(log($dif) / log(2));
+    ++$scl if 2 ** $scl < $dif;  # account for possible round-off errors
+    my $rng = 2 ** ($scl - 8 * $len + 1);
+    # map to floating-point value (and round off values near zero)
+    my $val = $min + $rng * $raw;
+    $val = 0 if $min < 0 and $max > 0 and abs($val) < 0.5 * $rng;
+    return $val;
+}
+
+#------------------------------------------------------------------------------
 # Process KLV (Key-Length-Value) metadata
 # Inputs: 0) ExifTool ref, 1) dirInfo ref, 2) tag table ref
 # Returns: 1 if anything was extracted
@@ -340,6 +474,7 @@ sub ProcessKLV($$$)
     my $dataPt = $$dirInfo{DataPt};
     my $dirStart = $$dirInfo{DirStart};
     my $dirEnd = $dirStart + $$dirInfo{DirLen};
+    my $verbose = $$et{OPTIONS}{Verbose};
     my $rtnVal = 0;
     my $pos;
 
@@ -348,6 +483,16 @@ sub ProcessKLV($$$)
     # loop through KLV packets
     for ($pos=$dirStart; $pos<$dirEnd-1; ) {
         my $tag = Get8u($dataPt, $pos++);
+        # handle multi-byte BER-OID values
+        if ($tag & 0x80) {
+            $tag &= 0x7f;
+            for (;;) {
+                return $rtnVal if $pos >= $dirEnd - 1 or $tag & 0xfe000000;
+                my $more = Get8u($dataPt, $pos++);
+                $tag = ($tag << 7) | ($more & 0x7f);
+                last unless $more & 0x80;
+            }
+        }
         my $len = Get8u($dataPt, $pos++);
         if ($len & 0x80) {
             my $n = $len & 0x7f;
@@ -357,23 +502,37 @@ sub ProcessKLV($$$)
         }
         last if $pos + $len > $dirEnd;
         # best guess at decoding the value
-        my $val;
+        my ($val, $extra);
         my $tagInfo = $$tagTablePtr{$tag} || { };
-        my $format = $$tagInfo{Format} || $defaultFormat{$len};
-        if ($format) {
-            $val = ReadValue($dataPt, $pos, $format, undef, $len);
-        } else {
+        my $format = $$tagInfo{Format} || ($$tagInfo{Signed} ? $defSigned{$len} : $defFormat{$len});
+        if (not $format) {
             # treat as string or binary data
             $val = substr($$dataPt, $pos, $len);
             if ($val !~ /^[\t\n\r\x20-\x7e]*$/) {
                 my $dat = $val;
-                $val = \$val;
+                $val = \$dat;
             }
+        } elsif ($format eq 'IMAPB') {
+            $val = ReadIMAPB($dataPt, $pos, $len, $$tagInfo{Min}, $$tagInfo{Max});
+        } else {
+            $val = ReadValue($dataPt, $pos, $format, undef, $len);
+            defined $val or $pos += $len, next;
+            if (defined $$tagInfo{Min} and $stdRng{$format} and length $val) {
+                # scale according to min/max values
+                my $rng = $stdRng{$format};
+                my ($min, $max) = ($$tagInfo{Min}, $$tagInfo{Max});
+                $val = $min + ($val - $$rng[0]) / ($$rng[1] - $$rng[0]) * ($max - $min);
+            }
+        }
+        if ($verbose and defined $$tagInfo{Min}) {
+            $extra = ", Min=$$tagInfo{Min}, Max=$$tagInfo{Max}";
         }
         $et->HandleTag($tagTablePtr, $tag, $val,
             DataPt => $dataPt,
             Start  => $pos,
             Size   => $len,
+            Format => $format,
+            Extra  => $extra,
         );
         $rtnVal = 1;
         $pos += $len;
@@ -383,11 +542,11 @@ sub ProcessKLV($$$)
 
 #------------------------------------------------------------------------------
 # Parse MISB metadata
-# Inputs: 0) ExifTool ref, 1) data ref, 2) tag table ref
+# Inputs: 0) ExifTool ref, 1) data ref, 2) tag table ref, 3) start offset
 # Returns: 1 if something was extracted, 0 otherwise
-sub ParseMISB($$$)
+sub ParseMISB($$$;$)
 {
-    my ($et, $dataPt, $tagTablePtr) = @_;
+    my ($et, $dataPt, $tagTablePtr, $start) = @_;
     my $end = length $$dataPt;
     my $rtnVal = 0;
     my $unknown = $$et{OPTIONS}{Unknown};
@@ -398,12 +557,15 @@ sub ParseMISB($$$)
     $$et{DOC_NUM} = ++$$et{DOC_COUNT};
     $$et{INDENT} .= '| ';
 
-    # skip the 5-byte header (ref 1 pg. 68)
+    $start = 5 unless defined $start;
+    # $start allows us to skip the 5-byte Metadata Access Unit Cell header
+    # if necessary (ref 1 pg. 68).  Note that this header exists for stream
+    # type 0x15 "Synchronized Metadata", but not for type 0x06 "Private Data".
     #   0 - int8u: metadata service ID (0x00)
     #   1 - int8u: sequence number (increments each packet)
     #   2 - int8u: 0x0f (bits: cell fragmentation 00, decoder config 0, random access 0, reserved 1111)
     #   3-4 - int16u: data length (ie. packet length - 5)
-    for ($pos = 5; $pos + 16 < $end; ) {
+    for ($pos = $start; $pos + 16 < $end; ) {
         my $key = unpack('H*', substr($$dataPt, $pos, 16));
         $pos += 16;
         my $len = Get8u($dataPt, $pos);
@@ -482,6 +644,10 @@ under the same terms as Perl itself.
 =item L<https://upload.wikimedia.org/wikipedia/commons/1/19/MISB_Standard_0601.pdf>
 
 =item L<https://dokumen.tips/documents/misb-st-010211-standard-security-metadata-universal-standard-describes-the-use.html>
+
+=item L<https://github.com/raytheonbbn/tak-video-restreamer/blob/main/shared/klv.py>
+
+=item L<https://docs.rs/misb/latest/src/misb/st0601.rs.html>
 
 =back
 

@@ -621,6 +621,17 @@ my %ind = (
             DataTag => 'OtherImage',
         },
         {
+            Condition => q{
+                $$self{Compression} and $$self{Compression} eq "52546" and
+                $$self{SubfileType} eq "0"
+            },
+            Name => 'EmbeddedJXLStart',
+            IsOffset => 1,
+            IsImageData => 1,
+            OffsetPair => 0x117,  # point to associated byte counts
+            DataTag => 'EmbeddedJXL',
+        },
+        {
             Condition => '$$self{Compression} and $$self{Compression} eq "52546"', # DNG 1.7 Jpeg XL
             Name => 'PreviewJXLStart',
             IsOffset => 1,
@@ -721,6 +732,15 @@ my %ind = (
             Name => 'OtherImageLength',
             OffsetPair => 0x111,   # point to associated offset
             DataTag => 'OtherImage',
+        },
+        {
+            Condition => q{
+                $$self{Compression} and $$self{Compression} eq "52546" and
+                $$self{SubfileType} eq "0"
+            },
+            Name => 'EmbeddedJXLLength',
+            OffsetPair => 0x111,   # point to associated offset
+            DataTag => 'EmbeddedJXL',
         },
         {
             Condition => '$$self{Compression} and $$self{Compression} eq "52546"', # DNG 1.7 Jpeg XL
@@ -5146,6 +5166,23 @@ my %subSecConv = (
                     last unless defined $$self{VALUE}{$$val{3}};
                 }
             }
+            @grps = $self->GetGroup($$val{0});
+            my $image = $self->ExtractBinary($val[0], $val[1], 'PreviewJXL');
+            unless ($image =~ /^(Binary data|\xff\x0a|\0\0\0\x0cJXL \x0d\x0a......ftypjxl )/s) {
+                $self->Warn("$tag is not a valid JXL image",1);
+                return undef;
+            }
+            return \$image;
+        },
+    },
+    EmbeddedJXL => {
+        Groups => { 0 => 'EXIF', 1 => 'SubIFD', 2 => 'Preview' },
+        Require => {
+            0 => 'EmbeddedJXLStart',
+            1 => 'EmbeddedJXLLength',
+        },
+        # retrieve all other JXL images
+        RawConv => q{
             @grps = $self->GetGroup($$val{0});
             my $image = $self->ExtractBinary($val[0], $val[1], 'PreviewJXL');
             unless ($image =~ /^(Binary data|\xff\x0a|\0\0\0\x0cJXL \x0d\x0a......ftypjxl )/s) {

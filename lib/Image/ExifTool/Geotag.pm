@@ -22,6 +22,7 @@
 #                               JSON format
 #               2025/09/22 - PH Added ability to read Columbus CSV  log files
 #               2026/01/24 - PH Added GeoUserTag feature
+#               2026/11/17 - PH Added ability to geotag from 70Mai .txt files
 #
 # References:   1) http://www.topografix.com/GPX/1/1/
 #               2) http://www.gpsinformation.org/dale/nmea.htm#GSA
@@ -36,7 +37,7 @@ use vars qw($VERSION);
 use Image::ExifTool qw(:Public);
 use Image::ExifTool::GPS;
 
-$VERSION = '1.89';
+$VERSION = '1.90';
 
 sub JITTER() { return 2 }       # maximum time jitter
 
@@ -408,6 +409,11 @@ sub LoadTrackLog($$;$)
             } elsif (/"(durationMinutesOffsetFromStartTime|startTime)"\s*:/) {
                 $format = 'JSON';   # new Google Takeout JSON format (fixes seem to be in order)
                 $raf->Seek(0,0);    # rewind to start of file
+                next;
+            } elsif (/^\$V02\w*$/) {
+                $format = '70Mai';  # 70Mai .txt file starts with "$V02"
+                $$has{track} = 1;
+                next;
             } elsif (/\0/) {
                 last; # (could be an image file)
             } else {
@@ -582,6 +588,15 @@ sub LoadTrackLog($$;$)
             @$has{qw(alt track orient)} = (1,1,1);
             $doneFix = 1;   # save this fix
             next;
+#
+# 70Mai dashcam text file
+#
+        } elsif ($format eq '70Mai') {
+            next unless /^(\d{10}(?:\.\d*)?),A,(-?\d+\.\d+),(-?\d+\.\d+),(\d+),(\d+)/i;
+            $time = $1;
+            @$fix{qw(lat lon track speed)} = ($2, $3, $4/100, $5*.036); # (convert speed from cm/s to km/h)
+            $doneFix = 1;
+            next;
         } elsif ($format eq 'CSV') {
             chomp;
             my @vals = SplitCSV($_, $csvDelim);
@@ -683,6 +698,9 @@ sub LoadTrackLog($$;$)
             }
             next;
         }
+#------------------------------------------------------------------------------
+# NMEA-like formats below this line (fix is split between lines)
+#
         my (%fix, $secs, $date, $nmea);
         if ($format eq 'NMEA') {
             # ignore unrecognized NMEA sentences
@@ -798,7 +816,6 @@ sub LoadTrackLog($$;$)
             # (ignore this information on any alarm status)
             /^\$PTNTHPR,(-?[\d.]+),[MNO],(-?[\d.]+),[MNO],(-?[\d.]+),[MNO]/ or next;
             @fix{qw(dir pitch roll)} = ($1,$2,$3);
-
         } else {
             next;   # this shouldn't happen
         }
@@ -1738,11 +1755,11 @@ This module is used by Image::ExifTool
 This module loads GPS track logs, interpolates to determine position based
 on time, and sets new GPS values for geotagging images.  Currently supported
 formats are GPX, NMEA RMC/GGA/GLL/GSA/ZDA, KML, IGC, Garmin XML and TCX,
-Magellan PMGNTRK, Honeywell PTNTHPR, Bramor gEO, Winplus Beacon text, Garmin
-FIT, GPS/IMU CSV, DJI/Columbus/ExifTool CSV format and 3 different Google
-JSON formats.  As well, ExifTool can geotag from any supported file or set
-of files containing GPS metadata provided that GPSDateTime, GPSLatitude and
-GPSLongitude are available.
+Magellan PMGNTRK, Honeywell PTNTHPR, Bramor gEO, 70Mai text, Winplus Beacon
+text, Garmin FIT, GPS/IMU CSV, DJI/Columbus/ExifTool CSV format and 3
+different Google JSON formats.  As well, ExifTool can geotag from any
+supported file or set of files containing GPS metadata provided that
+GPSDateTime, GPSLatitude and GPSLongitude are available.
 
 Methods in this module should not be called directly.  Instead, the Geotag
 feature is accessed by writing the values of the ExifTool Geotag, Geosync

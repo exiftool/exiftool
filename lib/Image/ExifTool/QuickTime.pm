@@ -49,7 +49,7 @@ use Image::ExifTool qw(:DataAccess :Utils);
 use Image::ExifTool::Exif;
 use Image::ExifTool::GPS;
 
-$VERSION = '3.39';
+$VERSION = '3.40';
 
 sub ProcessMOV($$;$);
 sub ProcessKeys($$$);
@@ -764,6 +764,16 @@ my %userDefined = (
                 $self->Warn('Use the ExtractEmbedded option to decode timed SensorData',3);
                 return \$val;
             },
+        },
+        { #PH (Android dual-file live photo)
+            Name => 'UUID-Vivo',
+            WriteLast => 1, # MUST come last for phone to recognize it as a live photo pair
+            Condition => '$$valPt=~/^vivoMediaExtInfo/',
+            SubDirectory => {
+                TagTable => 'Image::ExifTool::Vivo::Main',
+                DirName => 'VivoInfo',
+                Start => 20,
+            },            
         },
         { #https://c2pa.org/specifications/
             Name => 'JUMBF',
@@ -2257,6 +2267,7 @@ my %userDefined = (
     "\xa9dji" => { Name => 'UserData_dji', Format => 'undef', Binary => 1, Unknown => 1, Hidden => 1 },
     "\xa9res" => { Name => 'UserData_res', Format => 'undef', Binary => 1, Unknown => 1, Hidden => 1 },
     "\xa9uid" => { Name => 'UserData_uid', Format => 'undef', Binary => 1, Unknown => 1, Hidden => 1 },
+    "\xa9mdt" => { Name => 'UserData_mdt', Format => 'undef', Binary => 1, Unknown => 1, Hidden => 1 },
     "\xa9mdl" => {
         Name => 'Model',
         Notes => 'non-standard-format DJI tag',

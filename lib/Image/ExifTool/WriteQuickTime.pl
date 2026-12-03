@@ -1394,7 +1394,7 @@ ItemID2:    foreach $id (reverse sort { $a <=> $b } keys %$items) {
                 $newData = $et->WriteDirectory(\%subdirInfo, $subTable, $$subdir{WriteProc});
                 if ($$et{DemoteErrors}) {
                     # just copy existing subdirectory if a non-quicktime error occurred
-                    $$et{CHANGED} = $oldChanged if $$et{DemoteErrors} > 1;
+                    $$et{DemoteErrors} > 1 and $$et{CHANGED} = $oldChanged, undef $newData;
                     delete $$et{DemoteErrors};
                 }
                 if (defined $newData and not length $newData and ($$tagInfo{Permanent} or

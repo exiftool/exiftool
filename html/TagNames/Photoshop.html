@@ -447,9 +447,9 @@ indication that the XMP is synchronized with the IPTC)</span></span></td></tr>
 <td>&nbsp;</td></tr>
 <tr>
 <td title='0x0bb7 = 2999'>0x0bb7</td>
-<td>ClippingPathName</td>
-<td class=c>no</td>
-<td>&nbsp;</td></tr>
+<td>ClippingPathInfo</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Photoshop.html#ClippingPathInfo'>Photoshop ClippingPathInfo Tags</a></td></tr>
 <tr class=b>
 <td title='0x0bb8 = 3000'>0x0bb8</td>
 <td>OriginPathInfo?</td>
@@ -649,6 +649,35 @@ indication that the XMP is synchronized with the IPTC)</span></span></td></tr>
   <br>2 = Spot Color</span></td></tr>
 </table></td></tr></table></blockquote>
 
+<h2><a name='ClippingPathInfo'>Photoshop ClippingPathInfo Tags</a></h2>
+<p>Information from the clipping path designation.  The flatness and fill
+rule may be missing from resources written by some software.  Note that
+the fill rule is ignored by Photoshop itself, but may be used by other
+software (eg. for prepress).</p>
+<blockquote>
+<table class=frame><tr><td>
+<table class=inner cellspacing=1>
+<tr class=h><th>Index1</th><th>Tag Name</th>
+<th>Writable</th><th>Values / <span class=n>Notes</span></th></tr>
+<tr>
+<td class=r title='0 = 0x0'>0</td>
+<td>ClippingPathName</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='1 = 0x1'>1</td>
+<td>ClippingPathFlatness</td>
+<td class=c>no</td>
+<td><span class=s><span class=n>(flatness tolerance in device pixels)</span></span></td></tr>
+<tr>
+<td class=r title='5 = 0x5'>5</td>
+<td>ClippingPathFillRule</td>
+<td class=c>no</td>
+<td><span class=s>0 = Same as Path
+  <br>1 = Even-odd
+  <br>2 = Nonzero Winding</span></td></tr>
+</table></td></tr></table></blockquote>
+
 <h2><a name='DocumentData'>Photoshop DocumentData Tags</a></h2>
 <blockquote>
 <table class=frame><tr><td>
@@ -834,7 +863,7 @@ indication that the XMP is synchronized with the IPTC)</span></span></td></tr>
 
 <hr>
 (This document generated automatically by Image::ExifTool::BuildTagLookup)
-<br><i>Last revised Dec 20, 2024</i>
+<br><i>Last revised Nov 18, 2026</i>
 <p class=lf><a href='index.html'>&lt;-- ExifTool Tag Names</a></p>
 </body>
 </html>

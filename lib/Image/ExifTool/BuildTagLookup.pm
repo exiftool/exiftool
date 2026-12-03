@@ -35,7 +35,7 @@ use Image::ExifTool::Sony;
 use Image::ExifTool::Validate;
 use Image::ExifTool::MacOS;
 
-$VERSION = '3.70';
+$VERSION = '3.71';
 @ISA = qw(Exporter);
 
 sub NumbersFirst($$);
@@ -143,6 +143,7 @@ my %formatOK = (
     rational32s => 1,
     pstring     => 1,
     var_string  => 1,
+    var_pstring => 1,
     var_int16u  => 1,
     var_pstr32  => 1,
     var_ustr32  => 1,
@@ -154,6 +155,7 @@ my %formatOK = (
     Unicode     => 1, # (Microsoft Xtra)
     GUID        => 1, # (Microsoft Xtra)
     vt_filetime => 1, # (Microsoft Xtra)
+    IMAPB       => 1, # (MISB)
 );
 
 # Descriptions for the TagNames documentation
@@ -968,6 +970,9 @@ TagID:  foreach $tagID (@keys) {
                 }
                 if ($$tagInfo{Hook} and $$tagInfo{Unknown}) {
                     warn "Warning: Unknown tag with Hook - $short $name\n"
+                }
+                if (defined $$tagInfo{Min} and defined $$tagInfo{Max} and $$tagInfo{Min} >= $$tagInfo{Max}) {
+                    warn "Warning: Min must be less than Max - $short $name\n"; # (MISB tags)
                 }
                 # accumulate information for consistency check of BinaryData tables
                 if ($processBinaryData and $$table{WRITABLE}) {

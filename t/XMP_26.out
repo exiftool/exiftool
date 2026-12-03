@@ -3,6 +3,11 @@
 <rdf:RDF xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'>
 
  <rdf:Description rdf:about='http://www.exiftool.org/t/XMP.t#26'
+  xmlns:exif='http://ns.adobe.com/exif/1.0/'>
+  <exif:ExposureBiasValue>2/3</exif:ExposureBiasValue>
+ </rdf:Description>
+
+ <rdf:Description rdf:about='http://www.exiftool.org/t/XMP.t#26'
   xmlns:myXMPns='http://ns.exiftool.org/t/XMP.t'>
   <myXMPns:ATestTag>
    <rdf:Bag>

@@ -28,7 +28,7 @@ use strict;
 use vars qw($VERSION $AUTOLOAD $iptcDigestInfo %printFlags);
 use Image::ExifTool qw(:DataAccess :Utils);
 
-$VERSION = '1.73';
+$VERSION = '1.74';
 
 sub ProcessPhotoshop($$$);
 sub WritePhotoshop($$$);
@@ -341,13 +341,8 @@ my %unicodeString = (
     0x0440 => { Unknown => 1, Name => 'PathSelectionState' }, #7
     # 0x07d0-0x0bb6 Path information
     0x0bb7 => {
-        Name => 'ClippingPathName',
-        # convert from a Pascal string (ignoring 6 bytes of unknown data after string)
-        ValueConv => q{
-            my $len = ord($val);
-            $val = substr($val, 0, $len+1) if $len < length($val);
-            return Image::ExifTool::Photoshop::ConvertPascalString($self,$val);
-        },
+        Name => 'ClippingPathInfo',
+        SubDirectory => { TagTable => 'Image::ExifTool::Photoshop::ClippingPathInfo' },
     },
     0x0bb8 => { Unknown => 1, Name => 'OriginPathInfo' }, #7
     # 0x0fa0-0x1387 - plug-in resources (ref 7)
@@ -355,6 +350,38 @@ my %unicodeString = (
     0x1b59 => { Unknown => 1, Name => 'ImageReadyDataSets' }, #7
     0x1f40 => { Unknown => 1, Name => 'LightroomWorkflow' }, #7
     0x2710 => { Unknown => 1, Name => 'PrintFlagsInfo' },
+);
+
+# Photoshop clipping path information (resource 0x0bb7) (ref 7)
+%Image::ExifTool::Photoshop::ClippingPathInfo = (
+    PROCESS_PROC => \&Image::ExifTool::ProcessBinaryData,
+    GROUPS => { 2 => 'Image' },
+    FORMAT => 'int8u',
+    NOTES => q{
+        Information from the clipping path designation.  The flatness and fill
+        rule may be missing from resources written by some software.  Note that
+        the fill rule is ignored by Photoshop itself, but may be used by other
+        software (eg. for prepress).
+    },
+    0 => {
+        Name => 'ClippingPathName',
+        Format => 'var_pstring',
+        ValueConv => '$self->Decode($val, $self->Options("CharsetPhotoshop") || "Latin")',
+    },
+    1 => {
+        Name => 'ClippingPathFlatness',
+        Format => 'fixed32s',
+        Notes => 'flatness tolerance in device pixels',
+    },
+    5 => {
+        Name => 'ClippingPathFillRule',
+        Format => 'int16u',
+        PrintConv => {
+            0 => 'Same as Path',
+            1 => 'Even-odd',
+            2 => 'Nonzero Winding',
+        },
+    },
 );
 
 # Photoshop channel options (ref forum16762)

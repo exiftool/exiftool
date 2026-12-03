@@ -13334,25 +13334,76 @@ II, R6 Mark III and R8 Mark II.  The values are raw fixed-point numbers.</p>
 <table class=inner cellspacing=1>
 <tr class=h><th>Index2</th><th>Tag Name</th>
 <th>Writable</th><th>Values / <span class=n>Notes</span></th></tr>
-<tr><td colspan=4 class=c><i>[no tags known]</i></td></tr>
+<tr>
+<td class=r title='2 = 0x2'>2</td>
+<td>ImageDimensions</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
 </table></td></tr></table></blockquote>
 
 <h2><a name='CMP1'>Canon CMP1 Tags</a></h2>
 <blockquote>
 <table class=frame><tr><td>
 <table class=inner cellspacing=1>
-<tr class=h><th>Index2</th><th>Tag Name</th>
+<tr class=h><th>Index1</th><th>Tag Name</th>
 <th>Writable</th><th>Values / <span class=n>Notes</span></th></tr>
 <tr>
+<td class=r title='4 = 0x4'>4</td>
+<td>CMP1Version</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
 <td class=r title='8 = 0x8'>8</td>
 <td>ImageWidth</td>
 <td class=c>no</td>
 <td>&nbsp;</td></tr>
-<tr class=b>
-<td class=r title='10 = 0xa'>10</td>
+<tr>
+<td class=r title='12 = 0xc'>12</td>
 <td>ImageHeight</td>
 <td class=c>no</td>
 <td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='16 = 0x10'>16</td>
+<td>TileWidth</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td class=r title='20 = 0x14'>20</td>
+<td>TileHeight</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='24 = 0x18'>24</td>
+<td>StoredBitDepth</td>
+<td class=c>no</td>
+<td><span class=s><span class=n>(bits per stored sample.  This may be greater than the A/D conversion
+precision, which for some models is reduced in some shooting modes)</span></span></td></tr>
+<tr>
+<td class=r title='25 = 0x19'>25</td>
+<td>NumPlanes</td>
+<td class=c>no</td>
+<td><span class=s>[val &gt;&gt; 4 &amp; 0xf]</span></td></tr>
+<tr class=b>
+<td class=r title='25 = 0x19'>25.1</td>
+<td>CFALayout</td>
+<td class=c>no</td>
+<td><span class=s>[val &amp; 0xf]
+  <br>0 = RGGB
+  <br>1 = GRBG
+  <br>2 = GBRG
+  <br>3 = BGGR</span></td></tr>
+<tr>
+<td class=r title='26 = 0x1a'>26</td>
+<td>EncodingType</td>
+<td class=c>no</td>
+<td><span class=s>[val &gt;&gt; 4 &amp; 0xf]
+  <br>0 = Raw/craw
+  <br>3 = Raw from roll burst</span></td></tr>
+<tr class=b>
+<td class=r title='26 = 0x1a'>26.1</td>
+<td>WaveletLevels</td>
+<td class=c>no</td>
+<td><span class=s>[val &amp; 0xf]</span></td></tr>
 </table></td></tr></table></blockquote>
 
 <h2><a name='CNOP'>Canon CNOP Tags</a></h2>
@@ -13472,7 +13523,7 @@ SX280, and CR3 images from cameras such as the EOS M50.</p>
 
 <hr>
 (This document generated automatically by Image::ExifTool::BuildTagLookup)
-<br><i>Last revised Nov 12, 2026</i>
+<br><i>Last revised Nov 17, 2026</i>
 <p class=lf><a href='index.html'>&lt;-- ExifTool Tag Names</a></p>
 </body>
 </html>

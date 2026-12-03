@@ -1,10 +1,10 @@
-[ExifTool, ExifTool, ExifTool] ExifToolVersion - ExifTool Version Number: 13.60
+[ExifTool, ExifTool, ExifTool] ExifToolVersion - ExifTool Version Number: 13.65
 [File, System, Other] FileName - File Name: CanonRaw.cr3
 [File, System, Other] Directory - Directory: t/images
 [File, System, Other] FileSize - File Size: 53 kB
 [File, System, Time] FileModifyDate - File Modification Date/Time: 2019:03:26 22:05:16-04:00
-[File, System, Time] FileAccessDate - File Access Date/Time: 2026:09:09 10:23:06-04:00
-[File, System, Time] FileInodeChangeDate - File Inode Change Date/Time: 2026:05:27 12:44:05-04:00
+[File, System, Time] FileAccessDate - File Access Date/Time: 2026:04:08 12:27:07-04:00
+[File, System, Time] FileInodeChangeDate - File Inode Change Date/Time: 2026:11:17 08:57:08-05:00
 [File, System, Other] FilePermissions - File Permissions: -rw-r--r--
 [File, File, Other] FileType - File Type: CR3
 [File, File, Other] FileTypeExtension - File Type Extension: cr3
@@ -298,10 +298,28 @@
 [MakerNotes, Canon, Image] 1 - HDR: Off
 [MakerNotes, Canon, Image] 2 - HDR Effect: Natural
 [MakerNotes, Canon, Preview] THMB - Thumbnail Image: (Binary data 28 bytes)
+[MakerNotes, Track2, Image] 4 - CMP1 Version: 0100
 [MakerNotes, Track2, Image] 8 - Image Width: 1624
-[MakerNotes, Track2, Image] 10 - Image Height: 1080
-[MakerNotes, Track3, Image] 8 - Image Width: 3144
-[MakerNotes, Track3, Image] 10 - Image Height: 4056
+[MakerNotes, Track2, Image] 12 - Image Height: 1080
+[MakerNotes, Track2, Image] 16 - Tile Width: 1624
+[MakerNotes, Track2, Image] 20 - Tile Height: 1080
+[MakerNotes, Track2, Image] 24 - Stored Bit Depth: 14
+[MakerNotes, Track2, Image] 25 - Num Planes: 4
+[MakerNotes, Track2, Image] 25.1 - CFA Layout: GRBG
+[MakerNotes, Track2, Image] 26 - Encoding Type: Raw/craw
+[MakerNotes, Track2, Image] 26.1 - Wavelet Levels: 0
+[MakerNotes, Track2, Image] 2 - Image Dimensions: 1624x1080
+[MakerNotes, Track3, Image] 4 - CMP1 Version: 0100
+[MakerNotes, Track3, Image] 8 - Image Width: 6288
+[MakerNotes, Track3, Image] 12 - Image Height: 4056
+[MakerNotes, Track3, Image] 16 - Tile Width: 3144
+[MakerNotes, Track3, Image] 20 - Tile Height: 4056
+[MakerNotes, Track3, Image] 24 - Stored Bit Depth: 14
+[MakerNotes, Track3, Image] 25 - Num Planes: 4
+[MakerNotes, Track3, Image] 25.1 - CFA Layout: RGGB
+[MakerNotes, Track3, Image] 26 - Encoding Type: Raw/craw
+[MakerNotes, Track3, Image] 26.1 - Wavelet Levels: 0
+[MakerNotes, Track3, Image] 2 - Image Dimensions: 6288x4056
 [MakerNotes, Track4, Time] 1 - Time Stamp: 2018:02:21 12:08:56.21
 [MakerNotes, Track4, Image] 0 - Focal Length: 15.0 mm
 [MakerNotes, Track4, Image] 0 - F Number: 3.5

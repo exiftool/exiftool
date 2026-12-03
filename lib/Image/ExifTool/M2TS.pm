@@ -32,7 +32,7 @@ use strict;
 use vars qw($VERSION);
 use Image::ExifTool qw(:DataAccess :Utils);
 
-$VERSION = '1.36';
+$VERSION = '1.37';
 
 # program map table "stream_type" lookup (ref 6/1/9)
 my %streamType = (
@@ -352,24 +352,28 @@ sub ParsePID($$$$$)
     } elsif ($type == 0x81 or $type == 0x87 or $type == 0x91) {
         # AC-3 audio
         ParseAC3Audio($et, $dataPt);
-    } elsif ($type == 0x15) {
-        # packetized metadata (look for MISB code starting after 5-byte header)
-        if ($$dataPt =~ /^.{5}\x06\x0e\x2b\x34/s) {
-            $more = Image::ExifTool::MISB::ParseMISB($et, $dataPt, GetTagTable('Image::ExifTool::MISB::Main'));
+    } elsif ($type == 0x06 or $type == 0x15) {
+        # packetized metadata (look for MISB code, possibly starting after 5-byte header)
+        if ($$dataPt =~ /^(.{5})?\x06\x0e\x2b\x34/s) {
+            my $tbl = GetTagTable('Image::ExifTool::MISB::Main');
+            my $start = $1 ? 5 : 0;
+            $more = Image::ExifTool::MISB::ParseMISB($et, $dataPt, $tbl, $start);
             if (not $$et{OPTIONS}{ExtractEmbedded}) {
                 $more = 0;  # extract from only the first packet unless ExtractEmbedded is used
+                $et->Warn('Use the ExtractEmbedded option to extract all timed metadata',7);
             } elsif ($$et{OPTIONS}{ExtractEmbedded} > 2) {
-                $more = 1;  # read past unknown 0x15 packets if ExtractEmbedded > 2
+                $more = 1;  # read past unknown packets if ExtractEmbedded > 2
             }
         }
 # still have a lot of questions about how to decode this...
 # (see https://exiftool.org/forum/index.php?topic=16486 and ../testpics/gps_video/forum16486.ts)
-#    } elsif ($type == 6) {
-#        my @a = unpack('x17x2NNx2nx2nx2nx2Cx2a4x2a5x2Nx2Nx2nx2Nx2Nx2Nx2nx2nx2Nx2nx2n', $$dataPt . "        ");
-#        my $hi = shift @a;
-#        $a[0] = Image::ExifTool::ConvertUnixTime(($a[0] + $hi * 4294967296) * 1e-6, undef, 6);
-#        print "@a\n";
-#        $more = 1;
+#       } elsif ($type == 6) {
+#           my @a = unpack('x17x2NNx2nx2nx2nx2Cx2a4x2a5x2Nx2Nx2nx2Nx2Nx2Nx2nx2nx2Nx2nx2n', $$dataPt . "        ");
+#           my $hi = shift @a;
+#           $a[0] = Image::ExifTool::ConvertUnixTime(($a[0] + $hi * 4294967296) * 1e-6, undef, 6);
+#           print "@a\n";
+#           $more = 1;
+#       }
     } elsif ($type < 0) {
         if ($$dataPt =~ /^(.{164})?(.{24})A[NS][EW]/s) {
             # (Blueskysea B4K, Novatek NT96670)
@@ -872,10 +876,12 @@ sub ProcessM2TS($$)
                         last if $j + $descriptor_length > $es_info_length;
                         my $desc = substr($buf2, $pos+$j, $descriptor_length);
                         $j += $descriptor_length;
+                        # interested in any stream with a 'KLVA' descriptor
+                        $needPID{$elementary_pid} = 1 if $desc eq 'KLVA' and not $didPID{$elementary_pid};
                         if ($verbose > 1) {
                             my $dstr = $desc;
                             $dstr =~ s/([\x00-\x1f\x7f-\xff])/sprintf("\\x%.2x",ord $1)/eg;
-                            printf $out "    ES Descriptor: Type=0x%.2x \"$dstr\"\n", $descriptor_tag;
+                            printf $out "    ES Descriptor: Type=0x%.2x \"%s\"\n", $descriptor_tag, $dstr;
                         }
                         # parse type-specific descriptor information (once)
                         unless ($didPID{$pid}) {

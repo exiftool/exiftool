@@ -34,10 +34,11 @@ pre   { color: #800; margin-left: 4em }
 </div>
 <h1 class='up'>Geotagging with ExifTool</h1>
 <p>The ExifTool geotagging feature adds GPS tags to images based on data from a
-GPS track log file or any supported file(s) containing GPS information.  The GPS
-track log is loaded, and linear interpolation is used to determine the GPS
-position at the time of the image, then the following tags are written to the
-image (if the corresponding information is available):</p>
+GPS track log file or any supported file(s) containing GPS information (eg.
+timed GPS in an MP4 video).  The GPS track log is loaded, and linear
+interpolation is used to determine the GPS position at the time of the image,
+then the following tags are written to the image (if the corresponding
+information is available):</p>
 
 <center><table>
 <tr><td>GPSLatitude</td><td>GPSLongitude</td><td>GPSAltitude</td><td>CameraElevationAngle</td><td>GPSPitch</td></tr>
@@ -63,6 +64,7 @@ the preferred QuickTime group when writing QuickTime-format files.</i></blockquo
 <li>Honeywell PTNTHPR (see <a href="#Orient">Orientation</a>)</li>
 <li>Bramor gEO log</li>
 <li>Winplus Beacon .TXT</li>
+<li>70Mai .TXT</li>
 <li><a href="TagNames/Garmin.html#FIT">Garmin .FIT</a></li>
 <li>Google Takeout .JSON</li>
 <li>GPS/IMU .CSV</li>
@@ -802,7 +804,7 @@ forum post</a> for more useful tips about creating KML files.</p>
 
 <hr>
 <i>Created Apr 2, 2009</i><br>
-<i>Last revised Apr 14, 2026</i>
+<i>Last revised Nov 17, 2026</i>
 <p class='lf'><a href="index.html">&lt;-- Back to ExifTool home page</a></p>
 </body>
 </html>

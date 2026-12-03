@@ -1121,7 +1121,7 @@ sub Process_text($$$;$)
             # 0030: 58 ff ea ff dc 07 50 ff 30 ff e0 ff 72 ff d8 ff [X.....P.0...r...]
             # 0040: f5 07 51 ff 16 ff dc ff 6a ff ca ff 33 08 45 ff [..Q.....j...3.E.]
             if ($$dataPt =~ /^\0{4}(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\0\0.{2}/s) {
-                $tags{DateTimeStamp} = "$1:$2:$2 $4:$5:$6";
+                $tags{DateTimeStamp} = "$1:$2:$3 $4:$5:$6";
                 my $num = unpack('x20v', $$dataPt); # number of accelerometer readings
                 if ($num and $num * 12 + 22 < length $$dataPt) {
                     $num *= 6;

@@ -4,8 +4,35 @@ ExifTool Version History
 
 RSS feed: https://exiftool.org/rss.xml
 
-Note: The most recent production release is Version 13.55. (Other versions are
+Note: The most recent production release is Version 13.65. (Other versions are
 considered development releases, and are not uploaded to MetaCPAN.)
+
+Dec. 3, 2026 - Version 13.65 (production release)
+
+  - Added ability to geotag from 70Mai .txt track logs
+  - Added a new FujiFilm FilmMode (github #532)
+  - Decode a number of new MISB tags from the ST0601.19 specification
+  - Decode more Photoshop ClippingPath information (SF 4fe0aa9e99)
+  - Extract MISB metadata from transport packet 6 of M2TS videos
+  - Decode some Vivo live photo information from MP4 videos and keep the Vivo
+    UUID box at the end of the file so Android still recognizes it as part of a
+    live photo pair
+  - Enhanced the -o option to provide a method to avoid writing the output file
+    if nothing was changed
+  - Enhanced warning message to add leading "[error]" string if the warning was
+    a result of a hard error in an embedded metadata directory
+  - Improved decoding of Sony maker notes for newer models (thanks Jos Roost)
+  - Renamed PreviewJXL to EmbeddedJXL when it is a full image (github #519)
+  - Fixed problem reading MISB BER-OID tag ID's greater than 127 (github #479)
+  - Fixed unnecessary escaping of some characters in #[CSTR] lines of a -@
+    argfile
+  - Fixed possible "substr outside of string" error when editing binary data
+    records (github #523)
+  - Fixed incorrect date extracted from timed GPS of Nextbase dashcam videos
+(github #521)
+  - Fixed decoding of a Canon tag and decode some new ones (github #520)
+  - Fixed bug handling an XMP rational value with a leading "+" (SF 72cc22184e)
+  - Fixed another problem reading Xiaomi HEIC files (github #525)
 
 Nov. 16, 2026 - Version 13.64
 

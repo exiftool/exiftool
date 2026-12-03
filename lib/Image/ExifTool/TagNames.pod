@@ -12,7 +12,7 @@ meta information extracted from or written to a file.
 =head1 TAG TABLES
 
 The tables listed below give the names of all tags recognized by ExifTool.
-They contain a total of 33790 tags, with 21538 unique tag names.
+They contain a total of 33849 tags, with 21587 unique tag names.
 
 B<Tag ID>, B<Index#> or B<Sequence> is given in the first column of each
 table.  A B<Tag ID> is the computer-readable equivalent of a tag name, and
@@ -393,6 +393,7 @@ for the official EXIF 3.1 specification.
   0x0110   Model                     IFD0       string
   0x0111   StripOffsets              -          no
            OtherImageStart           -          no
+           EmbeddedJXLStart          -          no
            PreviewJXLStart           -          no
            StripOffsets              -          no
            PreviewImageStart         IFD0       int32u*
@@ -403,6 +404,7 @@ for the official EXIF 3.1 specification.
   0x0116   RowsPerStrip              IFD0       int32u!
   0x0117   StripByteCounts           -          no
            OtherImageLength          -          no
+           EmbeddedJXLLength         -          no
            PreviewJXLLength          -          no
            StripByteCounts           -          no
            PreviewImageLength        IFD0       int32u*
@@ -7279,7 +7281,7 @@ access to this information.
   0x043e   AutoSaveFilePath?                    no
   0x043f   AutoSaveFormat?                      no
   0x0440   PathSelectionState?                  no
-  0x0bb7   ClippingPathName                     no
+  0x0bb7   ClippingPathInfo                     Photoshop ClippingPathInfo
   0x0bb8   OriginPathInfo?                      no
   0x1b58   ImageReadyVariables?                 no
   0x1b59   ImageReadyDataSets?                  no
@@ -7342,6 +7344,19 @@ These tags relate only to the appearance of a channel.
       2    ChannelColorData                     no
      11    ChannelOpacity                       no
      12    ChannelColorIndicates                no
+
+=head3 Photoshop ClippingPathInfo Tags
+
+Information from the clipping path designation.  The flatness and fill
+rule may be missing from resources written by some software.  Note that
+the fill rule is ignored by Photoshop itself, but may be used by other
+software (eg. for prepress).
+
+  Index1   Tag Name                             Writable
+  ------   --------                             --------
+      0    ClippingPathName                     no
+      1    ClippingPathFlatness                 no
+      5    ClippingPathFillRule                 no
 
 =head3 Photoshop DocumentData Tags
 
@@ -10226,14 +10241,22 @@ II, R6 Mark III and R8 Mark II.  The values are raw fixed-point numbers.
 
   Index2   Tag Name                             Writable
   ------   --------                             --------
-  [no tags known]
+      2    ImageDimensions                      no
 
 =head3 Canon CMP1 Tags
 
-  Index2   Tag Name                             Writable
+  Index1   Tag Name                             Writable
   ------   --------                             --------
+      4    CMP1Version                          no
       8    ImageWidth                           no
-     10    ImageHeight                          no
+     12    ImageHeight                          no
+     16    TileWidth                            no
+     20    TileHeight                           no
+     24    StoredBitDepth                       no
+     25    NumPlanes                            no
+   25.1    CFALayout                            no
+     26    EncodingType                         no
+   26.1    WaveletLevels                        no
 
 =head3 Canon CNOP Tags
 
@@ -24137,9 +24160,9 @@ DSC-HX50V, DSC-QX10/QX100.
 =head3 Sony Tag9400c Tags
 
 Valid for DSC-HX60V/HX80/HX90V/HX99/HX350/HX400V/QX30/RX0/RX1RM2/RX10/
-RX10M2/RX10M3/RX10M4/RX100M3/RX100M4/RX100M5/RX100M5A/RX100M6/RX100M7/WX220/
-WX350/WX500, ILCE-1/7/7C/7R/7S/7M2/7M3/7RM2/7RM3/7RM4/7SM2/7SM3/9/9M2/5000/
-5100/6000/6100/6300/6400/6500/6600/QX1, ILCA-68/77M2/99M2.
+RX10M2/RX10M3/RX10M4/RX10M5/RX100M3/RX100M4/RX100M5/RX100M5A/RX100M6/
+RX100M7/WX220/WX350/WX500, ILCE-1/7/7C/7R/7S/7M2/7M3/7RM2/7RM3/7RM4/7SM2/
+7SM3/9/9M2/5000/5100/6000/6100/6300/6400/6500/6600/QX1, ILCA-68/77M2/99M2.
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
@@ -31433,6 +31456,7 @@ for the official QuickTime specification.
                        UUID-Canon2              Canon uuid2
                        SensorData               QuickTime Tags360Fly
                        SensorData               no
+                       UUID-Vivo                Vivo
                        JUMBF                    Jpeg2000
                        CBOR                     CBOR
                        PreviewImage             no
@@ -34619,27 +34643,27 @@ Tags extracted from the MISB ST 0102.11 Security Metadata local set.
 
   Tag ID   Tag Name                             Writable
   ------   --------                             --------
-  0x0001   SecurityClassification               no
-  0x0002   ClassifyingCountryCodeMethod         no
-  0x0003   ClassifyingCountry                   no
-  0x0004   SecuritySCI-SHIInformation           no
-  0x0005   Caveats                              no
-  0x0006   ReleasingInstructions                no
-  0x0007   ClassifiedBy                         no
-  0x0008   DerivedFrom                          no
-  0x0009   ClassificationReason                 no
-  0x000a   DeclassificationDate                 no
-  0x000b   ClassificationAndMarkingSystem       no
-  0x000c   ObjectCountryCodingMethod            no
-  0x000d   ObjectCountryCodes                   no
-  0x000e   ClassificationComments               no
-  0x000f   UMID                                 no
-  0x0010   StreamID                             no
-  0x0011   TransportStreamID                    no
-  0x0015   ItemDesignatorID                     no
-  0x0016   SecurityVersion                      no
-  0x0017   ClassifyingCountryCodingMethodDate   no
-  0x0018   ObjectCountryCodingMethodDate        no
+      1    SecurityClassification               no
+      2    ClassifyingCountryCodeMethod         no
+      3    ClassifyingCountry                   no
+      4    SecuritySCI-SHIInformation           no
+      5    Caveats                              no
+      6    ReleasingInstructions                no
+      7    ClassifiedBy                         no
+      8    DerivedFrom                          no
+      9    ClassificationReason                 no
+     10    DeclassificationDate                 no
+     11    ClassificationAndMarkingSystem       no
+     12    ObjectCountryCodingMethod            no
+     13    ObjectCountryCodes                   no
+     14    ClassificationComments               no
+     15    UMID                                 no
+     16    StreamID                             no
+     17    TransportStreamID                    no
+     21    ItemDesignatorID                     no
+     22    SecurityVersion                      no
+     23    ClassifyingCountryCodingMethodDate   no
+     24    ObjectCountryCodingMethodDate        no
 
 =head3 MISB ChurchillNav Tags
 
@@ -34652,115 +34676,153 @@ currently unknown, but extracted with the Unknown option.
 
 =head3 MISB UASDatalink Tags
 
-Tags extracted from the MISB ST 0601.11 UAS Datalink local set.
+Tags extracted from the MISB ST 0601.19 UAS Datalink local set.
 
   Tag ID   Tag Name                             Writable
   ------   --------                             --------
-  0x0001   Checksum                             no
-  0x0002   GPSDateTime                          no
-  0x0003   MissionID                            no
-  0x0004   TailNumber                           no
-  0x0005   GPSTrack                             no
-  0x0006   PitchAngle                           no
-  0x0007   RollAngle                            no
-  0x0008   TrueAirspeed                         no
-  0x0009   IndicatedAirspeed                    no
-  0x000a   ProjectIDCode                        no
-  0x000b   SensorName                           no
-  0x000c   ImageCoordinateSystem                no
-  0x000d   GPSLatitude                          no
-  0x000e   GPSLongitude                         no
-  0x000f   GPSAltitude                          no
-  0x0010   HorizontalFieldOfView                no
-  0x0011   VerticalFieldOfView                  no
-  0x0012   SensorRelativeAzimuthAngle           no
-  0x0013   SensorRelativeElevationAngle         no
-  0x0014   SensorRelativeRollAngle              no
-  0x0015   SlantRange                           no
-  0x0016   TargetWidth                          no
-  0x0017   FrameCenterLatitude                  no
-  0x0018   FrameCenterLongitude                 no
-  0x0019   FrameCenterElevation                 no
-  0x001a   OffsetCornerLatitude1                no
-  0x001b   OffsetCornerLongitude1               no
-  0x001c   OffsetCornerLatitude2                no
-  0x001d   OffsetCornerLongitude2               no
-  0x001e   OffsetCornerLatitude3                no
-  0x001f   OffsetCornerLongitude3               no
-  0x0020   OffsetCornerLatitude4                no
-  0x0021   OffsetCornerLongitude4               no
-  0x0022   IcingDetected                        no
-  0x0023   WindDirection                        no
-  0x0024   WindSpeed                            no
-  0x0025   StaticPressure                       no
-  0x0026   DensityAltitude                      no
-  0x0027   AirTemperature                       no
-  0x0028   TargetLocationLatitude               no
-  0x0029   TargetLocationLongitude              no
-  0x002a   TargetLocationElevation              no
-  0x002b   TargetTrackGateWidth                 no
-  0x002c   TargetTrackGateHeight                no
-  0x002d   TargetErrorEstimateCE90              no
-  0x002e   TargetErrorEstimateLE90              no
-  0x002f   GenericFlagData01                    no
-  0x0030   SecurityLocalMetadataSet             MISB Security
-  0x0031   DifferentialPressure                 no
-  0x0032   AngleOfAttack                        no
-  0x0033   VerticalSpeed                        no
-  0x0034   SideslipAngle                        no
-  0x0035   AirfieldBarometricPressure           no
-  0x0036   AirfieldElevation                    no
-  0x0037   RelativeHumidity                     no
-  0x0038   GPSSpeed                             no
-  0x0039   GroundRange                          no
-  0x003a   FuelRemaining                        no
-  0x003b   CallSign                             no
-  0x003c   WeaponLoad                           no
-  0x003d   WeaponFired                          no
-  0x003e   LaserPRFCode                         no
-  0x003f   SensorFieldOfViewName                no
-  0x0040   MagneticHeading                      no
-  0x0041   UAS_LSVersionNumber                  no
-  0x0042   TargetLocationCovarianceMatrix       no
-  0x0043   AlternateLatitude                    no
-  0x0044   AlternateLongitude                   no
-  0x0045   AlternateAltitude                    no
-  0x0046   AlternateName                        no
-  0x0047   AlternateHeading                     no
-  0x0048   EventStartTime                       no
-  0x0049   RVTLocalSet                          MISB Unknown
-  0x004a   VMTIDataSet                          MISB Unknown
-  0x004b   SensorEllipsoidHeight                no
-  0x004c   AlternateEllipsoidHeight             no
-  0x004d   OperationalMode                      no
-  0x004e   FrameCenterHeightAboveEllipsoid      no
-  0x004f   SensorVelocityNorth                  no
-  0x0050   SensorVelocityEast                   no
-  0x0051   ImageHorizonPixelPack                no
-  0x0052   CornerLatitude1                      no
-  0x0053   CornerLongitude1                     no
-  0x0054   CornerLatitude2                      no
-  0x0055   CornerLongitude2                     no
-  0x0056   CornerLatitude3                      no
-  0x0057   CornerLongitude3                     no
-  0x0058   CornerLatitude4                      no
-  0x0059   CornerLongitude4                     no
-  0x005a   FullPitchAngle                       no
-  0x005b   FullRollAngle                        no
-  0x005c   FullAngleOfAttack                    no
-  0x005d   FullSideslipAngle                    no
-  0x005e   MIISCoreIdentifier                   no
-  0x005f   SARMotionImageryData                 MISB Unknown
-  0x0060   TargetWidthExtended                  no
-  0x0061   RangeImageLocalSet                   MISB Unknown
-  0x0062   GeoregistrationLocalSet              MISB Unknown
-  0x0063   CompositeImagingLocalSet             MISB Unknown
-  0x0064   SegmentLocalSet                      MISB Unknown
-  0x0065   AmendLocalSet                        MISB Unknown
-  0x0066   SDCC-FLP                             no
-  0x0067   DensityAltitudeExtended              no
-  0x0068   SensorEllipsoidHeightExtended        no
-  0x0069   AlternateEllipsoidHeightExtended     no
+      1    Checksum                             no
+      2    GPSDateTime                          no
+      3    MissionID                            no
+      4    TailNumber                           no
+      5    GPSTrack                             no
+      6    PitchAngle                           no
+      7    RollAngle                            no
+      8    TrueAirspeed                         no
+      9    IndicatedAirspeed                    no
+     10    ProjectIDCode                        no
+     11    SensorName                           no
+     12    ImageCoordinateSystem                no
+     13    GPSLatitude                          no
+     14    GPSLongitude                         no
+     15    GPSAltitude                          no
+     16    HorizontalFieldOfView                no
+     17    VerticalFieldOfView                  no
+     18    SensorRelativeAzimuthAngle           no
+     19    SensorRelativeElevationAngle         no
+     20    SensorRelativeRollAngle              no
+     21    SlantRange                           no
+     22    TargetWidth                          no
+     23    FrameCenterLatitude                  no
+     24    FrameCenterLongitude                 no
+     25    FrameCenterElevation                 no
+     26    OffsetCornerLatitude1                no
+     27    OffsetCornerLongitude1               no
+     28    OffsetCornerLatitude2                no
+     29    OffsetCornerLongitude2               no
+     30    OffsetCornerLatitude3                no
+     31    OffsetCornerLongitude3               no
+     32    OffsetCornerLatitude4                no
+     33    OffsetCornerLongitude4               no
+     34    IcingDetected                        no
+     35    WindDirection                        no
+     36    WindSpeed                            no
+     37    StaticPressure                       no
+     38    DensityAltitude                      no
+     39    AirTemperature                       no
+     40    TargetLocationLatitude               no
+     41    TargetLocationLongitude              no
+     42    TargetLocationElevation              no
+     43    TargetTrackGateWidth                 no
+     44    TargetTrackGateHeight                no
+     45    TargetErrorEstimateCE90              no
+     46    TargetErrorEstimateLE90              no
+     47    GenericFlagData01                    no
+     48    SecurityLocalMetadataSet             MISB Security
+     49    DifferentialPressure                 no
+     50    AngleOfAttack                        no
+     51    VerticalSpeed                        no
+     52    SideslipAngle                        no
+     53    AirfieldBarometricPressure           no
+     54    AirfieldElevation                    no
+     55    RelativeHumidity                     no
+     56    GPSSpeed                             no
+     57    GroundRange                          no
+     58    FuelRemaining                        no
+     59    CallSign                             no
+     60    WeaponLoad                           no
+     61    WeaponFired                          no
+     62    LaserPRFCode                         no
+     63    SensorFieldOfViewName                no
+     64    MagneticHeading                      no
+     65    UAS_LSVersionNumber                  no
+     66    TargetLocationCovarianceMatrix       no
+     67    AlternateLatitude                    no
+     68    AlternateLongitude                   no
+     69    AlternateAltitude                    no
+     70    AlternateName                        no
+     71    AlternateHeading                     no
+     72    EventStartTime                       no
+     73    RVTLocalSet                          MISB Unknown
+     74    VMTIDataSet                          MISB Unknown
+     75    SensorEllipsoidHeight                no
+     76    AlternateEllipsoidHeight             no
+     77    OperationalMode                      no
+     78    FrameCenterHeightAboveEllipsoid      no
+     79    SensorVelocityNorth                  no
+     80    SensorVelocityEast                   no
+     81    ImageHorizonPixelPack                no
+     82    CornerLatitude1                      no
+     83    CornerLongitude1                     no
+     84    CornerLatitude2                      no
+     85    CornerLongitude2                     no
+     86    CornerLatitude3                      no
+     87    CornerLongitude3                     no
+     88    CornerLatitude4                      no
+     89    CornerLongitude4                     no
+     90    FullPitchAngle                       no
+     91    FullRollAngle                        no
+     92    FullAngleOfAttack                    no
+     93    FullSideslipAngle                    no
+     94    MIISCoreIdentifier                   no
+     95    SARMotionImageryData                 MISB Unknown
+     96    TargetWidthExtended                  no
+     97    RangeImageLocalSet                   MISB Unknown
+     98    GeoregistrationLocalSet              MISB Unknown
+     99    CompositeImagingLocalSet             MISB Unknown
+    100    SegmentLocalSet                      MISB Unknown
+    101    AmendLocalSet                        MISB Unknown
+    102    SDCC-FLP                             no
+    103    DensityAltitudeExt                   no
+    104    SensorEllipsoidHeightExt             no
+    105    AltEllipsoidHeightExt                no
+    106    StreamDesignator                     no
+    107    OperationalBase                      no
+    108    BroadcastSource                      no
+    109    RangeToRecoveryLocation              no
+    110    TimeAirborne                         no
+    111    PropulsionUnitSpeed                  no
+    112    PlatformCourseAngle                  no
+    113    AltitudeAGL                          no
+    114    RadarAltimeter                       no
+    115    ControlCommand                       no
+    116    CtrlCmdVerificationList              no
+    117    SensorAzimuthRate                    no
+    118    SensorElevationRate                  no
+    119    SensorRollRate                       no
+    120    OnboardMiStoragePercentFull          no
+    121    ActiveWavelengthList                 no
+    122    CountryCodes                         no
+    123    NumberOfNavsatsInView                no
+    124    PositioningMethodSource              no
+    125    PlatformStatus                       no
+    126    SensorControlMode                    no
+    127    SensorFrameRatePack                  no
+    128    WavelengthsList                      no
+    129    TargetID                             no
+    130    AirbaseLocations                     no
+    131    TakeOffTime                          no
+    132    TransmissionFrequency                no
+    133    OnboardMiStorageCapacity             no
+    134    ZoomPercentage                       no
+    135    CommunicationsMethod                 no
+    136    LeapSeconds                          no
+    137    CorrectionOffset                     no
+    138    PayloadList                          no
+    139    ActivePayloads                       no
+    140    Tag140?                              no
+    141    WaypointList                         no
+    142    ViewDomain                           no
+    143    MetadataSubstreamIDPack              no
 
 =head3 MISB Unknown Tags
 
@@ -34903,6 +34965,21 @@ is required to enable this feature.
   ImageWidth                                    no
   Orientation                                   yes
   XMP                                           XMP
+
+=head2 Vivo Tags
+
+Tags seen in vivoMediaExtInfo UUID box of Android live photo MP4's.
+
+  Tag ID                           Tag Name     Writable
+  ------                           --------     --------
+  'com.android.camera.camerafacing'
+                                   CameraFacing no
+  'com.android.camera.faceInfo'    FaceInfo     no
+  'com.android.camera.imageTime'   ImageTime    no
+  'com.android.camera.livephoto'   LivePhoto    no
+  'com.android.camera.moduleid'    ModuleID     no
+  'com.android.camera.takenmodel'  TakenModel   no
+  'version'                        VivoVersion  no
 
 =head2 Matroska Tags
 
@@ -37333,7 +37410,7 @@ Tags extracted from Redcode R3D video files.
   0x10a0   Brain                                no
   0x10a1   Sensor                               no
   0x10ad   StartEdgeCode                        no
-  0x10ae   StartTimeCode                        no
+  0x10ae   StartTimecode                        no
   0x10be   Quality                              no
   0x10c1   Camera3D_LUT                         no
   0x10c4   AudioFileName                        no
@@ -48218,6 +48295,8 @@ values, may created via the ExifTool configuration file.
                        VideoFrameCount
   Duration             Vorbis:NominalBitrate    no
                        FileSize
+  EmbeddedJXL          EmbeddedJXLStart         no
+                       EmbeddedJXLLength
   ExtenderStatus       Olympus:Extender         no
                        Olympus:LensType
                        MaxApertureValue

@@ -34,7 +34,7 @@ use Image::ExifTool qw(:DataAccess :Utils);
 use Image::ExifTool::Exif;
 use Image::ExifTool::Minolta;
 
-$VERSION = '3.88';
+$VERSION = '3.89';
 
 sub ProcessSRF($$$);
 sub ProcessSR2($$$);
@@ -74,6 +74,7 @@ sub PrintInvLensSpec($;$$);
     3 => 'Sony LA-EA3 Adapter',
     6 => 'Sony LA-EA4 Adapter',
     7 => 'Sony LA-EA5 Adapter', #JR
+    8 => '7artisans 135mm F1.8', #JR
     13 => 'Samyang AF 35-150mm F2-2.8',
     17 => 'Samyang RS 21mm F3.5', #JR
     18 => 'Samyang RS 28mm F3.5', #JR
@@ -81,7 +82,8 @@ sub PrintInvLensSpec($;$$);
     20 => 'Samyang AF 35mm F1.4 P FE', #JR
     21 => 'Samyang AF 14-24mm F2.8', #JR
     22 => 'Samyang AF 24-60mm F2.8', #JR
-    24 => 'Samyang AF 85mm F1.8 P FE',
+    24 => 'Samyang AF 85mm F1.8 P FE', #JR
+    25 => 'Samyang AF 60-180mm F2.8', #JR
   # 27 => Venus Optics Laowa 12mm f2.8 Zero-D or 105mm f2 (T3.2) Smooth Trans Focus (ref IB)
     44 => 'Metabones Canon EF Smart Adapter', #JR
     78 => 'Metabones Canon EF Smart Adapter Mark III or Other Adapter', #PH/JR (also Mark IV, Fotodiox and Viltrox)
@@ -181,8 +183,12 @@ sub PrintInvLensSpec($;$$);
     32889 => 'Sony FE 28-70mm F2 GM',
     32890 => 'Sony FE 400-800mm F6.3-8 G OSS', #JR
     32891 => 'Sony FE 50-150mm F2 GM', #github335
+    32892 => 'Sony FE 8-14mm F3.5 Fisheye G', #JR
     32893 => 'Sony FE 100mm F2.8 Macro GM OSS', #JR
-    32895 => 'Sony FE 100-400mm F4.5 GM OSS',
+    32894 => 'Sony FE 100-400mm F5.6-8 OSS', #JR
+    32895 => 'Sony FE 100-400mm F4.5 GM OSS', #JR
+    32897 => 'Sony FE 400mm F4.5 GM OSS', #JR
+    32898 => 'Sony FE 600mm F6.3 GM OSS', #JR
 
   # (comment this out so LensID will report the LensModel, which is more useful)
   # 32952 => 'Metabones Canon EF Speed Booster Ultra', #JR (corresponds to 184, but 'Advanced' mode, LensMount reported as E-mount)
@@ -211,6 +217,12 @@ sub PrintInvLensSpec($;$$);
     33094 => 'Sony FE 100mm F2.8 Macro GM OSS + 2X Teleconverter', #JR
     33095 => 'Sony FE 100-400mm F4.5 GM OSS + 1.4X Teleconverter', #JR (NC)
     33096 => 'Sony FE 100-400mm F4.5 GM OSS + 2X Teleconverter', #JR
+    33097 => 'Sony FE 100-400mm F5.6-8 OSS + 1.4X Teleconverter', #JR
+    33098 => 'Sony FE 100-400mm F5.6-8 OSS + 2X Teleconverter', #JR
+    33099 => 'Sony FE 400mm F4.5 GM OSS + 1.4X Teleconverter', #JR (NC)
+    33100 => 'Sony FE 400mm F4.5 GM OSS + 2X Teleconverter', #JR
+    33101 => 'Sony FE 600mm F6.3 GM OSS + 1.4X Teleconverter', #JR (NC)
+    33102 => 'Sony FE 600mm F6.3 GM OSS + 2X Teleconverter', #JR
 
     49201 => 'Zeiss Touit 12mm F2.8 or other Touit lens', #JR (lens firmware Ver.02) / github342 (firmware Ver.02.001)
     49201.1 => 'Zeiss Touit 32mm F1.8', #github342 (firmware Ver.02.001)
@@ -262,7 +274,7 @@ sub PrintInvLensSpec($;$$);
     49474.9 => 'Viltrox 75mm F1.2 E Pro', #JR
    '49474.10' => 'Viltrox 20mm F2.8 FE Air', #JR
    '49474.11' => 'Viltrox 135mm F1.8 FE LAB', #JR
-   '49474.12' => 'Viltrox 27mm F1.2 E Pro',
+   '49474.12' => 'Viltrox 27mm F1.2 E Pro', #JR
    '49474.13' => 'Viltrox 56mm F1.4 E', #JR
     49475 => 'Tamron 50-300mm F4.5-6.3 Di III VC VXD', #JR (Model A069)
     49476 => 'Tamron 28-300mm F4-7.1 Di III VC VXD', #JR (Model A074)
@@ -270,6 +282,8 @@ sub PrintInvLensSpec($;$$);
     49478 => 'Tamron 16-30mm F2.8 Di III VXD G2', #JR (Model A064)
     49479 => 'Tamron 25-200mm F2.8-5.6 Di III VXD G2', #JR (Model A075 E)
     49480 => 'Tamron 35-100mm F2.8 Di III VXD', #JR (Model A078 E)
+    49481 => 'Tamron 12-20mm F2.8', #JR (Model A084 E)
+    49482 => 'Tamron 16-50mm F2.8 A', #JR (Model B091 E)
 
     49712 => 'Tokina FiRIN 20mm F2 FE AF',       # (firmware Ver.01)
     49713 => 'Tokina FiRIN 100mm F2.8 FE MACRO', # (firmware Ver.01)
@@ -338,8 +352,10 @@ sub PrintInvLensSpec($;$$);
     50557 => 'Sigma 200mm F2 DG OS | S', #github352/JR (025)
     50558 => 'Sigma 20-200mm F3.5-6.3 DG | C', #github352/JR (025)
     50559 => 'Sigma 135mm F1.4 DG | A', #github352/JR (025)
-    50563 => 'Sigma 35mm F1.4 DG II | A', # (026)
-    50564 => 'Sigma 15mm F1.4 DC | C', # (026)
+    50561 => 'Sigma 85mm F1.2 DG | A', #JR (026)
+    50562 => 'Sigma 20-60mm F2.8-4 DG | C', #JR (026)
+    50563 => 'Sigma 35mm F1.4 DG II | A', #JR (026)
+    50564 => 'Sigma 15mm F1.4 DC | C', #JR (026)
 
     # lenses listed in the Sigma MC-11 list, but not yet seen:
     # 504xx => 'Sigma 18-200mm F3.5-6.3 DC MACRO OS HSM | C + MC-11', # (014)
@@ -361,7 +377,7 @@ sub PrintInvLensSpec($;$$);
     51007 => 'Voigtlander NOKTON 50mm F1 Aspherical', #JR
     51008 => 'Voigtlander NOKTON 75mm F1.5 Aspherical', #JR
     51009 => 'Voigtlander NOKTON 28mm F1.5 Aspherical', #JR
-    51011 => 'Voigtlander APO-LANTHAR 28mm F2 Aspherical',
+    51011 => 'Voigtlander APO-LANTHAR 28mm F2 Aspherical', #JR
 
     51072 => 'ZEISS Otus ML 50mm F1.4', #JR
     51073 => 'ZEISS Otus ML 85mm F1.4', #JR
@@ -386,23 +402,26 @@ sub PrintInvLensSpec($;$$);
     61569 => 'LAOWA FFII 10mm F2.8 C&D Dreamer', #JR
     61572 => 'LAOWA FFII 12mm F2.8 C&D Dreamer', #JR
 
-    61600 => 'Thypoch AF 24-50mm F2.8 FE',
+    61600 => 'Thypoch AF 24-50mm F2.8 FE or SIRUI 85mm F1.4 FE', #JR
+    61600.1 => 'SIRUI 85mm F1.4 FE', #JR
+    61601 => 'SIRUI 35mm F1.4 FE', #JR
 
     61760 => 'Viltrox 135mm F1.8 FE LAB', #JR
     61761 => 'Viltrox 28mm F4.5 FE', #JR
     61762 => 'Viltrox 35mm F1.2 FE LAB', #JR
     61763 => 'Viltrox 85mm F1.4 FE Pro', #JR
-    61766 => 'Viltrox 40mm F2.5 FE Air',
+    61764 => 'Viltrox 26mm F2.8 FE EVO', #JR
+    61766 => 'Viltrox 40mm F2.5 FE Air', #JR
     61767 => 'Viltrox 50mm F2.0 FE Air', #JR
-    61768 => 'Viltrox 25mm F1.7 E Air',
+    61768 => 'Viltrox 25mm F1.7 E Air', #JR
     61776 => 'Viltrox 50mm F1.4 FE Pro', #JR
-    61777 => 'Viltrox 9mm F2.8 E Air',
-    61778 => 'Viltrox 14mm F4.0 FE Air',
-    61779 => 'Viltrox 56mm F1.2 E Pro',
+    61777 => 'Viltrox 9mm F2.8 E Air', #JR
+    61778 => 'Viltrox 14mm F4.0 FE Air', #JR
+    61779 => 'Viltrox 56mm F1.2 E Pro', #JR
     61780 => 'Viltrox 85mm F2.0 FE EVO', #JR
-    61781 => 'Viltrox 55mm F1.8 FE EVO',
-    61783 => 'Viltrox 15mm F1.7 E Air',
-    61789 => 'Viltrox 35mm F1.8 II FE EVO',
+    61781 => 'Viltrox 55mm F1.8 FE EVO', #JR
+    61783 => 'Viltrox 15mm F1.7 E Air', #JR
+    61789 => 'Viltrox 35mm F1.8 II FE EVO', #JR
 );
 
 # ExposureProgram values (ref PH, mainly decoded from A200)
@@ -1241,7 +1260,7 @@ my %hidUnk = ( Hidden => 1, Unknown => 1 );
         # FocusMode for SLT/HV/ILCA and NEX/ILCE; doesn't seem to apply to DSC models (always 0)
         #    from 2018: at least DSC-RX10M4 and RX100M6 also use this tag
         Name => 'FocusMode',
-        Condition => '($$self{Model} !~ /^DSC-/) or ($$self{Model} =~ /^DSC-(RX10M4|RX100M6|RX100M7|RX100M5A|HX95|HX99|RX0M2|RX1RM3)/)',
+        Condition => '($$self{Model} !~ /^DSC-/) or ($$self{Model} =~ /^DSC-(RX10M4|RX10M5|RX100M6|RX100M7|RX100M5A|HX95|HX99|RX0M2|RX1RM3)/)',
         Writable => 'int8u',
         Priority => 0,
         PrintConv => {
@@ -1273,7 +1292,7 @@ my %hidUnk = ( Hidden => 1, Unknown => 1 );
             },
         },{
             Name => 'AFAreaModeSetting',
-            Condition => '$$self{Model} =~ /^(NEX-|ILCE-|ILME-|ZV-|DSC-(RX10M4|RX100M6|RX100M7|RX100M5A|HX95|HX99|RX0M2|RX1RM3))/',
+            Condition => '$$self{Model} =~ /^(NEX-|ILCE-|ILME-|ZV-|DSC-(RX10M4|RX10M5|RX100M6|RX100M7|RX100M5A|HX95|HX99|RX0M2|RX1RM3))/',
             Notes => 'NEX, ILCE and some DSC models',
             RawConv => '$$self{AFAreaILCE} = $val',
             DataMember => 'AFAreaILCE',
@@ -1310,7 +1329,7 @@ my %hidUnk = ( Hidden => 1, Unknown => 1 );
         # observed values in range (0 0) to (640 480), with center (320 240) often seen
         # for NEX-5R/6, positions appear to be in an 11x9 grid
         Name => 'FlexibleSpotPosition',
-        Condition => '$$self{Model} =~ /^(NEX-|ILCE-|ILME-|ZV-|DSC-(RX10M4|RX100M6|RX100M7|RX100M5A|HX95|HX99|RX0M2|RX1RM3))/',
+        Condition => '$$self{Model} =~ /^(NEX-|ILCE-|ILME-|ZV-|DSC-(RX10M4|RX10M5|RX100M6|RX100M7|RX100M5A|HX95|HX99|RX0M2|RX1RM3))/',
         Writable => 'int16u',
         Count => 2,
         Notes => q{
@@ -1470,7 +1489,7 @@ my %hidUnk = ( Hidden => 1, Unknown => 1 );
     #    from 2018: at least DSC-RX10M4 and RX100M6 also use this tag
     0x2021 => { #JR
         Name => 'AFTracking',
-        Condition => '($$self{Model} !~ /^DSC-/) or ($$self{Model} =~ /^DSC-(RX10M4|RX100M6|RX100M7|RX100M5A|HX95|HX99|RX0M2|RX1RM3)/)',
+        Condition => '($$self{Model} !~ /^DSC-/) or ($$self{Model} =~ /^DSC-(RX10M4|RX10M5|RX100M6|RX100M7|RX100M5A|HX95|HX99|RX0M2|RX1RM3)/)',
         Writable => 'int8u',
         PrintConv => {
             0 => 'Off',
@@ -1793,7 +1812,9 @@ my %hidUnk = ( Hidden => 1, Unknown => 1 );
     # from mid-2015: ILCE-7RM2/7SM2/6300 and newer models use different offsets
     {
         Name => 'Tag9050a',
-        Condition => '$$self{Model} !~ /^(DSC-|Stellar|ILCE-(1|6100|6300|6400|6500|6600|6700|7C|7M3|7M4|7M5|7RM2|7RM3A?|7RM4A?|7RM5|7RM6|7SM2|7SM3|9|9M2)|ILCA-99M2|ILME-(FX2|FX3)|ZV-)/',
+# Changed Condition-statement from excluding the Tag9050b/c/d models to including only models for which Tag9050a decoding is known be applicable.
+#        Condition => '$$self{Model} !~ /^(DSC-|Stellar|ILCE-(1|6100|6300|6400|6500|6600|6700|7C|7M3|7M4|7M5|7RM2|7RM3A?|7RM4A?|7RM5|7RM6|7SM2|7SM3|9|9M2)|ILCA-99M2|ILME-(FX2|FX3)|ZV-)/',
+        Condition => '$$self{Model} =~ /^(ILCA-(68|77M2)|ILCE-(3000|3500|5000|5100|6000|7|7M2|7R|7S|QX1)|NEX-(3N|5N|5T|6|7|F3|VG20E|VG30E|VG900)|SLT-(A37|A57|A58|A65|A65V|A77|A77V|A99|A99V))\b/',
         SubDirectory => {
             TagTable => 'Image::ExifTool::Sony::Tag9050a',
             ByteOrder => 'LittleEndian',
@@ -1837,9 +1858,10 @@ my %hidUnk = ( Hidden => 1, Unknown => 1 );
     # 0x31 (e) for ILCE-1/7M4/7SM3, ILME-FX3
     # 0x32 (e) for ILCE-7RM5, ILME-FX30
     # 0x33 (e) for ILCE-6700/7CM2/7CR/9M3, ZV-E1
+    # 0x34 (e) for DSC-RX10M5
     # 0x41 (e) for ILCE-7M5
     # 0x43 (e) for ILCE-7RM6
-    # first byte decoded: 40, 204, 202, 27, 58, 62, 48, 215, 28, 106, 89, 63, 92, 232 respectively
+    # first byte decoded: 40, 204, 202, 27, 58, 62, 48, 215, 28, 106, 89, 63, 208, 92, 232 respectively
     {
         Name => 'Tag9400a',
         Condition => q{
@@ -1853,7 +1875,7 @@ my %hidUnk = ( Hidden => 1, Unknown => 1 );
         SubDirectory => { TagTable => 'Image::ExifTool::Sony::Tag9400b' },
     },{
         Name => 'Tag9400c',
-        Condition => '$$valPt =~ /^[\x23\x24\x26\x28\x31\x32\x33\x41\x43]/',
+        Condition => '$$valPt =~ /^[\x23\x24\x26\x28\x31\x32\x33\x34\x41\x43]/',
         SubDirectory => { TagTable => 'Image::ExifTool::Sony::Tag9400c' },
     },{
         Name => 'Sony_0x9400',
@@ -2265,7 +2287,8 @@ my %hidUnk = ( Hidden => 1, Unknown => 1 );
             406 => 'ILME-FX2', #JR
             407 => 'ILCE-7M5', #PH
             408 => 'ZV-1A', #JR
-            410 => 'ILCE-7RM6',
+            410 => 'ILCE-7RM6', #JR
+            411 => 'DSC-RX10M5', #JR
         },
     },
     0xb020 => { #2
@@ -8523,9 +8546,9 @@ my %isoSetting2010 = (
     WRITABLE => 1,
     NOTES => q{
         Valid for DSC-HX60V/HX80/HX90V/HX99/HX350/HX400V/QX30/RX0/RX1RM2/RX10/
-        RX10M2/RX10M3/RX10M4/RX100M3/RX100M4/RX100M5/RX100M5A/RX100M6/RX100M7/WX220/
-        WX350/WX500, ILCE-1/7/7C/7R/7S/7M2/7M3/7RM2/7RM3/7RM4/7SM2/7SM3/9/9M2/5000/
-        5100/6000/6100/6300/6400/6500/6600/QX1, ILCA-68/77M2/99M2.
+        RX10M2/RX10M3/RX10M4/RX10M5/RX100M3/RX100M4/RX100M5/RX100M5A/RX100M6/
+        RX100M7/WX220/WX350/WX500, ILCE-1/7/7C/7R/7S/7M2/7M3/7RM2/7RM3/7RM4/7SM2/
+        7SM3/9/9M2/5000/5100/6000/6100/6300/6400/6500/6600/QX1, ILCA-68/77M2/99M2.
     },
     FIRST_ENTRY => 0,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Image' },
@@ -8584,7 +8607,7 @@ my %isoSetting2010 = (
     },
     0x002a => [{
         Name => 'Quality2',
-        Condition => '$$self{Model} !~ /^(DSC-RX1RM3|ILCE-(1|1M2|6700|7CM2|7CR|7M4|7M5|7RM5|7RM6|7SM3|9M3)|ILME-(FX2|FX3A?|FX30)|ILX-LR1|ZV-(E1|E10M2))\b/',
+        Condition => '$$self{Model} !~ /^(DSC-(RX1RM3|RX10M5)|ILCE-(1|1M2|6700|7CM2|7CR|7M4|7M5|7RM5|7RM6|7SM3|9M3)|ILME-(FX2|FX3A?|FX30)|ILX-LR1|ZV-(E1|E10M2))\b/',
         PrintConv => {
             0 => 'JPEG',
             1 => 'RAW',
@@ -8609,7 +8632,7 @@ my %isoSetting2010 = (
 #    },
     0x0053 => {
         Name => 'ModelReleaseYear',
-        Condition => '$$self{Model} !~ /^(DSC-RX1RM3|ILCE-(1|6700|7CM2|7CR|7M4|7M5|7RM5|7RM6|7SM3|9M3)|ILME-(FX2|FX3A?|FX30)|ZV-(E1|E10M2))\b/',
+        Condition => '$$self{Model} !~ /^(DSC-(RX1RM3|RX10M5)|ILCE-(1|1M2|6700|7CM2|7CR|7M4|7M5|7RM5|7RM6|7SM3|9M3)|ILME-(FX2|FX3A?|FX30)|ZV-(E1|E10M2))\b/',
         Format => 'int8u',
         PrintConv => '$val == 255 ? "n/a" : sprintf("20%.2d", $val)',
     },
@@ -8653,7 +8676,7 @@ my %isoSetting2010 = (
 
     0x03e2 => { Name => 'ISOInfo', Condition => '$$self{Ver9401} == 181',          Format => 'int8u[5]', SubDirectory => { TagTable => 'Image::ExifTool::Sony::ISOInfo' } },
     0x03f4 => { Name => 'ISOInfo', Condition => '$$self{Ver9401} =~ /^(185|186|187)/', Format => 'int8u[5]', SubDirectory => { TagTable => 'Image::ExifTool::Sony::ISOInfo' } },
-    0x044e => { Name => 'ISOInfo', Condition => '$$self{Ver9401} =~ /^(178|201)/',          Format => 'int8u[5]', SubDirectory => { TagTable => 'Image::ExifTool::Sony::ISOInfo' } },
+    0x044e => { Name => 'ISOInfo', Condition => '$$self{Ver9401} =~ /^(178|201)/', Format => 'int8u[5]', SubDirectory => { TagTable => 'Image::ExifTool::Sony::ISOInfo' } },
     0x0453 => { Name => 'ISOInfo', Condition => '$$self{Ver9401} == 198',          Format => 'int8u[5]', SubDirectory => { TagTable => 'Image::ExifTool::Sony::ISOInfo' } },
     0x0498 => { Name => 'ISOInfo', Condition => '$$self{Ver9401} == 148',          Format => 'int8u[5]', SubDirectory => { TagTable => 'Image::ExifTool::Sony::ISOInfo' } },
     0x049d => { Name => 'ISOInfo', Condition => '$$self{Ver9401} == 167 and $$self{Software} !~ /^ILCE-7M4 (v2|v3)/', Format => 'int8u[5]', SubDirectory => { TagTable => 'Image::ExifTool::Sony::ISOInfo' } },
@@ -10049,8 +10072,8 @@ my %isoSetting2010 = (
     },
     0x0037 => {
         Name => 'CreativeStyle',
-        Notes => 'offsets after this are shifted by 1 for the ILME-FX2 and ILCE-7M5',
-        Hook => '$varSize += 1 if $$self{Model} =~ /^(ILME-FX2|ILCE-(7M5|7RM6))/',
+        Notes => 'offsets after this are shifted by 1 for the ILME-FX2, DSC-RX10M5, ILCE-7M5 and ILCE-7RM6',
+        Hook => '$varSize += 1 if $$self{Model} =~ /^(ILME-FX2|DSC-RX10M5|ILCE-(7M5|7RM6))/',
         PrintConv => {
             0 => 'Standard',
             1 => 'Vivid',

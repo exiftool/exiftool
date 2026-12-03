@@ -50,7 +50,7 @@ use Image::ExifTool::Exif;
 use Image::ExifTool::GPS;
 require Exporter;
 
-$VERSION = '3.81';
+$VERSION = '3.82';
 @ISA = qw(Exporter);
 @EXPORT_OK = qw(EscapeXML UnescapeXML);
 
@@ -3481,7 +3481,7 @@ sub ConvertXMPDate($;$)
 sub ConvertRational($)
 {
     my $val = $_[0];
-    $val =~ m{^(-?\d+)/(-?\d+)$} or return undef;
+    $val =~ m{^\+?(-?\d+)/(-?\d+)$} or return undef;
     if ($2 != 0) {
         $_[0] = $1 / $2; # calculate quotient
     } elsif ($1) {

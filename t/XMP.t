@@ -298,6 +298,7 @@ my $testnum = 1;
         [ 'XMP-x:XMPToolkit' => "What's this?", Protected => 1 ],
         [ 'XMP-rdf:About' => "http://www.exiftool.org/t/$testname.t#$testnum", Protected => 1 ],
         [ 'XMP:ImageType' => 'Video' ],
+        [ 'XMP-exif:ExposureCompensation' => '+2/3' ],
         [ 'LicenseeImageNotes-en' => 'english notes' ],
         [ 'LicenseeImageNotes-de' => 'deutsche anmerkungen' ],
         [ 'LicenseeImageNotes' => 'default notes' ],

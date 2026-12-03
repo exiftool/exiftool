@@ -11,7 +11,7 @@ use strict;
 use warnings;
 require 5.004;
 
-my $version = '13.64';
+my $version = '13.65';
 
 $^W = 1;    # enable global warnings
 
@@ -181,6 +181,7 @@ my $listSep;        # list item separator (', ' by default)
 my $mt;             # main ExifTool object
 my $multiFile;      # non-zero if we are scanning multiple files
 my $noBinary;       # flag set to ignore binary tags
+my $noCopy;         # avoid copying file with -o if nothing changed
 my $outFormat;      # -1=Canon format, 0=same-line, 1=tag names, 2=values only
 my $outOpt;         # output file or directory name
 my $overwriteOrig;  # flag to overwrite original file (1=overwrite, 2=in place)
@@ -272,7 +273,7 @@ my %optArgs = (
     '-if' => 1, '-if#' => 1,
     '-lang' => 0, # (optional arg; cannot begin with "-")
     '-listitem' => 1,
-    '-o' => 1, '-out' => 1,
+    '-o' => 1, '-out' => 1, '-o-' => 1, '-out-' => 1,
     '-p' => 1, '-printformat' => 1, '-p-' => 1, '-printformat-' => 1,
     '-P' => 0,
     '-password' => 1,
@@ -529,6 +530,7 @@ undef $listDir;
 undef $listItem;
 undef $multiFile;
 undef $noBinary;
+undef $noCopy;
 undef $outOpt;
 undef $plot;
 undef $preserveTime;
@@ -1195,7 +1197,8 @@ for (;;) {
     /^(n|-printconv)$/i and $mt->Options(PrintConv => 0), next;
     /^(-n|printconv)$/i and $mt->Options(PrintConv => 1), next;
     $a eq 'nop' and $helped=1, next; # (undocumented) no operation, added in 11.25
-    if (/^o(ut)?$/i) {
+    if (/^o(ut)?(-?)$/i) {
+        $noCopy = $2 ? 1 : 0;
         $outOpt = shift;
         defined $outOpt or Error("Expected output file or directory name for -o option\n"), $badCmd=1, next;
         CleanFilename($outOpt);
@@ -3661,6 +3664,9 @@ ExclMatch:                  foreach $exclTag (@exclTags) {
             # just erase the temporary file since no changes were made
             $et->Unlink($tmpFile);
             ++$countSameWr;
+        } elsif ($noCopy) {
+            $et->Unlink($tmpFile);
+            ++$countSameWr;
         } else {
             $et->SetFileTime($outfile, $aTime, $mTime, $cTime) if $doPreserve;
             if ($overwriteOrig) {
@@ -4902,14 +4908,9 @@ sub FilterArgfileLine($)
     if ($arg =~ /^#/) {             # comment lines begin with '#'
         return undef unless $arg =~ s/^#\[CSTR\]//;
         $arg =~ s/[\x0d\x0a]+$//s;  # remove trailing newline
-        # escape double quotes, dollar signs and ampersands if they aren't already
-        # escaped by an odd number of backslashes, and escape a single backslash
-        # if it occurs at the end of the string
-        $arg =~ s{\\(.)|(["\$\@]|\\$)}{'\\'.($2 || $1)}sge;
-        # un-escape characters in C string
-        my %esc = ( a => "\a", b => "\b", f => "\f", n => "\n",
-                    r => "\r", t => "\t", '"' => '"', '\\' => '\\' );
-        $arg =~ s/\\(.)/$esc{$1}||'\\'.$1/egs;
+        # un-escape common C escape sequences
+        my %esc = ( a => "\a", b => "\b", f => "\f", n => "\n", r => "\r", t => "\t" );
+        $arg =~ s/\\(.)/$esc{$1}||$1/egs;
     } else {
         $arg =~ s/^\s+//;           # remove leading white space
         $arg =~ s/[\x0d\x0a]+$//s;  # remove trailing newline

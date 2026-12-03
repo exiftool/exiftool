@@ -192,6 +192,7 @@ html/TagNames/Torrent.html
 html/TagNames/Trailer.html
 html/TagNames/Unknown.html
 html/TagNames/VCard.html
+html/TagNames/Vivo.html
 html/TagNames/Vorbis.html
 html/TagNames/WPG.html
 html/TagNames/WTV.html
@@ -460,6 +461,7 @@ lib/Image/ExifTool/Trailer.pm
 lib/Image/ExifTool/Unknown.pm
 lib/Image/ExifTool/VCard.pm
 lib/Image/ExifTool/Validate.pm
+lib/Image/ExifTool/Vivo.pm
 lib/Image/ExifTool/Vorbis.pm
 lib/Image/ExifTool/WPG.pm
 lib/Image/ExifTool/WTV.pm
@@ -739,6 +741,9 @@ t/MIE_5.out
 t/MIE_6.out
 t/MIFF.t
 t/MIFF_2.out
+t/MISB.t
+t/MISB_2.out
+t/MISB_3.out
 t/MOI.t
 t/MOI_2.out
 t/MP3.t
@@ -1145,6 +1150,8 @@ t/images/Lytro.lfp
 t/images/M2TS.mts
 t/images/MIE.mie
 t/images/MIFF.miff
+t/images/MISB.ts
+t/images/MISB2.ts
 t/images/MOI.moi
 t/images/MP3.mp3
 t/images/MRC.mrc

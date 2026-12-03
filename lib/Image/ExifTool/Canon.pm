@@ -10877,15 +10877,36 @@ my %filterConv = (
 );
 
 # 'CMP1' atom information (ref 54, CR3 files)
+# (ref 54 gives offsets from the start of the atom header, 8 bytes before the data here)
 %Image::ExifTool::Canon::CMP1 = (
     PROCESS_PROC => \&Image::ExifTool::ProcessBinaryData,
     GROUPS => { 0 => 'MakerNotes', 1 => 'Canon', 2 => 'Image' },
-    FORMAT => 'int16u',
     FIRST_ENTRY => 0,
     PRIORITY => 0,
+    4  => { Name => 'CMP1Version', Format => 'int16u', PrintConv => 'sprintf("%.4x",$val)' },
     8  => { Name => 'ImageWidth',  Format => 'int32u' },
-    10 => { Name => 'ImageHeight', Format => 'int32u' },
-    # (the rest of the documented tags don't seem to produced good values with my samples - PH)
+    12 => { Name => 'ImageHeight', Format => 'int32u' },
+    16 => { Name => 'TileWidth',   Format => 'int32u' },
+    20 => { Name => 'TileHeight',  Format => 'int32u' },
+    24 => {
+        Name => 'StoredBitDepth',
+        Notes => q{
+            bits per stored sample.  This may be greater than the A/D conversion
+            precision, which for some models is reduced in some shooting modes
+        },
+    },
+    25 => { Name => 'NumPlanes', Mask => 0xf0 },
+    25.1 => {
+        Name => 'CFALayout',
+        Mask => 0x0f,
+        PrintConv => { 0 => 'RGGB', 1 => 'GRBG', 2 => 'GBRG', 3 => 'BGGR' },
+    },
+    26 => {
+        Name => 'EncodingType', 
+        Mask => 0xf0,
+        PrintConv => { 0 => 'Raw/craw', 3 => 'Raw from roll burst' },
+    },
+    26.1 => { Name => 'WaveletLevels', Mask => 0x0f },
 );
 
 # 'CDI1' atom information (ref PH, CR3 files)
@@ -10900,6 +10921,11 @@ my %filterConv = (
     GROUPS => { 0 => 'MakerNotes', 1 => 'Canon', 2 => 'Image' },
     FORMAT => 'int16u',
     FIRST_ENTRY => 0,
+    2 => {
+        Name => 'ImageDimensions',
+        Format => 'int16u[2]',
+        PrintConv => '$val =~ tr/ /x/; $val',
+    },
 );
 
 # Canon Timed MetaData (ref PH, CR3 files)

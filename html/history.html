@@ -11,11 +11,39 @@
 
 <p>RSS feed: <a href="https://exiftool.org/rss.xml">https://exiftool.org/rss.xml</a></p>
 
-<p><b>Note:</b> The most recent production release is <a href="https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.55.tar.gz/download">Version 13.55</a>. (Other versions are
+<p><b>Note:</b> The most recent production release is <a href="https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.65.tar.gz/download">Version 13.65</a>. (Other versions are
 considered development releases, and are not uploaded to <a href="https://metacpan.org/release/Image-ExifTool">MetaCPAN</a>.)</p>
 
 <!-- Use line width of 80 -->
 <!-- *********************************************************************** -->
+
+<a name='v13.65'><b>Dec. 3, 2026 - Version 13.65</b></a> <span class=grn>(production release)</span>
+<ul>
+<li>Added ability to geotag from 70Mai .txt track logs
+<li>Added a new FujiFilm FilmMode (<a href="https://github.com/exiftool/exiftool/issues/532">github #532</a>)
+<li>Decode a number of new MISB tags from the ST0601.19 specification
+<li>Decode more Photoshop ClippingPath information (<a href="https://sourceforge.net/p/exiftool/discussion/dev/thread/4fe0aa9e99/">SF 4fe0aa9e99</a>)
+<li>Extract MISB metadata from transport packet 6 of M2TS videos
+<li>Decode some Vivo live photo information from MP4 videos and keep the Vivo
+    UUID box at the end of the file so Android still recognizes it as part of a
+    live photo pair
+<li>Enhanced the -o option to provide a method to avoid writing the output file
+    if nothing was changed
+<li>Enhanced warning message to add leading "[error]" string if the warning was
+    a result of a hard error in an embedded metadata directory
+<li>Improved decoding of Sony maker notes for newer models (thanks Jos Roost)
+<li>Renamed PreviewJXL to EmbeddedJXL when it is a full image (<a href="https://github.com/exiftool/exiftool/issues/519">github #519</a>)
+<li>Fixed problem reading MISB BER-OID tag ID's greater than 127 (<a href="https://github.com/exiftool/exiftool/issues/479">github #479</a>)
+<li>Fixed unnecessary escaping of some characters in #[CSTR] lines of a -@
+    argfile
+<li>Fixed possible "substr outside of string" error when editing binary data
+    records (<a href="https://github.com/exiftool/exiftool/issues/523">github #523</a>)
+<li>Fixed incorrect date extracted from timed GPS of Nextbase dashcam videos
+(<a href="https://github.com/exiftool/exiftool/issues/521">github #521</a>)
+<li>Fixed decoding of a Canon tag and decode some new ones (<a href="https://github.com/exiftool/exiftool/issues/520">github #520</a>)
+<li>Fixed bug handling an XMP rational value with a leading "+" (<a href="https://sourceforge.net/p/exiftool/discussion/dev/thread/72cc22184e/">SF 72cc22184e</a>)
+<li>Fixed another problem reading Xiaomi HEIC files (<a href="https://github.com/exiftool/exiftool/issues/525">github #525</a>)
+</ul>
 
 <a name='v13.64'><b>Nov. 16, 2026 - Version 13.64</b></a>
 <ul>

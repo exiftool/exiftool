@@ -26,7 +26,7 @@ use strict;
 use vars qw($VERSION);
 use Image::ExifTool qw(:DataAccess :Utils);
 
-$VERSION = '1.42';
+$VERSION = '1.43';
 
 sub ProcessICC($$);
 sub ProcessICC_Profile($$$);
@@ -325,6 +325,7 @@ my %manuSig = ( #6
     'VIEW' => 'Viewsonic',
     'VISL' => 'Visual communication',
     'VIVO' => 'Vivo Mobile Communication Co., Ltd',
+    'vivo' => 'Vivo Mobile Communication Co., Ltd',
     'WANG' => 'Wang',
     'WLBR' => 'Wilbur Imaging',
     'WTG2' => 'Ware To Go',

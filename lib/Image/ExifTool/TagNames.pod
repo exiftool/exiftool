@@ -12,7 +12,7 @@ meta information extracted from or written to a file.
 =head1 TAG TABLES
 
 The tables listed below give the names of all tags recognized by ExifTool.
-They contain a total of 33849 tags, with 21587 unique tag names.
+They contain a total of 33976 tags, with 21699 unique tag names.
 
 B<Tag ID>, B<Index#> or B<Sequence> is given in the first column of each
 table.  A B<Tag ID> is the computer-readable equivalent of a tag name, and
@@ -12232,6 +12232,7 @@ Tags extracted from FLIR Public image Format (FPF) files.
   0x144b   WBGreen                              int16u
   0x144c   WBBlue                               int16u
   0x144d   RollAngle                            rational64s
+  0x1459   IQPriorityNoiseReduction             int8u
   0x3803   VideoRecordingMode                   int32u
   0x3804   PeripheralLighting                   int16u
   0x3806   VideoCompression                     int16u
@@ -34628,47 +34629,29 @@ Frame rate information stored by some Canon video cameras.
 These tags are extracted from STANAG-4609 MISB (Motion Industry Standards
 Board) KLV-format metadata in M2TS videos.
 
-  Tag ID                           Tag Name     Writable
-  ------                           --------     --------
-  '060E2B34030101010E01030302000000' Security   MISB Security
+  Tag ID                       Tag Name         Writable
+  ------                       --------         --------
   '060e2b3402030101434e415644494147'
-                                   ChurchillNav MISB ChurchillNav
+                               ChurchillNav     MISB ChurchillNav
   '060e2b34020b01010e01030101000000'
-                                   UASDataLink  MISB UASDatalink
-  '<other>'                        Unknown      MISB Unknown
-
-=head3 MISB Security Tags
-
-Tags extracted from the MISB ST 0102.11 Security Metadata local set.
-
-  Tag ID   Tag Name                             Writable
-  ------   --------                             --------
-      1    SecurityClassification               no
-      2    ClassifyingCountryCodeMethod         no
-      3    ClassifyingCountry                   no
-      4    SecuritySCI-SHIInformation           no
-      5    Caveats                              no
-      6    ReleasingInstructions                no
-      7    ClassifiedBy                         no
-      8    DerivedFrom                          no
-      9    ClassificationReason                 no
-     10    DeclassificationDate                 no
-     11    ClassificationAndMarkingSystem       no
-     12    ObjectCountryCodingMethod            no
-     13    ObjectCountryCodes                   no
-     14    ClassificationComments               no
-     15    UMID                                 no
-     16    StreamID                             no
-     17    TransportStreamID                    no
-     21    ItemDesignatorID                     no
-     22    SecurityVersion                      no
-     23    ClassifyingCountryCodingMethodDate   no
-     24    ObjectCountryCodingMethodDate        no
+                               UASDatalink      MISB UASDatalink
+  '060e2b34020b01010e01030301000000'
+                               Georegistration  MISB Georegistration
+  '060e2b34020b01010e01030302000000'
+                               CompositeImaging MISB CompositeImaging
+  '060e2b34020b01010e01030306000000' VMTI       MISB VMTI
+  '060e2b34020b01010e0103030c000000' RangeImage MISB RangeImage
+  '060e2b34020b01010e0103030d000000' SAR        MISB SAR
+  '060e2b34020b01010e01030322000000'
+                               Geopositioning   MISB Geopositioning
+  '060e2b34030101010e01030302000000' Security   MISB Security
+  '<other>'                    Unknown          MISB Unknown
 
 =head3 MISB ChurchillNav Tags
 
 Proprietary tags used by Churchill Navigation units.  These tags are all
-currently unknown, but extracted with the Unknown option.
+currently unknown, but extracted with the Unknown option.  They have a
+family 1 group name of "Churchill".
 
   Tag ID   Tag Name                             Writable
   ------   --------                             --------
@@ -34676,7 +34659,9 @@ currently unknown, but extracted with the Unknown option.
 
 =head3 MISB UASDatalink Tags
 
-Tags extracted from the MISB ST 0601.19 UAS Datalink local set.
+Tags extracted from the MISB ST 0601.19 UAS Datalink local set.  These tags
+have a family 1 group name of "UASDatalink", unless they appear in a Segment
+or Amend set in which case their group name will be "Segment" or "Amend".
 
   Tag ID   Tag Name                             Writable
   ------   --------                             --------
@@ -34753,7 +34738,7 @@ Tags extracted from the MISB ST 0601.19 UAS Datalink local set.
      71    AlternateHeading                     no
      72    EventStartTime                       no
      73    RVTLocalSet                          MISB Unknown
-     74    VMTIDataSet                          MISB Unknown
+     74    VMTIDataSet                          MISB VMTI
      75    SensorEllipsoidHeight                no
      76    AlternateEllipsoidHeight             no
      77    OperationalMode                      no
@@ -34774,13 +34759,13 @@ Tags extracted from the MISB ST 0601.19 UAS Datalink local set.
      92    FullAngleOfAttack                    no
      93    FullSideslipAngle                    no
      94    MIISCoreIdentifier                   no
-     95    SARMotionImageryData                 MISB Unknown
+     95    SARMotionImageryData                 MISB SAR
      96    TargetWidthExtended                  no
-     97    RangeImageLocalSet                   MISB Unknown
-     98    GeoregistrationLocalSet              MISB Unknown
-     99    CompositeImagingLocalSet             MISB Unknown
-    100    SegmentLocalSet                      MISB Unknown
-    101    AmendLocalSet                        MISB Unknown
+     97    RangeImageLocalSet                   MISB RangeImage
+     98    GeoregistrationLocalSet              MISB Georegistration
+     99    CompositeImagingLocalSet             MISB CompositeImaging
+    100    SegmentLocalSet                      MISB UASDatalink
+    101    AmendLocalSet                        MISB UASDatalink
     102    SDCC-FLP                             no
     103    DensityAltitudeExt                   no
     104    SensorEllipsoidHeightExt             no
@@ -34824,6 +34809,35 @@ Tags extracted from the MISB ST 0601.19 UAS Datalink local set.
     142    ViewDomain                           no
     143    MetadataSubstreamIDPack              no
 
+=head3 MISB Security Tags
+
+Tags extracted from the MISB ST 0102.11 Security Metadata local set.  These
+tags have a family 1 group name of "Security".
+
+  Tag ID   Tag Name                             Writable
+  ------   --------                             --------
+      1    SecurityClassification               no
+      2    ClassifyingCountryCodeMethod         no
+      3    ClassifyingCountry                   no
+      4    SecuritySCI-SHIInformation           no
+      5    Caveats                              no
+      6    ReleasingInstructions                no
+      7    ClassifiedBy                         no
+      8    DerivedFrom                          no
+      9    ClassificationReason                 no
+     10    DeclassificationDate                 no
+     11    ClassificationAndMarkingSystem       no
+     12    ObjectCountryCodingMethod            no
+     13    ObjectCountryCodes                   no
+     14    ClassificationComments               no
+     15    UMID                                 no
+     16    StreamID                             no
+     17    TransportStreamID                    no
+     21    ItemDesignatorID                     no
+     22    SecurityVersion                      no
+     23    ClassifyingCountryCodingMethodDate   no
+     24    ObjectCountryCodingMethodDate        no
+
 =head3 MISB Unknown Tags
 
 Other tags are extracted with the Unknown option.
@@ -34831,6 +34845,182 @@ Other tags are extracted with the Unknown option.
   Tag ID   Tag Name                             Writable
   ------   --------                             --------
   [no tags known]
+
+=head3 MISB VMTI Tags
+
+Tags extracted from the MISB ST 0903.5 Video Moving Target Indicator local
+set.  These tags have a family 1 group name of "VMTI".
+
+  Tag ID   Tag Name                             Writable
+  ------   --------                             --------
+      1    Checksum                             no
+      2    PrecisionTimeStamp                   no
+      3    VMTISystemName                       no
+      4    VMTI_LSVersionNum                    no
+      5    TotalNumTargetsDetected              no
+      6    NumTargetsReported                   no
+      7    MotionImageryFrameNum                no
+      8    FrameWidth                           no
+      9    FrameHeight                          no
+     10    VMTISourceSensor                     no
+     11    VMTIHorizontalFov                    no
+     12    VMTIVerticalFov                      no
+     13    MIIS_ID                              no
+    101    VTargetSeries                        no
+    102    AlgorithmSeries                      no
+    103    OntologySeries                       no
+
+=head3 MISB SAR Tags
+
+Tags extracted from the MISB ST 1206.1 Synthetic Aperture Radar Motion
+Imagery local set.  These tags have a family 1 group name of "SAR".
+
+  Tag ID  Tag Name                              Writable
+  ------  --------                              --------
+     1    GrazingAngle                          no
+     2    GroundPlaneSquintAngle                no
+     3    LookDirection                         no
+     4    ImagePlane                            no
+     5    RangeResolution                       no
+     6    CrossRangeResolution                  no
+     7    RangeImagePlanePixelSize              no
+     8    CrossRangeImagePlanePixelSize         no
+     9    ImageRows                             no
+    10    ImageColumns                          no
+    11    RangeDirAngleTrueNorth                no
+    12    TrueNorthDirRelTopImageEdge           no
+    13    RangeLayoverAngleRelTrueNorth         no
+    14    GroundApertureAngularExtent           no
+    15    ApertureDuration                      no
+    16    GroundTrackAngle                      no
+    17    MinimumDetectableVelocity             no
+    18    TruePulseRepetitionFreq               no
+    19    PulseRepetitionFreqScaleFactor        no
+    20    TransmitRFCenterFreq                  no
+    21    TransmitRFBandwidth                   no
+    22    RadarCrossSectionScaleFactor          no
+    23    RefFramePrecisionTimeStamp            no
+    24    RefFrameGrazingAngle                  no
+    25    RefFrameGroundPlaneSquintAngle        no
+    26    RefFrameRangeDirAngleRelTrueNorth     no
+    27    RefFrameRangeLayoverAngleRelTrueNorth no
+    28    DocumentVersion                       no
+
+=head3 MISB RangeImage Tags
+
+Tags extracted from the MISB ST 1002.2 Range Motion Imagery local set.
+These tags have a family 1 group name of "RangeImage".
+
+  Tag ID   Tag Name                             Writable
+  ------   --------                             --------
+      1    RangeImagePrecisionTimeStamp         no
+     11    DocumentVersion                      no
+     12    RangeImageEnumerations               no
+     13    SPRM                                 no
+     14    SPRMUncertainty                      no
+     15    SPRMRowCoordinate                    no
+     16    SPRMColumnCoordinate                 no
+     17    NumberofSectionsX                    no
+     18    NumberofSectionsY                    no
+     19    GeneralizedTransLocalSet             MISB Unknown
+     20    SectionDataVLP                       no
+     21    CRC-16-CCITT                         no
+
+=head3 MISB Georegistration Tags
+
+Tags extracted from the MISB ST 1601.1 Georegistration local set.  These
+tags have a family 1 group name of "Georeg".
+
+  Tag ID   Tag Name                             Writable
+  ------   --------                             --------
+      1    DocumentVersion                      no
+      2    AlgorithmName                        no
+      3    AlgorithmVersion                     no
+      4    CorrespondencePointsRowCol           no
+      5    CorrespondencePointsLatLon           no
+      6    SecondImageName                      no
+      7    AlgorithmConfigUUID                  no
+      8    CorrespondencePointsElevation        no
+      9    CorrespondencePointsRowColStdDev     no
+     10    CorrespondencePointsLatLonStdDev     no
+
+=head3 MISB CompositeImaging Tags
+
+Tags extracted from the MISB ST 1602.1 Composite Imaging local set.  These
+tags have a family 1 group name of "CompImage".
+
+  Tag ID   Tag Name                             Writable
+  ------   --------                             --------
+      1    CompImagingPrecisionTimeStamp        no
+      2    DocumentVersion                      no
+      3    SourceImageRows                      no
+      4    SourceImageColumns                   no
+      5    SourceImageAOIRows                   no
+      6    SourceImageAOIColumns                no
+      7    SourceImageAOIPositionX              no
+      8    SourceImageAOIPositionY              no
+      9    Sub-ImageRows                        no
+     10    Sub-ImageColumns                     no
+     11    Sub-ImagePositionX                   no
+     12    Sub-ImagePositionY                   no
+     13    ActiveSub-ImageRows                  no
+     14    ActiveSub-ImageColumns               no
+     15    ActiveSub-ImageOffsetX               no
+     16    ActiveSub-ImageOffsetY               no
+     17    Transparency                         no
+     18    Z-Order                              no
+
+=head3 MISB Geopositioning Tags
+
+Tags extracted from the MISB ST 1107.4 Metric Geopositioning local set.
+These tags have a family 1 group name of "Geopos".
+
+  Tag ID   Tag Name                             Writable
+  ------   --------                             --------
+      1    SensorECEFPositionX                  no
+      2    SensorECEFPositionY                  no
+      3    SensorECEFPositionZ                  no
+      4    SensorECEFVelocityX                  no
+      5    SensorECEFVelocityY                  no
+      6    SensorECEFVelocityZ                  no
+      7    SensorAbsAzimuth                     no
+      8    SensorAbsPitch                       no
+      9    SensorAbsRoll                        no
+     10    SensorAbsAzimuthRate                 no
+     11    SensorAbsPitchRate                   no
+     12    SensorAbsRollRate                    no
+     13    BoresightOffsetDeltaX                no
+     14    BoresightOffsetDeltaY                no
+     15    BoresightOffsetDeltaZ                no
+     16    BoresightDeltaAngle1                 no
+     17    BoresightDeltaAngle2                 no
+     18    BoresightDeltaAngle3                 no
+     19    FocalPlanePrincipalPointOffsetY      no
+     20    FocalPlanePrincipalPointOffsetX      no
+     21    SensorCalEffFocalLength              no
+     22    RadialDistortConstantParam           no
+     23    FirstRadialDistortParam              no
+     24    SecondRadialDistortParam             no
+     25    ThirdRadialDistortParam              no
+     26    FirstTangentialDecenteringParam      no
+     27    SecondTangentialDecenteringParam     no
+     28    ThirdTangentialDecenteringParam      no
+     29    DifferentialScaleAffineParam         no
+     30    SkewnessAffineParam                  no
+     31    SlantRange                           no
+     33    GeneralizedTransformLS               MISB Unknown
+     34    ImageRows                            no
+     35    ImageColumns                         no
+     38    SlantRangePedigree                   no
+     39    LineCoordinate                       no
+     40    SampleCoordinate                     no
+     41    LRFDivergence                        no
+     42    ValidRangeOfRadialDistort            no
+     43    GeoposPrecisionTimeStamp             no
+     44    DocumentVersion                      no
+     45    CRC-16-CCITT                         no
+     46    LeapSeconds                          no
+     47    SensorCalEffFocalLenExt              no
 
 =head2 Kandao Tags
 

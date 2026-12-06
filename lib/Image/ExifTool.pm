@@ -29,7 +29,7 @@ use vars qw($VERSION $RELEASE @ISA @EXPORT_OK %EXPORT_TAGS $AUTOLOAD @fileTypes
             %jpegMarker %specialTags %fileTypeLookup $testLen $exeDir
             %static_vars $advFmtSelf $configFile @configFiles $noConfig);
 
-$VERSION = '13.65';
+$VERSION = '13.66';
 $RELEASE = '';
 @ISA = qw(Exporter);
 %EXPORT_TAGS = (
@@ -9336,7 +9336,7 @@ sub AddTagToTable($$;$$)
 # Inputs: 0) ExifTool object ref, 1) tag table reference, 2) tagID, 3) raw value,
 #         4-N) parameters hash: Index, DataPt, DataPos, Base, Start, Size, Parent,
 #              TagInfo, ProcessProc, RAF, Format, Count, MakeTagInfo
-# Returns: tag key or undef if tag not found
+# Returns: tag key or undef if tag not found or was processed as a SubDirectory
 # Notes: if value is not defined, it is extracted from DataPt using TagInfo
 #        Format and Count if provided
 # - set MakeTagInfo to 1 to add tag info for new tags with name made from tag ID,

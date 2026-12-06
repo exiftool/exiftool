@@ -35,7 +35,7 @@ use Image::ExifTool::Sony;
 use Image::ExifTool::Validate;
 use Image::ExifTool::MacOS;
 
-$VERSION = '3.71';
+$VERSION = '3.72';
 @ISA = qw(Exporter);
 
 sub NumbersFirst($$);
@@ -156,6 +156,7 @@ my %formatOK = (
     GUID        => 1, # (Microsoft Xtra)
     vt_filetime => 1, # (Microsoft Xtra)
     IMAPB       => 1, # (MISB)
+    'BER-OID'   => 1, # (MISB)
 );
 
 # Descriptions for the TagNames documentation
@@ -973,6 +974,9 @@ TagID:  foreach $tagID (@keys) {
                 }
                 if (defined $$tagInfo{Min} and defined $$tagInfo{Max} and $$tagInfo{Min} >= $$tagInfo{Max}) {
                     warn "Warning: Min must be less than Max - $short $name\n"; # (MISB tags)
+                }
+                if ($format and $format eq 'IMAPB' and not (defined $$tagInfo{Min} and defined $$tagInfo{Max})) {
+                    warn "IMAPB type must define Min and Max - $short name\n";
                 }
                 # accumulate information for consistency check of BinaryData tables
                 if ($processBinaryData and $$table{WRITABLE}) {

@@ -4,19 +4,26 @@ ExifTool Version History
 
 RSS feed: https://exiftool.org/rss.xml
 
-Note: The most recent production release is Version 13.65. (Other versions are
+Note: The most recent production release is Version 13.66. (Other versions are
 considered development releases, and are not uploaded to MetaCPAN.)
+
+Dec. 6, 2026 - Version 13.66 (production release)
+
+  - Decode more MISB tags and change family 1 group names (github #478)
+  - Decode a new FujiFilm tag (github #534)
+  - Attempt to fix failed test on Perl 5.45.5
+  - Fixed "Undefined subroutine" warning when reading MISB GPS (github #538)
 
 Dec. 3, 2026 - Version 13.65 (production release)
 
   - Added ability to geotag from 70Mai .txt track logs
   - Added a new FujiFilm FilmMode (github #532)
-  - Decode a number of new MISB tags from the ST0601.19 specification
+  - Decode new MISB UASDatalink tags from the ST0601.19 specification
   - Decode more Photoshop ClippingPath information (SF 4fe0aa9e99)
-  - Extract MISB metadata from transport packet 6 of M2TS videos
   - Decode some Vivo live photo information from MP4 videos and keep the Vivo
     UUID box at the end of the file so Android still recognizes it as part of a
-    live photo pair
+    live photo pair (SF 3b1a2d35ad)
+  - Extract MISB metadata from transport packet 6 of M2TS videos
   - Enhanced the -o option to provide a method to avoid writing the output file
     if nothing was changed
   - Enhanced warning message to add leading "[error]" string if the warning was
@@ -25,7 +32,7 @@ Dec. 3, 2026 - Version 13.65 (production release)
   - Renamed PreviewJXL to EmbeddedJXL when it is a full image (github #519)
   - Fixed problem reading MISB BER-OID tag ID's greater than 127 (github #479)
   - Fixed unnecessary escaping of some characters in #[CSTR] lines of a -@
-    argfile
+    argfile (github #530)
   - Fixed possible "substr outside of string" error when editing binary data
     records (github #523)
   - Fixed incorrect date extracted from timed GPS of Nextbase dashcam videos
@@ -134,6 +141,7 @@ Oct. 28, 2026 - Version 13.60
   - Fixed problem where Samsung HEIC motion-photo images weren't recognized as
     motion photo after editing with ExifTool ('sefd' atom must come last). 
     Re-editing with this version of ExifTool will repair any damaged files
+    (SF 3b1a2d35ad)
   - Fixed failed Garmin test on some systems (github #423)
   - Fixed hang issue when reading truncated Geolocation database (github #495)
   - API Changes:

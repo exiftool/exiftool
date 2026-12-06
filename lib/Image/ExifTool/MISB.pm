@@ -5,6 +5,7 @@
 #
 # Revisions:    2022/10/08 - P. Harvey Created
 #               2026/12/02 - PH Update to ST0601.19 and support BER-OID tag ID's and IMAPB values
+#               2026/12/04 - PH Added support for ST1107.4
 #
 # References: 1) https://dokumen.tips/documents/nato-standardization-agreement-stanag-4609-ed-3.html
 #             2) https://upload.wikimedia.org/wikipedia/commons/1/19/MISB_Standard_0601.pdf
@@ -19,7 +20,7 @@ use strict;
 use vars qw($VERSION);
 use Image::ExifTool qw(:DataAccess :Utils);
 
-$VERSION = '1.01';
+$VERSION = '1.02';
 
 sub ProcessKLV($$$);
 
@@ -32,12 +33,18 @@ my %timeInfo = (
 my %latInfo = (
     Signed => 1,
     Min => -90, Max => 90,
-    PrintConv => 'Image::ExifTool::GPS::ToDMS($self, $val, 1, "N")',
+    PrintConv => q{
+        require Image::ExifTool::GPS;
+        Image::ExifTool::GPS::ToDMS($self, $val, 1, "N");
+    },
 );
 my %lonInfo = (
     Signed => 1,
     Min => -180, Max => 180,
-    PrintConv => 'Image::ExifTool::GPS::ToDMS($self, $val, 1, "E")',
+    PrintConv => q{
+        require Image::ExifTool::GPS;
+        Image::ExifTool::GPS::ToDMS($self, $val, 1, "E");
+    },
 );
 my %altInfo = (
     Format => 'int16u',
@@ -45,7 +52,7 @@ my %altInfo = (
     PrintConv => 'sprintf("%.2f m", $val)',
 );
 
-# default format based on size of unknown KLV information
+# default int/signed/float formats based on size of value data
 my %defFormat = (
     1 => 'int8u',
     2 => 'int16u',
@@ -57,6 +64,11 @@ my %defSigned = (
     2 => 'int16s',
     4 => 'int32s',
     8 => 'int64s',
+);
+my %defFloat = (
+    2 => 'float16',
+    4 => 'float',
+    8 => 'double',
 );
 
 # ranges of standard MISB integers
@@ -71,14 +83,42 @@ my %stdRng = (
 
 %Image::ExifTool::MISB::Main = (
     GROUPS => { 0 => 'MISB', 1 => 'MISB', 2 => 'Other' },
-    VARS => { LONG_TAGS => 2, NO_LOOKUP => 1 },
+    VARS => { LONG_TAGS => 5, NO_LOOKUP => 1 },
     NOTES => q{
         These tags are extracted from STANAG-4609 MISB (Motion Industry Standards
         Board) KLV-format metadata in M2TS videos.
     },
     '060e2b34020b01010e01030101000000' => {
-        Name => 'UASDataLink',
+        Name => 'UASDatalink',
         SubDirectory => { TagTable => 'Image::ExifTool::MISB::UASDatalink' },
+    },
+    '060e2b34020b01010e01030322000000' => {
+        Name => 'Geopositioning',
+        SubDirectory => { TagTable => 'Image::ExifTool::MISB::Geopositioning' },
+    },
+    '060e2b34030101010e01030302000000' => {
+        Name => 'Security',
+        SubDirectory => { TagTable => 'Image::ExifTool::MISB::Security' },
+    },
+    '060e2b34020b01010e01030306000000' => {
+        Name => 'VMTI',
+        SubDirectory => { TagTable => 'Image::ExifTool::MISB::VMTI' },
+    },
+    '060e2b34020b01010e0103030d000000' => {
+        Name => 'SAR',
+        SubDirectory => { TagTable => 'Image::ExifTool::MISB::SAR' },
+    },
+    '060e2b34020b01010e0103030c000000' => {
+        Name => 'RangeImage',
+        SubDirectory => { TagTable => 'Image::ExifTool::MISB::RangeImage' },
+    },
+    '060e2b34020b01010e01030301000000' => {
+        Name => 'Georegistration',
+        SubDirectory => { TagTable => 'Image::ExifTool::MISB::Georegistration' },
+    },
+    '060e2b34020b01010e01030302000000' => {
+        Name => 'CompositeImaging',
+        SubDirectory => { TagTable => 'Image::ExifTool::MISB::CompositeImaging' },
     },
     '060e2b3402030101434e415644494147' => { # "CNAVDIAG" written by ChurchillNavigation ION
         Name => 'ChurchillNav',
@@ -86,10 +126,6 @@ my %stdRng = (
             TagTable => 'Image::ExifTool::MISB::ChurchillNav',
             ByteOrder => 'LittleEndian', # !!
         },
-    },
-    '060E2B34030101010E01030302000000' => { # (NC)
-        Name => 'Security',
-        SubDirectory => { TagTable => 'Image::ExifTool::MISB::Security' },
     },
     '<other>' => {
         Name => 'Unknown',
@@ -99,10 +135,14 @@ my %stdRng = (
 
 # UAS datalink local set tags (ref 2, MISB ST 0601.11)
 %Image::ExifTool::MISB::UASDatalink = (
-    GROUPS => { 0 => 'MISB', 1 => 'MISB', 2 => 'Location' },
+    GROUPS => { 0 => 'MISB', 1 => 'UASDatalink', 2 => 'Location' },
     PROCESS_PROC => \&ProcessKLV,
     VARS => { ID_FMT => 'dec', NO_LOOKUP => 1 },
-    NOTES => 'Tags extracted from the MISB ST 0601.19 UAS Datalink local set.',
+    NOTES => q{
+        Tags extracted from the MISB ST 0601.19 UAS Datalink local set.  These tags
+        have a family 1 group name of "UASDatalink", unless they appear in a Segment
+        or Amend set in which case their group name will be "Segment" or "Amend".
+    },
 #
 # Note: Tags without a Format default to unsigned integer of the stored length,
 #       or signed if the "Signed" flag is set
@@ -199,8 +239,8 @@ my %stdRng = (
     70 => { Name => 'AlternateName',            Format => 'string' },
     71 => { Name => 'AlternateHeading',         Min => 0, Max => 360 },
     72 => { Name => 'EventStartTime',           %timeInfo },
-    73 => { Name => 'RVTLocalSet',              SubDirectory => { TagTable => 'Image::ExifTool::MISB::Unknown' } },
-    74 => { Name => 'VMTIDataSet',              SubDirectory => { TagTable => 'Image::ExifTool::MISB::Unknown' } },
+    73 => { Name => 'RVTLocalSet',              SubDirectory => { TagTable => 'Image::ExifTool::MISB::Unknown' } }, # ST0806 (can't find doc)
+    74 => { Name => 'VMTIDataSet',              SubDirectory => { TagTable => 'Image::ExifTool::MISB::VMTI' } },
     75 => { Name => 'SensorEllipsoidHeight',    %altInfo },
     76 => { Name => 'AlternateEllipsoidHeight', %altInfo },
     77 => { Name => 'OperationalMode',
@@ -229,13 +269,13 @@ my %stdRng = (
     92 => { Name => 'FullAngleOfAttack',        Signed => 1, Min => -90, Max => 90 },
     93 => { Name => 'FullSideslipAngle',        Signed => 1, Min => -180, Max => 180 },
     94 => { Name => 'MIISCoreIdentifier',       Format => 'undef',  Binary => 1 },
-    95 => { Name => 'SARMotionImageryData',     SubDirectory => { TagTable => 'Image::ExifTool::MISB::Unknown' } },
+    95 => { Name => 'SARMotionImageryData',     SubDirectory => { TagTable => 'Image::ExifTool::MISB::SAR' } },
     96 => { Name => 'TargetWidthExtended',      Format => 'IMAPB', Min => 0, Max => 1500000 },
-    97 => { Name => 'RangeImageLocalSet',       SubDirectory => { TagTable => 'Image::ExifTool::MISB::Unknown' } },
-    98 => { Name => 'GeoregistrationLocalSet',  SubDirectory => { TagTable => 'Image::ExifTool::MISB::Unknown' } },
-    99 => { Name => 'CompositeImagingLocalSet', SubDirectory => { TagTable => 'Image::ExifTool::MISB::Unknown' } },
-    100 => { Name => 'SegmentLocalSet',         SubDirectory => { TagTable => 'Image::ExifTool::MISB::Unknown' } },
-    101 => { Name => 'AmendLocalSet',           SubDirectory => { TagTable => 'Image::ExifTool::MISB::Unknown' } },
+    97 => { Name => 'RangeImageLocalSet',       SubDirectory => { TagTable => 'Image::ExifTool::MISB::RangeImage' } },
+    98 => { Name => 'GeoregistrationLocalSet',  SubDirectory => { TagTable => 'Image::ExifTool::MISB::Georegistration' } },
+    99 => { Name => 'CompositeImagingLocalSet', SubDirectory => { TagTable => 'Image::ExifTool::MISB::CompositeImaging' } },
+    100 => { Name => 'SegmentLocalSet',         SubDirectory => { TagTable => 'Image::ExifTool::MISB::UASDatalink' }, SetGroup1 => 'Segment' },
+    101 => { Name => 'AmendLocalSet',           SubDirectory => { TagTable => 'Image::ExifTool::MISB::UASDatalink' }, SetGroup1 => 'Amend' },
     102 => { Name => 'SDCC-FLP',                Format => 'undef', Binary => 1 },
     103 => { Name => 'DensityAltitudeExt',      Format => 'IMAPB', Min => -900, Max => 40000 },
     104 => { Name => 'SensorEllipsoidHeightExt',Format => 'IMAPB', Min => -900, Max => 40000 },
@@ -320,12 +360,73 @@ my %stdRng = (
     143 => { Name => 'MetadataSubstreamIDPack', Format => 'undef', Binary => 1 },
 );
 
-# tags from MISB ST 0102.11 local set
-%Image::ExifTool::MISB::Security = (
-    GROUPS => { 0 => 'MISB', 1 => 'MISB', 2 => 'Document' },
+# Metric Geopositioning local set tags (MISB ST1107.4)
+%Image::ExifTool::MISB::Geopositioning = (
+    GROUPS => { 0 => 'MISB', 1 => 'Geopos', 2 => 'Location' },
     PROCESS_PROC => \&ProcessKLV,
     VARS => { ID_FMT => 'dec', NO_LOOKUP => 1 },
-    NOTES => 'Tags extracted from the MISB ST 0102.11 Security Metadata local set.',
+    NOTES => q{
+        Tags extracted from the MISB ST 1107.4 Metric Geopositioning local set.
+        These tags have a family 1 group name of "Geopos".
+    },
+    1  => { Name => 'SensorECEFPositionX',  Format => 'IMAPB', Min => 0, Max => 650 },
+    2  => { Name => 'SensorECEFPositionY',  Format => 'IMAPB', Min => 0, Max => 650 },
+    3  => { Name => 'SensorECEFPositionZ',  Format => 'IMAPB', Min => 0, Max => 650 },
+    4  => { Name => 'SensorECEFVelocityX',  Format => 'IMAPB', Min => 0, Max => 70 },
+    5  => { Name => 'SensorECEFVelocityY',  Format => 'IMAPB', Min => 0, Max => 70 },
+    6  => { Name => 'SensorECEFVelocityZ',  Format => 'IMAPB', Min => 0, Max => 70 },
+    7  => { Name => 'SensorAbsAzimuth',     Format => 'IMAPB', Min => 0, Max => 0.2 },
+    8  => { Name => 'SensorAbsPitch',       Format => 'IMAPB', Min => 0, Max => 0.2 },
+    9  => { Name => 'SensorAbsRoll',        Format => 'IMAPB', Min => 0, Max => 0.2 },
+    10 => { Name => 'SensorAbsAzimuthRate', Format => 'IMAPB', Min => 0, Max => 1 },
+    11 => { Name => 'SensorAbsPitchRate',   Format => 'IMAPB', Min => 0, Max => 1 },
+    12 => { Name => 'SensorAbsRollRate',    Format => 'IMAPB', Min => 0, Max => 1 },
+    13 => { Name => 'BoresightOffsetDeltaX',Format => 'IMAPB', Min => 0, Max => 650 },
+    14 => { Name => 'BoresightOffsetDeltaY',Format => 'IMAPB', Min => 0, Max => 650 },
+    15 => { Name => 'BoresightOffsetDeltaZ',Format => 'IMAPB', Min => 0, Max => 650 },
+    16 => { Name => 'BoresightDeltaAngle1', Format => 'IMAPB', Min => 0, Max => 2 },
+    17 => { Name => 'BoresightDeltaAngle2', Format => 'IMAPB', Min => 0, Max => 2 },
+    18 => { Name => 'BoresightDeltaAngle3', Format => 'IMAPB', Min => 0, Max => 2 },
+    19 => { Name => 'FocalPlanePrincipalPointOffsetY', Format => 'IMAPB', Min => 0, Max => 1 },
+    20 => { Name => 'FocalPlanePrincipalPointOffsetX', Format => 'IMAPB', Min => 0, Max => 1 },
+    21 => { Name => 'SensorCalEffFocalLength',         Format => 'IMAPB', Min => 0, Max => 350 },
+    22 => { Name => 'RadialDistortConstantParam',      Format => 'float' },
+    23 => { Name => 'FirstRadialDistortParam',         Format => 'float' },
+    24 => { Name => 'SecondRadialDistortParam',        Format => 'float' },
+    25 => { Name => 'ThirdRadialDistortParam',         Format => 'float' },
+    26 => { Name => 'FirstTangentialDecenteringParam', Format => 'float' },
+    27 => { Name => 'SecondTangentialDecenteringParam',Format => 'float' },
+    28 => { Name => 'ThirdTangentialDecenteringParam', Format => 'float' },
+    29 => { Name => 'DifferentialScaleAffineParam',    Format => 'float' },
+    30 => { Name => 'SkewnessAffineParam',  Format => 'float' },
+    31 => { Name => 'SlantRange',           Format => 'IMAPB', Min => 0, Max => 650 },
+    # 32 StandardDeviationAndCorrelationCoefficient FLP
+    33 => { Name => 'GeneralizedTransformLS', SubDirectory => { TagTable => 'Image::ExifTool::MISB::Unknown' } },
+    34 => 'ImageRows',
+    35 => 'ImageColumns',
+    # 36 PixelSizeX IMAPB?
+    # 37 PixelSizeY IMAPB?
+    38 => 'SlantRangePedigree',
+    39 => { Name => 'LineCoordinate',       Format => 'float' },
+    40 => { Name => 'SampleCoordinate',     Format => 'float' },
+    41 => { Name => 'LRFDivergence',        Format => 'float' },
+    42 => { Name => 'ValidRangeOfRadialDistort', Format => 'float' },
+    43 => { Name => 'GeoposPrecisionTimeStamp',  %timeInfo },
+    44 => { Name => 'DocumentVersion',      Format => 'BER-OID' },
+    45 => 'CRC-16-CCITT',
+    46 => { Name => 'LeapSeconds',          Signed => 1 },
+    47 => { Name => 'SensorCalEffFocalLenExt', Format => 'IMAPB', Min => 0, Max => 350 },
+);
+
+# tags from MISB ST 0102.11 local set
+%Image::ExifTool::MISB::Security = (
+    GROUPS => { 0 => 'MISB', 1 => 'Security', 2 => 'Document' },
+    PROCESS_PROC => \&ProcessKLV,
+    VARS => { ID_FMT => 'dec', NO_LOOKUP => 1 },
+    NOTES => q{
+        Tags extracted from the MISB ST 0102.11 Security Metadata local set.  These
+        tags have a family 1 group name of "Security".
+    },
     1  => { Name => 'SecurityClassification', PrintConv => {
         1 => 'Unclassified',
         2 => 'Restricted',
@@ -397,16 +498,159 @@ my %stdRng = (
     },
 );
 
+# tags from MISB ST 0903.5 local set
+%Image::ExifTool::MISB::VMTI = (
+    GROUPS => { 0 => 'MISB', 1 => 'VMTI', 2 => 'Other' },
+    PROCESS_PROC => \&ProcessKLV,
+    VARS => { ID_FMT => 'dec', NO_LOOKUP => 1 },
+    NOTES => q{
+        Tags extracted from the MISB ST 0903.5 Video Moving Target Indicator local
+        set.  These tags have a family 1 group name of "VMTI".
+    },
+    1  => 'Checksum',
+    2  => { Name => 'PrecisionTimeStamp',   %timeInfo },
+    3  => { Name => 'VMTISystemName',       Format => 'string' },
+    4 => 'VMTI_LSVersionNum',
+    5 => 'TotalNumTargetsDetected',
+    6 => 'NumTargetsReported',
+    7 => 'MotionImageryFrameNum',
+    8 => 'FrameWidth',
+    9 => 'FrameHeight',
+    10 => { Name => 'VMTISourceSensor',     Format => 'string' },
+    11 => { Name => 'VMTIHorizontalFov',    Format => 'IMAPB', Min => 0, Max => 180 },
+    12 => { Name => 'VMTIVerticalFov',      Format => 'IMAPB', Min => 0, Max => 180 },
+    13 => { Name => 'MIIS_ID',              Format => 'undef', Binary => 1 },
+    101 => { Name => 'VTargetSeries',       Format => 'undef', Binary => 1 },
+    102 => { Name => 'AlgorithmSeries',     Format => 'undef', Binary => 1 },
+    103 => { Name => 'OntologySeries',      Format => 'undef', Binary => 1 },
+);
+
+# tags from MISB ST 1206.1 local set
+%Image::ExifTool::MISB::SAR = (
+    GROUPS => { 0 => 'MISB', 1 => 'SAR', 2 => 'Other' },
+    PROCESS_PROC => \&ProcessKLV,
+    VARS => { ID_FMT => 'dec', NO_LOOKUP => 1 },
+    NOTES => q{
+        Tags extracted from the MISB ST 1206.1 Synthetic Aperture Radar Motion
+        Imagery local set.  These tags have a family 1 group name of "SAR".
+    },
+    1  => { Name => 'GrazingAngle',                 Format => 'IMAPB', Min => 0, Max => 90 },
+    2  => { Name => 'GroundPlaneSquintAngle',       Format => 'IMAPB', Min => -90, Max => 90 },
+    3  => { Name => 'LookDirection',                PrintConv => { 0 => 'Left', 1 => 'Right' } },
+    4  => { Name => 'ImagePlane',                   PrintConv => { 0 => 'Slant', 1 => 'Ground', 2 => 'Other' } },
+    5  => { Name => 'RangeResolution',              Format => 'IMAPB', Min => 0, Max => 1e6 },
+    6  => { Name => 'CrossRangeResolution',         Format => 'IMAPB', Min => 0, Max => 1e6 },
+    7  => { Name => 'RangeImagePlanePixelSize',     Format => 'IMAPB', Min => 0, Max => 1e6 },
+    8  => { Name => 'CrossRangeImagePlanePixelSize',Format => 'IMAPB', Min => 0, Max => 1e6 },
+    9  => 'ImageRows',
+    10 => 'ImageColumns',
+    11 => { Name => 'RangeDirAngleTrueNorth',       Format => 'IMAPB', Min => 0, Max => 360 },
+    12 => { Name => 'TrueNorthDirRelTopImageEdge',  Format => 'IMAPB', Min => 0, Max => 360 },
+    13 => { Name => 'RangeLayoverAngleRelTrueNorth',Format => 'IMAPB', Min => 0, Max => 360 },
+    14 => { Name => 'GroundApertureAngularExtent',  Format => 'IMAPB', Min => 0, Max => 90 },
+    15 => { Name => 'ApertureDuration',             PrintConv => '"$val us"' },
+    16 => { Name => 'GroundTrackAngle',             Format => 'IMAPB', Min => 0, Max => 360 },
+    17 => { Name => 'MinimumDetectableVelocity',    Format => 'IMAPB', Min => 0, Max => 100 },
+    18 => { Name => 'TruePulseRepetitionFreq',      Format => 'IMAPB', Min => 0, Max => 1e6 },
+    19 => { Name => 'PulseRepetitionFreqScaleFactor',Format=> 'IMAPB', Min => 0, Max => 1 },
+    20 => { Name => 'TransmitRFCenterFreq',         Format => 'IMAPB', Min => 0, Max => 1e12 },
+    21 => { Name => 'TransmitRFBandwidth',          Format => 'IMAPB', Min => 0, Max => 1e11 },
+    22 => { Name => 'RadarCrossSectionScaleFactor', Format => 'undef', Binary => 1 },
+    23 => { Name => 'RefFramePrecisionTimeStamp',   %timeInfo },
+    24 => { Name => 'RefFrameGrazingAngle',         Format => 'IMAPB', Min => 0, Max => 90 },
+    25 => { Name => 'RefFrameGroundPlaneSquintAngle',Format=> 'IMAPB', Min => -90, Max => 90 },
+    26 => { Name => 'RefFrameRangeDirAngleRelTrueNorth',    Format => 'IMAPB', Min => 0, Max => 360 },
+    27 => { Name => 'RefFrameRangeLayoverAngleRelTrueNorth',Format => 'IMAPB', Min => 0, Max => 360 },
+    28 => 'DocumentVersion',
+);
+
+# tags from MISB ST 1002.2 local set
+%Image::ExifTool::MISB::RangeImage = (
+    GROUPS => { 0 => 'MISB', 1 => 'RangeImage', 2 => 'Other' },
+    PROCESS_PROC => \&ProcessKLV,
+    VARS => { ID_FMT => 'dec', NO_LOOKUP => 1 },
+    NOTES => q{
+        Tags extracted from the MISB ST 1002.2 Range Motion Imagery local set.
+        These tags have a family 1 group name of "RangeImage".
+    },
+    1  => { Name => 'RangeImagePrecisionTimeStamp', %timeInfo },
+    11 => { Name => 'DocumentVersion',          Format => 'BER-OID' },
+    12 => { Name => 'RangeImageEnumerations',   Format => 'BER-OID' },
+    13 => { Name => 'SPRM',                     Format => 'float' },
+    14 => { Name => 'SPRMUncertainty',          Format => 'float' },
+    15 => { Name => 'SPRMRowCoordinate',        Format => 'float' },
+    16 => { Name => 'SPRMColumnCoordinate',     Format => 'float' },
+    17 => { Name => 'NumberofSectionsX',        Format => 'BER-OID' },
+    18 => { Name => 'NumberofSectionsY',        Format => 'BER-OID' },
+    19 => { Name => 'GeneralizedTransLocalSet', SubDirectory => { TagTable => 'Image::ExifTool::MISB::Unknown' } },
+    20 => { Name => 'SectionDataVLP',           Format => 'undef', Binary => 1 },
+    21 => 'CRC-16-CCITT',
+);
+
+# tags from MISB ST 1601.1 local set
+%Image::ExifTool::MISB::Georegistration = (
+    GROUPS => { 0 => 'MISB', 1 => 'Georeg', 2 => 'Other' },
+    PROCESS_PROC => \&ProcessKLV,
+    VARS => { ID_FMT => 'dec', NO_LOOKUP => 1 },
+    NOTES => q{
+        Tags extracted from the MISB ST 1601.1 Georegistration local set.  These
+        tags have a family 1 group name of "Georeg".
+    },
+    1 => 'DocumentVersion',
+    2 => { Name => 'AlgorithmName',             Format => 'string' },
+    3 => { Name => 'AlgorithmVersion',          Format => 'string' },
+    4 => { Name => 'CorrespondencePointsRowCol',Format => 'undef', Binary => 1 },
+    5 => { Name => 'CorrespondencePointsLatLon',Format => 'undef', Binary => 1 },
+    6 => { Name => 'SecondImageName',           Format => 'string' },
+    7 => { Name => 'AlgorithmConfigUUID',
+        Format => 'undef',
+        ValueConv => 'require Image::ExifTool::ASF; Image::ExifTool::ASF::GetGUID($val)',
+    },
+    8 => { Name => 'CorrespondencePointsElevation',     Format => 'undef', Binary => 1 },
+    9 => { Name => 'CorrespondencePointsRowColStdDev',  Format => 'undef', Binary => 1 },
+    10=> { Name => 'CorrespondencePointsLatLonStdDev',  Format => 'undef', Binary => 1 },
+);
+
+# tags from MISB ST 1602.1 local set
+%Image::ExifTool::MISB::CompositeImaging = (
+    GROUPS => { 0 => 'MISB', 1 => 'CompImage', 2 => 'Other' },
+    PROCESS_PROC => \&ProcessKLV,
+    VARS => { ID_FMT => 'dec', NO_LOOKUP => 1 },
+    NOTES => q{
+        Tags extracted from the MISB ST 1602.1 Composite Imaging local set.  These
+        tags have a family 1 group name of "CompImage".
+    },
+    1  => { Name => 'CompImagingPrecisionTimeStamp', %timeInfo },
+    2  => { Name => 'DocumentVersion',         Format => 'BER-OID' },
+    3  => 'SourceImageRows',
+    4  => 'SourceImageColumns',
+    5  => 'SourceImageAOIRows',
+    6  => 'SourceImageAOIColumns',
+    7  => { Name => 'SourceImageAOIPositionX', Signed => 1 },
+    8  => { Name => 'SourceImageAOIPositionY', Signed => 1 },
+    9  => 'Sub-ImageRows',
+    10 => 'Sub-ImageColumns',
+    11 => { Name => 'Sub-ImagePositionX',      Signed => 1 },
+    12 => { Name => 'Sub-ImagePositionY',      Signed => 1 },
+    13 => 'ActiveSub-ImageRows',
+    14 => 'ActiveSub-ImageColumns',
+    15 => { Name => 'ActiveSub-ImageOffsetX',  Signed => 1 },
+    16 => { Name => 'ActiveSub-ImageOffsetY',  Signed => 1 },
+    17 => 'Transparency',
+    18 => 'Z-Order',
+);
+
 # I have seen these, but don't know what they are for - PH
 # (they look interesting, but remain static through my sample video)
 %Image::ExifTool::MISB::ChurchillNav = (
-    GROUPS => { 0 => 'MISB', 1 => 'MISB', 2 => 'Other' },
+    GROUPS => { 0 => 'MISB', 1 => 'Churchill', 2 => 'Other' },
     PROCESS_PROC => \&ProcessKLV,
     TAG_PREFIX => 'ChurchillNav',
     VARS => { ID_FMT => 'dec', NO_LOOKUP => 1 },
     NOTES => q{
         Proprietary tags used by Churchill Navigation units.  These tags are all
-        currently unknown, but extracted with the Unknown option.
+        currently unknown, but extracted with the Unknown option.  They have a
+        family 1 group name of "Churchill".
     },
     # Note: tag ID's are decimal (because the MISB specification uses decimal ID's)
     1  => { Name => 'ChurchillNav_0x0001', Format => 'double', Unknown => 1, Hidden => 1 },
@@ -434,7 +678,63 @@ my %stdRng = (
 );
 
 #------------------------------------------------------------------------------
-# Read MISB IMAPB value (untested)
+# Read a 16-bit IEEE floating-point value (untested)
+# Inputs: 0) data ref, 1) offset into data
+# Returns: floating-point value
+sub GetFloat16($$)
+{
+    my ($dataPt, $pos) = @_;
+    my $ival = Get16u($dataPt, $pos);
+    my $sign = ($ival & 0x8000) << 16;
+    my $exp  = ($ival & 0x7c00) >> 10;
+    my $mant = ($ival & 0x03ff);
+    my $float;
+
+    if ($exp == 0) {
+        if ($mant == 0) {
+            $float = $sign; # signed zero
+        } else {
+            # normalize subnormal number
+            $exp = 127 - 14;
+            until ($mant & 0x0400) { $mant <<= 1; --$exp; }
+            $mant &= 0x03ff;
+            $float = $sign | ($exp << 23) | ($mant << 13);
+        }
+    } elsif ($exp == 0x1f) {
+        # Inf or NaN (bias 255 in float)
+        $float = $sign | 0x7f800000 | ($mant << 13);
+    } else {
+        # normalized: adjust bias from 15 to 127 (+112)
+        $float = $sign | (($exp + 112) << 23) | ($mant << 13);
+    }
+    return unpack('f', pack('L', $float));
+}
+
+#------------------------------------------------------------------------------
+# Read a BER-OID value (untested)
+# Inputs: 0) data ref, 1) offset into data, 2) end offset, 3) update flag
+# Returns: integer value or undef on error
+# - updates input offset upon return if update flag is set
+sub ReadBEROID($$$;$)
+{
+    my ($dataPt, $pos, $end, $update) = @_;
+    my $val = Get8u($dataPt, $pos++);
+    # handle multi-byte values
+    if ($val & 0x80) {
+        $val &= 0x7f;
+        for (;;) {
+            return undef if $val & 0xfe000000 or $pos >= $end;
+            my $more = Get8u($dataPt, $pos++);
+            $val = ($val << 7) | ($more & 0x7f);
+            last unless $more & 0x80;
+        }
+    }
+    $_[1] = $pos if $update;
+    return $val;
+}
+
+#------------------------------------------------------------------------------
+# Read an MISB IMAPB value
 # Inputs: 0) data ref, 1) position in data, 2) value length, 3/4) min/max scaling
 # Returns: decoded value or '<err>' on error
 sub ReadIMAPB($$$$$)
@@ -467,7 +767,7 @@ sub ReadIMAPB($$$$$)
 #------------------------------------------------------------------------------
 # Process KLV (Key-Length-Value) metadata
 # Inputs: 0) ExifTool ref, 1) dirInfo ref, 2) tag table ref
-# Returns: 1 if anything was extracted
+# Returns: 1 if anything was extracted (and sets $$et{FoundKLV})
 sub ProcessKLV($$$)
 {
     my ($et, $dirInfo, $tagTablePtr) = @_;
@@ -482,17 +782,8 @@ sub ProcessKLV($$$)
 
     # loop through KLV packets
     for ($pos=$dirStart; $pos<$dirEnd-1; ) {
-        my $tag = Get8u($dataPt, $pos++);
-        # handle multi-byte BER-OID values
-        if ($tag & 0x80) {
-            $tag &= 0x7f;
-            for (;;) {
-                return $rtnVal if $pos >= $dirEnd - 1 or $tag & 0xfe000000;
-                my $more = Get8u($dataPt, $pos++);
-                $tag = ($tag << 7) | ($more & 0x7f);
-                last unless $more & 0x80;
-            }
-        }
+        my $tag = ReadBEROID($dataPt, $pos, $dirEnd, 1); # (increments $pos)
+        last unless defined $tag;
         my $len = Get8u($dataPt, $pos++);
         if ($len & 0x80) {
             my $n = $len & 0x7f;
@@ -504,7 +795,12 @@ sub ProcessKLV($$$)
         # best guess at decoding the value
         my ($val, $extra);
         my $tagInfo = $$tagTablePtr{$tag} || { };
-        my $format = $$tagInfo{Format} || ($$tagInfo{Signed} ? $defSigned{$len} : $defFormat{$len});
+        my $format = $$tagInfo{Format};
+        if (not $format) {
+            $format = $$tagInfo{Signed} ? $defSigned{$len} : $defFormat{$len};
+        } elsif ($format eq 'float') {
+            $format = $defFloat{$len};
+        }
         if (not $format) {
             # treat as string or binary data
             $val = substr($$dataPt, $pos, $len);
@@ -514,14 +810,22 @@ sub ProcessKLV($$$)
             }
         } elsif ($format eq 'IMAPB') {
             $val = ReadIMAPB($dataPt, $pos, $len, $$tagInfo{Min}, $$tagInfo{Max});
+        } elsif ($format eq 'BER-OID') {
+            $val = ReadBEROID($dataPt, $pos, $pos + $len);
+        } elsif ($format eq 'float16') {
+            $val = GetFloat16($dataPt, $pos);
         } else {
             $val = ReadValue($dataPt, $pos, $format, undef, $len);
             defined $val or $pos += $len, next;
             if (defined $$tagInfo{Min} and $stdRng{$format} and length $val) {
                 # scale according to min/max values
                 my $rng = $stdRng{$format};
-                my ($min, $max) = ($$tagInfo{Min}, $$tagInfo{Max});
-                $val = $min + ($val - $$rng[0]) / ($$rng[1] - $$rng[0]) * ($max - $min);
+                if ($val < $$rng[0]) {
+                    $val = 'n/a'; # (0x80, 0x8000 and 0x80000000 are error values)
+                } else {
+                    my ($min, $max) = ($$tagInfo{Min}, $$tagInfo{Max});
+                    $val = $min + ($val - $$rng[0]) / ($$rng[1] - $$rng[0]) * ($max - $min);
+                }
             }
         }
         if ($verbose and defined $$tagInfo{Min}) {
@@ -534,7 +838,7 @@ sub ProcessKLV($$$)
             Format => $format,
             Extra  => $extra,
         );
-        $rtnVal = 1;
+        $rtnVal = $$et{FoundKLV} = 1;
         $pos += $len;
     }
     return $rtnVal;
@@ -548,7 +852,7 @@ sub ParseMISB($$$;$)
 {
     my ($et, $dataPt, $tagTablePtr, $start) = @_;
     my $end = length $$dataPt;
-    my $rtnVal = 0;
+    my $rtnVal = $$et{FoundKLV} = 0;
     my $unknown = $$et{OPTIONS}{Unknown};
     my $verbose = $$et{OPTIONS}{Verbose};
     my $pos;
@@ -573,14 +877,20 @@ sub ParseMISB($$$;$)
         if ($len & 0x80) { # is this a BER long form integer? (Basic Encoding Rules)
             my $n = $len & 0x7f;
             $len = 0;
-            return $rtnVal if $pos + $n > $end;
+            last if $pos + $n > $end;
             $len = $len * 256 + Get8u($dataPt, $pos++) foreach 1..$n;
         }
         my $tagInfo = $$tagTablePtr{$key};
-        unless ($tagInfo) {
+        if ($tagInfo) {
+            # (so Segment and Amend tags will carry these family 1 group names)
+            $$et{SET_GROUP1} = $$tagInfo{SetGroup1};
+        } else {
             if  ($verbose or $unknown) {
-                # (assume this is a data set, but it maybe be a simple tag)
-                $tagInfo = { Name => "MISB_$key", SubDirectory => { TagTable => 'Image::ExifTool::MISB::Unknown' } };
+                $tagInfo = { Name => "MISB_$key" };
+                # (byte 4 is 0x02 or 0x03 for a local set)
+                if (substr($$dataPt, $pos+4, 1) =~ /[\x02\x03]/) {
+                    $$tagInfo{SubDirectory} = { TagTable => 'Image::ExifTool::MISB::Unknown' };
+                }
                 $et->VPrint(0,"  [adding $$tagInfo{Name}]\n");
                 AddTagToTable($tagTablePtr, $key, $tagInfo);
             } else {
@@ -590,19 +900,16 @@ sub ParseMISB($$$;$)
             }
         }
         if ($pos + $len > $end) {
+            $et->VPrint(0, "$$et{INDENT}(truncated record, $len bytes not available)\n");
             $len = $end - $pos;
-            $et->VPrint(0, "$$et{INDENT}(truncated record, only $len bytes available)\n");
         }
-        my $dir = $$tagInfo{SubDirectory};
-        SetByteOrder($$dir{ByteOrder}) if $$dir{ByteOrder};
-        my %dirInfo = (
-            DataPt   => $dataPt,
-            DirStart => $pos,
-            DirLen   => $len,
-            DirName  => $$tagInfo{Name},
+        $et->HandleTag($tagTablePtr, $key, undef,
+            DataPt  => $dataPt,
+            Start   => $pos,
+            Size    => $len,
         );
-        ProcessKLV($et, \%dirInfo, GetTagTable($$dir{TagTable})) and $rtnVal = 1;
-        SetByteOrder('MM');
+        delete $$et{SET_GROUP1};
+        $rtnVal = 1 if $$et{FoundKLV} or not $$tagInfo{SubDirectory};
         $pos += $len;
     }
     $$et{INDENT} = substr($$et{INDENT},0,-2);

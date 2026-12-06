@@ -4105,6 +4105,7 @@ my %tagLookup = (
 	'iptcpicturenumber' => { 161 => 0xa },
 	'iptcpixelheight' => { 161 => 0x32 },
 	'iptcpixelwidth' => { 161 => 0x28 },
+	'iqprioritynoisereduction' => { 144 => 0x1459 },
 	'isalternativeof' => { 569 => 'isAlternativeOf' },
 	'isbn' => { 569 => 'isbn' },
 	'iscorrectionof' => { 569 => 'isCorrectionOf' },

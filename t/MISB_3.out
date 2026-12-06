@@ -1,75 +1,88 @@
-[ExifTool, ExifTool, ExifTool] ExifToolVersion - ExifTool Version Number: 13.65
+[ExifTool, ExifTool, ExifTool] ExifToolVersion - ExifTool Version Number: 13.66
 [File, System, Other] FileName - File Name: MISB2.ts
 [File, System, Other] Directory - Directory: t/images
 [File, System, Other] FileSize - File Size: 940 bytes
 [File, System, Time] FileModifyDate - File Modification Date/Time: 2026:12:02 15:44:19-05:00
 [File, System, Time] FileAccessDate - File Access Date/Time: 2026:12:02 15:44:24-05:00
-[File, System, Time] FileInodeChangeDate - File Inode Change Date/Time: 2026:12:02 15:45:11-05:00
+[File, System, Time] FileInodeChangeDate - File Inode Change Date/Time: 2026:12:06 11:28:18-05:00
 [File, System, Other] FilePermissions - File Permissions: -rw-r--r--
 [File, File, Other] FileType - File Type: M2T
 [File, File, Other] FileTypeExtension - File Type Extension: m2t
 [File, File, Other] MIMEType - MIME Type: video/mpeg
 [M2TS, M2TS, Video] AudioStreamType - Audio Stream Type: MPEG-2 AAC Audio
-[MISB, MISB, Time] 2 - GPS Date Time: 2012:09:19 20:40:44.105300Z
-[MISB, MISB, Location] 3 - Mission ID: ESRI_Metadata_Collect
-[MISB, MISB, Location] 4 - Tail Number: N97826
-[MISB, MISB, Location] 5 - GPS Track: 201.272602426184
-[MISB, MISB, Location] 6 - Pitch Angle: 4.17981505783258
-[MISB, MISB, Location] 7 - Roll Angle: -4.26343577379681
-[MISB, MISB, Location] 10 - Project ID Code: C208B
-[MISB, MISB, Location] 11 - Sensor Name: 
-[MISB, MISB, Location] 12 - Image Coordinate System: 
-[MISB, MISB, Location] 15 - GPS Altitude: 2936.37 m
-[MISB, MISB, Location] 16 - Horizontal Field Of View: 18.6523231860838
-[MISB, MISB, Location] 17 - Vertical Field Of View: 10.4921034561685
-[MISB, MISB, Location] 18 - Sensor Relative Azimuth Angle: 266.406250108594
-[MISB, MISB, Location] 19 - Sensor Relative Elevation Angle: -26.601562540327
-[MISB, MISB, Location] 20 - Sensor Relative Roll Angle: 0
-[MISB, MISB, Location] 21 - Slant Range: 2096.38965364927
-[MISB, MISB, Location] 22 - Target Width: 0
-[MISB, MISB, Location] 25 - Frame Center Elevation: 1855.36 m
-[MISB, MISB, Location] 26 - Offset Corner Latitude 1: 0.00210348826563311
-[MISB, MISB, Location] 27 - Offset Corner Longitude 1: 0.00650959807123019
-[MISB, MISB, Location] 28 - Offset Corner Latitude 2: -0.00477690969573046
-[MISB, MISB, Time] 2 - GPS Date Time: 2012:09:19 20:40:44.325131Z
-[MISB, MISB, Location] 3 - Mission ID: ESRI_Metadata_Collect
-[MISB, MISB, Location] 4 - Tail Number: N97826
-[MISB, MISB, Location] 5 - GPS Track: 200.93202105745
-[MISB, MISB, Location] 6 - Pitch Angle: 4.22681356242561
-[MISB, MISB, Location] 7 - Roll Angle: -4.3031098361156
-[MISB, MISB, Location] 10 - Project ID Code: C208B
-[MISB, MISB, Location] 11 - Sensor Name: 
-[MISB, MISB, Location] 12 - Image Coordinate System: 
-[MISB, MISB, Location] 15 - GPS Altitude: 2936.37 m
-[MISB, MISB, Location] 16 - Horizontal Field Of View: 18.6523231860838
-[MISB, MISB, Location] 17 - Vertical Field Of View: 10.4921034561685
-[MISB, MISB, Location] 18 - Sensor Relative Azimuth Angle: 266.45312514772
-[MISB, MISB, Location] 19 - Sensor Relative Elevation Angle: -26.4765625477194
-[MISB, MISB, Location] 20 - Sensor Relative Roll Angle: 0
-[MISB, MISB, Location] 21 - Slant Range: 2096.75752606633
-[MISB, MISB, Location] 22 - Target Width: 0
-[MISB, MISB, Location] 25 - Frame Center Elevation: 1855.36 m
-[MISB, MISB, Location] 26 - Offset Corner Latitude 1: 0.00214239936521501
-[MISB, MISB, Location] 27 - Offset Corner Longitude 1: 0.0064912869655446
-[MISB, MISB, Location] 28 - Offset Corner Latitude 2: -0.00475859859004486
-[MISB, MISB, Time] 2 - GPS Date Time: 2012:09:19 20:40:44.545106Z
-[MISB, MISB, Location] 3 - Mission ID: ESRI_Metadata_Collect
-[MISB, MISB, Location] 4 - Tail Number: N97826
-[MISB, MISB, Location] 5 - GPS Track: 200.44312199588
-[MISB, MISB, Location] 6 - Pitch Angle: 4.3671987060152
-[MISB, MISB, Location] 7 - Roll Angle: -4.49842829676199
-[MISB, MISB, Location] 10 - Project ID Code: C208B
-[MISB, MISB, Location] 11 - Sensor Name: 
-[MISB, MISB, Location] 12 - Image Coordinate System: 
-[MISB, MISB, Location] 15 - GPS Altitude: 2936.37 m
-[MISB, MISB, Location] 16 - Horizontal Field Of View: 18.6523231860838
-[MISB, MISB, Location] 17 - Vertical Field Of View: 10.4921034561685
-[MISB, MISB, Location] 18 - Sensor Relative Azimuth Angle: 266.296875156997
-[MISB, MISB, Location] 19 - Sensor Relative Elevation Angle: -26.3359375141263
-[MISB, MISB, Location] 20 - Sensor Relative Roll Angle: 0
-[MISB, MISB, Location] 21 - Slant Range: 2097.24181380524
-[MISB, MISB, Location] 22 - Target Width: 0
-[MISB, MISB, Location] 25 - Frame Center Elevation: 1855.36 m
-[MISB, MISB, Location] 26 - Offset Corner Latitude 1: 0.0021813104647969
-[MISB, MISB, Location] 27 - Offset Corner Longitude 1: 0.00647068697164831
-[MISB, MISB, Location] 28 - Offset Corner Latitude 2: -0.00474028748435926
+[MISB, UASDatalink, Time] 2 - GPS Date Time: 2012:09:19 20:40:44.105300Z
+[MISB, UASDatalink, Location] 3 - Mission ID: ESRI_Metadata_Collect
+[MISB, UASDatalink, Location] 4 - Tail Number: N97826
+[MISB, UASDatalink, Location] 5 - GPS Track: 201.272602426184
+[MISB, UASDatalink, Location] 6 - Pitch Angle: 4.17981505783258
+[MISB, UASDatalink, Location] 7 - Roll Angle: -4.26343577379681
+[MISB, UASDatalink, Location] 10 - Project ID Code: C208B
+[MISB, UASDatalink, Location] 11 - Sensor Name: 
+[MISB, UASDatalink, Location] 12 - Image Coordinate System: 
+[MISB, UASDatalink, Location] 13 - GPS Latitude: 41 deg 8' 37.84" N
+[MISB, UASDatalink, Location] 14 - GPS Longitude: 104 deg 48' 20.15" W
+[MISB, UASDatalink, Location] 15 - GPS Altitude: 2936.37 m
+[MISB, UASDatalink, Location] 16 - Horizontal Field Of View: 18.6523231860838
+[MISB, UASDatalink, Location] 17 - Vertical Field Of View: 10.4921034561685
+[MISB, UASDatalink, Location] 18 - Sensor Relative Azimuth Angle: 266.406250108594
+[MISB, UASDatalink, Location] 19 - Sensor Relative Elevation Angle: -26.601562540327
+[MISB, UASDatalink, Location] 20 - Sensor Relative Roll Angle: 0
+[MISB, UASDatalink, Location] 21 - Slant Range: 2096.38965364927
+[MISB, UASDatalink, Location] 22 - Target Width: 0
+[MISB, UASDatalink, Location] 23 - Frame Center Latitude: 41 deg 8' 17.91" N
+[MISB, UASDatalink, Location] 24 - Frame Center Longitude: 104 deg 47' 7.81" W
+[MISB, UASDatalink, Location] 25 - Frame Center Elevation: 1855.36 m
+[MISB, UASDatalink, Location] 26 - Offset Corner Latitude 1: 0.00210348826563311
+[MISB, UASDatalink, Location] 27 - Offset Corner Longitude 1: 0.00650959807123019
+[MISB, UASDatalink, Location] 28 - Offset Corner Latitude 2: -0.00477690969573046
+[MISB, UASDatalink, Time] 2 - GPS Date Time: 2012:09:19 20:40:44.325131Z
+[MISB, UASDatalink, Location] 3 - Mission ID: ESRI_Metadata_Collect
+[MISB, UASDatalink, Location] 4 - Tail Number: N97826
+[MISB, UASDatalink, Location] 5 - GPS Track: 200.93202105745
+[MISB, UASDatalink, Location] 6 - Pitch Angle: 4.22681356242561
+[MISB, UASDatalink, Location] 7 - Roll Angle: -4.3031098361156
+[MISB, UASDatalink, Location] 10 - Project ID Code: C208B
+[MISB, UASDatalink, Location] 11 - Sensor Name: 
+[MISB, UASDatalink, Location] 12 - Image Coordinate System: 
+[MISB, UASDatalink, Location] 13 - GPS Latitude: 41 deg 8' 37.42" N
+[MISB, UASDatalink, Location] 14 - GPS Longitude: 104 deg 48' 20.37" W
+[MISB, UASDatalink, Location] 15 - GPS Altitude: 2936.37 m
+[MISB, UASDatalink, Location] 16 - Horizontal Field Of View: 18.6523231860838
+[MISB, UASDatalink, Location] 17 - Vertical Field Of View: 10.4921034561685
+[MISB, UASDatalink, Location] 18 - Sensor Relative Azimuth Angle: 266.45312514772
+[MISB, UASDatalink, Location] 19 - Sensor Relative Elevation Angle: -26.4765625477194
+[MISB, UASDatalink, Location] 20 - Sensor Relative Roll Angle: 0
+[MISB, UASDatalink, Location] 21 - Slant Range: 2096.75752606633
+[MISB, UASDatalink, Location] 22 - Target Width: 0
+[MISB, UASDatalink, Location] 23 - Frame Center Latitude: 41 deg 8' 17.91" N
+[MISB, UASDatalink, Location] 24 - Frame Center Longitude: 104 deg 47' 7.82" W
+[MISB, UASDatalink, Location] 25 - Frame Center Elevation: 1855.36 m
+[MISB, UASDatalink, Location] 26 - Offset Corner Latitude 1: 0.00214239936521501
+[MISB, UASDatalink, Location] 27 - Offset Corner Longitude 1: 0.0064912869655446
+[MISB, UASDatalink, Location] 28 - Offset Corner Latitude 2: -0.00475859859004486
+[MISB, UASDatalink, Time] 2 - GPS Date Time: 2012:09:19 20:40:44.545106Z
+[MISB, UASDatalink, Location] 3 - Mission ID: ESRI_Metadata_Collect
+[MISB, UASDatalink, Location] 4 - Tail Number: N97826
+[MISB, UASDatalink, Location] 5 - GPS Track: 200.44312199588
+[MISB, UASDatalink, Location] 6 - Pitch Angle: 4.3671987060152
+[MISB, UASDatalink, Location] 7 - Roll Angle: -4.49842829676199
+[MISB, UASDatalink, Location] 10 - Project ID Code: C208B
+[MISB, UASDatalink, Location] 11 - Sensor Name: 
+[MISB, UASDatalink, Location] 12 - Image Coordinate System: 
+[MISB, UASDatalink, Location] 13 - GPS Latitude: 41 deg 8' 36.99" N
+[MISB, UASDatalink, Location] 14 - GPS Longitude: 104 deg 48' 20.60" W
+[MISB, UASDatalink, Location] 15 - GPS Altitude: 2936.37 m
+[MISB, UASDatalink, Location] 16 - Horizontal Field Of View: 18.6523231860838
+[MISB, UASDatalink, Location] 17 - Vertical Field Of View: 10.4921034561685
+[MISB, UASDatalink, Location] 18 - Sensor Relative Azimuth Angle: 266.296875156997
+[MISB, UASDatalink, Location] 19 - Sensor Relative Elevation Angle: -26.3359375141263
+[MISB, UASDatalink, Location] 20 - Sensor Relative Roll Angle: 0
+[MISB, UASDatalink, Location] 21 - Slant Range: 2097.24181380524
+[MISB, UASDatalink, Location] 22 - Target Width: 0
+[MISB, UASDatalink, Location] 23 - Frame Center Latitude: 41 deg 8' 17.91" N
+[MISB, UASDatalink, Location] 24 - Frame Center Longitude: 104 deg 47' 7.82" W
+[MISB, UASDatalink, Location] 25 - Frame Center Elevation: 1855.36 m
+[MISB, UASDatalink, Location] 26 - Offset Corner Latitude 1: 0.0021813104647969
+[MISB, UASDatalink, Location] 27 - Offset Corner Longitude 1: 0.00647068697164831
+[MISB, UASDatalink, Location] 28 - Offset Corner Latitude 2: -0.00474028748435926
+[Composite, Composite, Location] Exif-GPSPosition - GPS Position: 41 deg 8' 37.84" N, 104 deg 48' 20.15" W

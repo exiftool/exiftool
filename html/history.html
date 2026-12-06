@@ -11,22 +11,30 @@
 
 <p>RSS feed: <a href="https://exiftool.org/rss.xml">https://exiftool.org/rss.xml</a></p>
 
-<p><b>Note:</b> The most recent production release is <a href="https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.65.tar.gz/download">Version 13.65</a>. (Other versions are
+<p><b>Note:</b> The most recent production release is <a href="https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.66.tar.gz/download">Version 13.66</a>. (Other versions are
 considered development releases, and are not uploaded to <a href="https://metacpan.org/release/Image-ExifTool">MetaCPAN</a>.)</p>
 
 <!-- Use line width of 80 -->
 <!-- *********************************************************************** -->
 
+<a name='v13.66'><b>Dec. 6, 2026 - Version 13.66</b></a> <span class=grn>(production release)</span>
+<ul>
+<li>Decode more MISB tags and change family 1 group names (<a href="https://github.com/exiftool/exiftool/issues/478">github #478</a>)
+<li>Decode a new FujiFilm tag (<a href="https://github.com/exiftool/exiftool/issues/534">github #534</a>)
+<li>Attempt to fix failed test on Perl 5.45.5
+<li>Fixed "Undefined subroutine" warning when reading MISB GPS (<a href="https://github.com/exiftool/exiftool/issues/538">github #538</a>)
+</ul>
+
 <a name='v13.65'><b>Dec. 3, 2026 - Version 13.65</b></a> <span class=grn>(production release)</span>
 <ul>
-<li>Added ability to geotag from 70Mai .txt track logs
+<li>Added ability to <a href="geotag.html">geotag</a> from 70Mai .txt track logs
 <li>Added a new FujiFilm FilmMode (<a href="https://github.com/exiftool/exiftool/issues/532">github #532</a>)
-<li>Decode a number of new MISB tags from the ST0601.19 specification
+<li>Decode new <a href="TagNames/MISB.html#UASDatalink">MISB UASDatalink tags</a> from the ST0601.19 specification
 <li>Decode more Photoshop ClippingPath information (<a href="https://sourceforge.net/p/exiftool/discussion/dev/thread/4fe0aa9e99/">SF 4fe0aa9e99</a>)
-<li>Extract MISB metadata from transport packet 6 of M2TS videos
-<li>Decode some Vivo live photo information from MP4 videos and keep the Vivo
+<li>Decode some <a href="TagNames/Vivo.html">Vivo live photo information</a> from MP4 videos and keep the Vivo
     UUID box at the end of the file so Android still recognizes it as part of a
-    live photo pair
+    live photo pair (<a href="https://sourceforge.net/p/exiftool/discussion/dev/thread/3b1a2d35ad/">SF 3b1a2d35ad</a>)
+<li>Extract MISB metadata from transport packet 6 of M2TS videos
 <li>Enhanced the -o option to provide a method to avoid writing the output file
     if nothing was changed
 <li>Enhanced warning message to add leading "[error]" string if the warning was
@@ -35,7 +43,7 @@ considered development releases, and are not uploaded to <a href="https://metacp
 <li>Renamed PreviewJXL to EmbeddedJXL when it is a full image (<a href="https://github.com/exiftool/exiftool/issues/519">github #519</a>)
 <li>Fixed problem reading MISB BER-OID tag ID's greater than 127 (<a href="https://github.com/exiftool/exiftool/issues/479">github #479</a>)
 <li>Fixed unnecessary escaping of some characters in #[CSTR] lines of a -@
-    argfile
+    argfile (<a href="https://github.com/exiftool/exiftool/issues/530">github #530</a>)
 <li>Fixed possible "substr outside of string" error when editing binary data
     records (<a href="https://github.com/exiftool/exiftool/issues/523">github #523</a>)
 <li>Fixed incorrect date extracted from timed GPS of Nextbase dashcam videos
@@ -149,6 +157,7 @@ considered development releases, and are not uploaded to <a href="https://metacp
 <li>Fixed problem where Samsung HEIC motion-photo images weren't recognized as
     motion photo after editing with ExifTool ('sefd' atom must come last). 
     Re-editing with this version of ExifTool will repair any damaged files
+    (<a href="https://sourceforge.net/p/exiftool/discussion/dev/thread/3b1a2d35ad/">SF 3b1a2d35ad</a>)
 <li>Fixed failed Garmin test on some systems (<a href="https://github.com/exiftool/exiftool/issues/423">github #423</a>)
 <li>Fixed hang issue when reading truncated Geolocation database (<a href="https://github.com/exiftool/exiftool/issues/495">github #495</a>)
 <li>API Changes:

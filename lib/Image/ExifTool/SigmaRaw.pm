@@ -16,7 +16,7 @@ use vars qw($VERSION);
 use Image::ExifTool qw(:DataAccess :Utils);
 use Image::ExifTool::Sigma;
 
-$VERSION = '1.33';
+$VERSION = '1.34';
 
 sub ProcessX3FHeader($$$);
 sub ProcessX3FDirectory($$$);
@@ -463,9 +463,9 @@ sub WriteX3F($$)
                         RAF     => File::RandomAccess->new(\$buff),
                         OutFile => \$newData,
                     );
-                    $$et{FILE_TYPE} = 'JPEG';
+                    $$et{FILE_TYPE} = $$et{PATH}[0] = 'JPEG';
                     my $success = $et->WriteJPEG(\%jpegInfo);
-                    $$et{FILE_TYPE} = 'X3F';
+                    $$et{FILE_TYPE} = $$et{PATH}[0] = 'X3F';
                     SetByteOrder('II');
                     return 'Error writing X3F JpgFromRaw' unless $success and $newData;
                     return -1 if $success < 0;

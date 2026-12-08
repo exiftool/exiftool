@@ -20,7 +20,7 @@ use Image::ExifTool::XMP;
 use Image::ExifTool::GPS;
 use Image::ExifTool::Protobuf;
 
-$VERSION = '1.21';
+$VERSION = '1.22';
 
 sub ProcessDJIInfo($$$);
 sub ProcessSettings($$$);
@@ -288,7 +288,7 @@ my %convFloat2 = (
     'dvtm_ac203_3-2-10-3' => { Name => 'AccelerometerY', Format => 'float' } , # (NC) front/back
     'dvtm_ac203_3-2-10-4' => { Name => 'AccelerometerZ', Format => 'float' } , # (NC) up/down
    #'dvtm_ac203_3-2-11' => 'Texture', #1 ? (empty in my sample)
-    'dvtm_ac203_3-2-11-1' => { Name => 'TextureSetting', Format => 'float' }, #1
+    'dvtm_ac203_3-2-11-1' => { Name => 'Sharpness', Format => 'float' }, #1
    #'dvtm_ac203_3-2-12' => 'NoiseReduction', #1 ? (empty in my sample)
     'dvtm_ac203_3-2-12-1' => { Name => 'NoiseReduction', Format => 'float' }, #1
    # dvtm_ac203_3-4-1-4 - model code?
@@ -316,6 +316,15 @@ my %convFloat2 = (
 #
 # Osmo Action 6 (dvtm_ac206.proto) (copied from Action 4)
 #
+   # dvtm_ac206_1-3-1 - int32u[4] LensDistortionCoefficients
+   # dvtm_ac206_1-4-1 - int32u SensorFrameReadOutTime
+   # dvtm_ac206_1-5-1 - int32u SensorReadDirection
+   #'dvtm_ac206_1-8' => { Name => 'DigitalFocalLength', Format => 'fixed32'? },
+    'dvtm_ac206_1-10-1' => { Name => 'IMUSamplingRate', Format => 'unsigned' },
+    'dvtm_ac206_1-11-1' => { Name => 'SensorFrameRate', Format => 'float' },
+   #'dvtm_ac206_1-12-1' => { Name => 'ITDValue', Format => 'int64s' },
+   #'dvtm_ac206_1-13-1' => { Name => 'LROValue', Format => 'unsigned' },
+   #'dvtm_ac206_1-14-1' => { Name => 'AnyAspectRatioExport', Format => 'unsigned' },
    # dvtm_ac206_1-9 - exists if EIS is off
     'dvtm_ac206_1-9-1' => {
         Name => 'EIS',
@@ -332,16 +341,23 @@ my %convFloat2 = (
         Name => 'FilmToneColorFilter',
         Format => 'unsigned',
         PrintConv => {
-            1 => 'WT',
-            2 => 'FE',
-            3 => 'TR',
-            4 => 'NV',
-            5 => 'NC',
-            6 => 'CC',
+            1 => 'WT - Warm Tone',
+            2 => 'FE - Film Emulation',
+            3 => 'TR - True Color',
+            4 => 'NV - Neutral Vintage',
+            5 => 'NC - Neutral Color',
+            6 => 'CC - Classic Chrome',
+            7 => 'Urban Glow',
+            8 => 'Classic Mono',
         },
     },
    # dvtm_ac206_1-9-1 - EIS ? #1
    # dvtm_ac206_2-1-3 - 'video'
+    'dvtm_ac206_2-4-1' => {
+        Name => 'ColorMode',
+        Format => 'unsigned',
+        PrintConv => { 19 => 'D-Log M' },
+    },
     'dvtm_ac206_2-5-1' => {
         Name => 'FOV',
         Format => 'unsigned',
@@ -353,12 +369,29 @@ my %convFloat2 = (
             7 => 'Flat',
         },
     },
+   # dvtm_ac206_3-2-7-1 - Orientation
+   # dvtm_ac206_3-2-8-1 - CurrentUnderwaterConfidence
+    'dvtm_ac206_3-2-13-3' => { Name => 'Barometer', Format => 'unsigned', PrintConv => '"$val hPa"' },
+    'dvtm_ac206_3-2-14-1' => {
+        Name => 'FocalLength',
+        Format => 'rational',
+        PrintConv => 'sprintf("%.1f mm",$val)',
+    },
+    'dvtm_ac206_3-2-15-1' => {
+        Name => 'FNumber',
+        Format => 'rational',
+        PrintConv => 'Image::ExifTool::Exif::PrintFNumber($val)',
+    },
+   # dvtm_ac206_3-3-2-* - DeviceAttitude tags
+   # dvtm_ac206_3-3-3 - ImuVsyncPos
+   # dvtm_ac206_3-4-1-4 - "DJI AC006"
+   # dvtm_ac206_3-4-3-1/2/3 - Velocity (XYZ?)
     # debug info (ref 1)
     # dbginfo_ac206_1-2-1-1 - Camera Sensor Model (returns "OV68A40" for OmniVision OV68A40)
     # dbginfo_ac206_2-1-20-107: Aperture
     # dbginfo_ac206_2-1-8-1: Exposure Compensation (EV). Note: In some camera modes, only the parent tag dbginfo_ac206_2-1-8 is present with no data
-    # dbginfo_ac_206_2-1-8: EV when auto (set to 0  in settings) eg. 0x0d00009a3e: 0x0d is a marker, the last 4 bytes are float EV
-    # dbginfo_ac_206_2-1-8-1: EV when auto or fixed in the camera settings (float)
+    # dbginfo_ac206_2-1-8: EV when auto (set to 0  in settings) eg. 0x0d00009a3e: 0x0d is a marker, the last 4 bytes are float EV
+    # dbginfo_ac206_2-1-8-1: EV when auto or fixed in the camera settings (float)
 #
 # Avata 2
 #

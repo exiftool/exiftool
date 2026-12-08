@@ -1177,6 +1177,11 @@ the date/time to be reformatted according to PNG 1.2 recommendation
 value when reading (but note that Windows may not recognize PNG date/time
 values in standard format).
 
+=item StrictXMP
+
+Flag to avoid editing XMP in non-standard locations of JPEG, PSD and
+TIFF-based files.  Default is 1.
+
 =item Struct
 
 Flag to return XMP structures as hash references instead of flattening into

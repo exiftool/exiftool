@@ -29,7 +29,7 @@ use vars qw($VERSION $RELEASE @ISA @EXPORT_OK %EXPORT_TAGS $AUTOLOAD @fileTypes
             %jpegMarker %specialTags %fileTypeLookup $testLen $exeDir
             %static_vars $advFmtSelf $configFile @configFiles $noConfig);
 
-$VERSION = '13.66';
+$VERSION = '13.67';
 $RELEASE = '';
 @ISA = qw(Exporter);
 %EXPORT_TAGS = (
@@ -1199,6 +1199,7 @@ my @availableOptions = (
     [ 'Sort',             'Input','order to sort found tags (Input, File, Tag, Descr, Group#)' ],
     [ 'Sort2',            'File', 'secondary sort order for tags in a group (File, Tag, Descr)' ],
     [ 'StrictDate',       undef,  'flag to return undef for invalid date conversions' ],
+    [ 'StrictXMP',        1,  'flag to avoid editing XMP in non-standard locations' ],
     [ 'Struct',           undef,  'return structures as hash references' ],
     [ 'StructFormat',     undef,  'format for structure serialization when reading/writing' ],
     [ 'SystemTags',       undef,  'extract additional File System tags' ],
@@ -4568,13 +4569,14 @@ sub DoneExtract($)
     if (%{$$opts{UserParam}}) {
         my $doMsg = $$opts{Verbose};
         my $table = GetTagTable('Image::ExifTool::UserParam');
-        foreach (sort keys %{$$opts{UserParam}}) {
-            next unless /#$/;
-            if ($doMsg) {
-                $self->VPrint(0, "UserParam tags:\n");
-                undef $doMsg;
-            }
-            $self->HandleTag($table, $_, $$opts{UserParam}{$_});
+        my $param;
+        foreach $param (sort keys %{$$opts{UserParam}}) {
+            next unless $param =~ /#$/;
+            $doMsg and $self->VPrint(0, "UserParam tags:\n"), undef $doMsg;
+            # normalize case of user param to match existing tag
+            my $lc = lc $$table{$param}{Name};
+            lc eq $lc and $$table{$param}{Name} = $_, last foreach keys %{$$self{VALUE}};
+            $self->HandleTag($table, $param, $$opts{UserParam}{$param});
         }
     }
     if ($$opts{Composite} and (not $$opts{FastScan} or $$opts{FastScan} < 5)) {

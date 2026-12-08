@@ -17,6 +17,23 @@ considered development releases, and are not uploaded to <a href="https://metacp
 <!-- Use line width of 80 -->
 <!-- *********************************************************************** -->
 
+<a name='v13.67'><b>Dec. 8, 2026 - Version 13.67</b></a>
+<ul>
+<li>Decode more DJI Action 6 protobuf tags (thanks Alexey Dogaev, <a href="https://github.com/exiftool/exiftool/issues/526">github #526</a>)
+<li>Defined priority of -userParam parameters having the same name as a tag
+<li>Stop extracting full-sized EmbeddedJXL from HEIC files
+<li>Avoid editing XMP in non-standard locations by default (<a href="https://github.com/exiftool/exiftool/issues/541">github #541</a>)
+<li>Fixed bug where C2PA information was deleted from a TIFF image when writing
+    (<a href="https://github.com/exiftool/exiftool/issues/542">github #542</a>)
+<li>Fixed problem finding video information in some M2TS videos (<a href="https://rt.cpan.org/Ticket/Display.html?id=101580">cpan#101580</a>)
+<li>Fixed bug extracting PreviewImage from DuDuBell videos (<a href="https://github.com/exiftool/exiftool/issues/540">github #540</a>)
+<li>Fixed a Pentax ImageTone value (<a href="https://github.com/exiftool/exiftool/issues/539">github #539</a>)
+<li>API Changes:
+    <ul>
+    <li>Added <a href="ExifTool.html#StrictXMP">StrictXMP</a> option (<a href="https://github.com/exiftool/exiftool/issues/541">github #541</a>)
+    </ul>
+</ul>
+
 <a name='v13.66'><b>Dec. 6, 2026 - Version 13.66</b></a> <span class=grn>(production release)</span>
 <ul>
 <li>Decode more MISB tags and change family 1 group names (<a href="https://github.com/exiftool/exiftool/issues/478">github #478</a>)

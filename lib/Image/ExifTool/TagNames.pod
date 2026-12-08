@@ -12,7 +12,7 @@ meta information extracted from or written to a file.
 =head1 TAG TABLES
 
 The tables listed below give the names of all tags recognized by ExifTool.
-They contain a total of 33976 tags, with 21699 unique tag names.
+They contain a total of 33981 tags, with 21700 unique tag names.
 
 B<Tag ID>, B<Index#> or B<Sequence> is given in the first column of each
 table.  A B<Tag ID> is the computer-readable equivalent of a tag name, and
@@ -11511,7 +11511,7 @@ for a given protocol should be considered to have the default value of 0.
   'dvtm_ac203_3-2-10-2'     AccelerometerX      no
   'dvtm_ac203_3-2-10-3'     AccelerometerY      no
   'dvtm_ac203_3-2-10-4'     AccelerometerZ      no
-  'dvtm_ac203_3-2-11-1'     TextureSetting      no
+  'dvtm_ac203_3-2-11-1'     Sharpness           no
   'dvtm_ac203_3-2-12-1'     NoiseReduction      no
   'dvtm_ac203_3-4-2-1'      GPSInfo             DJI GPSInfo
   'dvtm_ac203_3-4-2-2'      GPSAltitude         no
@@ -11532,7 +11532,7 @@ for a given protocol should be considered to have the default value of 0.
   'dvtm_ac204_3-2-10-2'     AccelerometerX      no
   'dvtm_ac204_3-2-10-3'     AccelerometerY      no
   'dvtm_ac204_3-2-10-4'     AccelerometerZ      no
-  'dvtm_ac204_3-2-11-1'     TextureSetting      no
+  'dvtm_ac204_3-2-11-1'     Sharpness           no
   'dvtm_ac204_3-2-12-1'     NoiseReduction      no
   'dvtm_ac204_3-4-2-1'      GPSInfo             DJI GPSInfo
   'dvtm_ac204_3-4-2-2'      GPSAltitude         no
@@ -11541,8 +11541,11 @@ for a given protocol should be considered to have the default value of 0.
   'dvtm_ac206_1-1-6'        FirmwareVersion     no
   'dvtm_ac206_1-1-10'       Model               no
   'dvtm_ac206_1-9-1'        EIS                 no
+  'dvtm_ac206_1-10-1'       IMUSamplingRate     no
+  'dvtm_ac206_1-11-1'       SensorFrameRate     no
   'dvtm_ac206_1-15-1'       FilmToneColorFilter no
   'dvtm_ac206_2-3'          FrameInfo           DJI FrameInfo
+  'dvtm_ac206_2-4-1'        ColorMode           no
   'dvtm_ac206_2-5-1'        FOV                 no
   'dvtm_ac206_3-1-1'        FrameNumber         no
   'dvtm_ac206_3-2-3-1'      ISO                 no
@@ -11556,8 +11559,11 @@ for a given protocol should be considered to have the default value of 0.
   'dvtm_ac206_3-2-10-2'     AccelerometerX      no
   'dvtm_ac206_3-2-10-3'     AccelerometerY      no
   'dvtm_ac206_3-2-10-4'     AccelerometerZ      no
-  'dvtm_ac206_3-2-11-1'     TextureSetting      no
+  'dvtm_ac206_3-2-11-1'     Sharpness           no
   'dvtm_ac206_3-2-12-1'     NoiseReduction      no
+  'dvtm_ac206_3-2-13-3'     Barometer           no
+  'dvtm_ac206_3-2-14-1'     FocalLength         no
+  'dvtm_ac206_3-2-15-1'     FNumber             no
   'dvtm_ac206_3-4-2-1'      GPSInfo             DJI GPSInfo
   'dvtm_ac206_3-4-2-2'      GPSAltitude         no
   'dvtm_ac206_3-4-2-6-1'    GPSDateTime         no
@@ -31441,9 +31447,9 @@ for the official QuickTime specification.
   'skip'               CanonSkip                Canon Skip
                        SkipInfoBE               QuickTime SkipInfo
                        SkipInfoLE               QuickTime SkipInfo
-                       LigoGPSInfo              QuickTime Stream
-                       Skip?                    no
                        PreviewImage             no
+                       LigoGPSInfo              -
+                       Skip?                    no
   'thm '               ThumbnailImage           no
   'thum'               ThumbnailImage           no
   'udat'               GPSLog                   no
@@ -48485,8 +48491,6 @@ values, may created via the ExifTool configuration file.
                        VideoFrameCount
   Duration             Vorbis:NominalBitrate    no
                        FileSize
-  EmbeddedJXL          EmbeddedJXLStart         no
-                       EmbeddedJXLLength
   ExtenderStatus       Olympus:Extender         no
                        Olympus:LensType
                        MaxApertureValue

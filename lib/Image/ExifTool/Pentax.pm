@@ -59,7 +59,7 @@ use Image::ExifTool::Exif;
 use Image::ExifTool::GPS;
 use Image::ExifTool::HP;
 
-$VERSION = '3.64';
+$VERSION = '3.65';
 
 sub CryptShutterCount($$);
 sub PrintFilter($$$);
@@ -2233,15 +2233,12 @@ my %binaryDataAttrs = (
             32769 => 'Hard', #KG (K-3IIIm)
             32770 => 'Soft', #KG (K-3IIIm)
             #the following from forum17904 (GR IV Monochrome)
-            33024 => 'Standard', 
+            33024 => 'Standard', # (Custom 1/2/3 also give this value) 
             33025 => 'Solid',
             33026 => 'Soft',
             33027 => 'High Contrast',
             33028 => 'Grainy',
             33029 => 'HDR tone',
-            33024 => 'Custom 1',
-            33024 => 'Custom 2',
-            33024 => 'Custom 3',
         },
     },
     0x0050 => { #PH

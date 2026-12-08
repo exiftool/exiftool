@@ -1041,13 +1041,18 @@ sub ProcessJpeg2000Box($$$)
     my ($err, $outBuff, $verbose, $doColour, $hash, $raf);
 
     if ($dataPt) {
-        # save C2PA JUMBF as a block if requested
-        if ($dirName eq 'JUMBF' and $$et{REQ_TAG_LOOKUP}{jumbf} and not $$dirInfo{NoBlockSave}) {
-            if ($dirStart or $dirLen ne length($$dataPt)) {
-                my $dat = substr($$dataPt, $dirStart, $dirLen);
-                $et->FoundTag(JUMBF => \$dat);
-            } else {
-                $et->FoundTag(JUMBF => $dataPt);
+        if ($$et{IsWriting}) {
+            # hack necessary to write Jpeg2000 directory in other file types (eg. C2PA in TIFF)
+            $outfile or $outfile = 1;
+        } else {
+            # save C2PA JUMBF as a block if requested
+            if ($dirName eq 'JUMBF' and $$et{REQ_TAG_LOOKUP}{jumbf} and not $$dirInfo{NoBlockSave}) {
+                if ($dirStart or $dirLen ne length($$dataPt)) {
+                    my $dat = substr($$dataPt, $dirStart, $dirLen);
+                    $et->FoundTag(JUMBF => \$dat);
+                } else {
+                    $et->FoundTag(JUMBF => $dataPt);
+                }
             }
         }
     } else {

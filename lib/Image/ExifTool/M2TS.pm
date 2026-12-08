@@ -32,7 +32,7 @@ use strict;
 use vars qw($VERSION);
 use Image::ExifTool qw(:DataAccess :Utils);
 
-$VERSION = '1.37';
+$VERSION = '1.38';
 
 # program map table "stream_type" lookup (ref 6/1/9)
 my %streamType = (
@@ -300,11 +300,11 @@ sub ParsePID($$$$$)
     if ($type == 0x01 or $type == 0x02) {
         # MPEG-1/MPEG-2 Video
         require Image::ExifTool::MPEG;
-        Image::ExifTool::MPEG::ParseMPEGAudioVideo($et, $dataPt);
+        Image::ExifTool::MPEG::ParseMPEGAudioVideo($et, $dataPt) or $more = 1;
     } elsif ($type == 0x03 or $type == 0x04) {
         # MPEG-1/MPEG-2 Audio
         require Image::ExifTool::MPEG;
-        Image::ExifTool::MPEG::ParseMPEGAudio($et, $dataPt);
+        Image::ExifTool::MPEG::ParseMPEGAudio($et, $dataPt) or $more = 1;
     } elsif ($type == 6 and $pid == 0x0300) {
         # LIGOGPSINFO
         # unknown dashcam (../testpics/gps_video/Wrong Way pass.ts, 160 bytes, not fuzzed)
@@ -618,7 +618,7 @@ sub ProcessM2TS($$)
     SetByteOrder('MM');
     my $tagTablePtr = GetTagTable('Image::ExifTool::M2TS::Main');
 
-    # PID lookup strings (will add to this with entries from program map table)
+    # PID lookup strings (will add to this with entries from program map table(s))
     my %pidName = (
         0 => 'Program Association Table',
         1 => 'Conditional Access Table',
@@ -750,7 +750,7 @@ sub ProcessM2TS($$)
         # or if we are just looking for the last timestamp
         next unless $payload_data_exists and not defined $backScan;
 
-       # decode payload data
+        # decode payload data
         if ($pid == 0 or            # program association table
             defined $pmt{$pid})     # program map table(s)
         {

@@ -637,6 +637,16 @@ my %userDefined = (
                 ByteOrder => 'Little-endian',
             },
         },{
+            Name => 'PreviewImage', # (found in  DuDuBell M1 dashcam MOV files)
+            Groups => { 2 => 'Preview' },
+            Condition => '$$valPt =~ /^.{12}\xff\xd8\xff/',
+            Binary => 1,
+            RawConv => q{
+                my $len = Get32u(\$val, 8);
+                return undef unless length($val) >= $len + 12;
+                return substr($val, 12, $len);
+            },
+        },{
             Name => 'LigoGPSInfo',
             Condition => '$$valPt =~ /^LIGOGPSINFO\0/ and $$self{OPTIONS}{ExtractEmbedded}',
             SubDirectory => {
@@ -654,16 +664,6 @@ my %userDefined = (
             },
             Unknown => 1,
             Binary => 1,
-        },{
-            Name => 'PreviewImage', # (found in  DuDuBell M1 dashcam MOV files)
-            Groups => { 2 => 'Preview' },
-            Condition => '$$valPt =~ /^.{12}\xff\xd8\xff/',
-            Binary => 1,
-            RawConv => q{
-                my $len = Get32u(\$val, 8);
-                return undef unless length($val) >= $len + 12;
-                return substr($val, 12, $len);
-            },
         },
     ],
     wide => { Unknown => 1, Binary => 1 },

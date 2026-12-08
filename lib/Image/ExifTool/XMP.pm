@@ -43,7 +43,7 @@
 package Image::ExifTool::XMP;
 
 use strict;
-use vars qw($VERSION $AUTOLOAD @ISA @EXPORT_OK %stdXlatNS %nsURI %latConv %longConv
+use vars qw($VERSION $AUTOLOAD @ISA @EXPORT_OK %stdPath %stdXlatNS %nsURI %latConv %longConv
             %dateTimeInfo %xmpTableDefaults %specialStruct %sDimensions %sArea %sColorant);
 use Image::ExifTool qw(:Utils);
 use Image::ExifTool::Exif;
@@ -72,7 +72,7 @@ sub ConvertRationalList($);
 sub WriteGSpherical($$$);
 
 # standard path locations for XMP in major file types
-my %stdPath = (
+%stdPath = (
     JPEG => 'JPEG-APP1-XMP',
     TIFF => 'TIFF-IFD0-XMP',
     PSD => 'PSD-XMP',

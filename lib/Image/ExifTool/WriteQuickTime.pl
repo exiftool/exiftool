@@ -515,6 +515,40 @@ sub WriteKeys($$$)
 }
 
 #------------------------------------------------------------------------------
+# Get lookup for ID's used in group list (ref github543)
+# Inputs: 0) data ref, 1) grpl BoxPos
+# Returns: hash ref for ID lookup, or undef for an invalid box
+sub GroupIDs($$)
+{
+    my ($dataPt, $box) = @_;
+    my %ids;
+    return \%ids unless $box;
+    my ($pos, $size) = @$box;
+    my $end = $pos + $size;
+   # get position of grpl contents (skipping extended size if necessary)
+    $pos += Get32u($dataPt, $pos) == 1 ? 16 : 8;
+    while ($pos < $end) {
+        return undef if $pos + 8 > $end;
+        my $len = Get32u($dataPt, $pos);
+        my $type = substr($$dataPt, $pos + 4, 4);
+        my $hdr = 8;
+        if ($len == 1) { # extended size?
+            return undef if $pos + 16 > $end;
+            $len = Get64u($dataPt, $pos + 8);
+            $hdr = 16;
+        }
+        return undef if $len < $hdr or $pos + $len > $end;
+        unless ($type eq 'free' or $type eq 'skip') {
+            $hdr += 16 if $type eq 'uuid';
+            return undef if $hdr + 12 > $len;
+            $ids{Get32u($dataPt, $pos + $hdr + 4)} = 1;
+        }
+        $pos += $len;
+    }
+    return \%ids;
+}
+
+#------------------------------------------------------------------------------
 # Write ItemInformation in HEIC files
 # Inputs: 0) ExifTool ref, 1) dirInfo ref (with BoxPos entry), 2) output buffer ref
 # Returns: mdat edit list ref (empty if nothing changed)
@@ -524,17 +558,15 @@ sub WriteItemInfo($$$)
     my $boxPos = $$dirInfo{BoxPos}; # hash of [position,length,irefVer(iref only)] for box in $outfile
     my $raf = $$et{RAF};
     my $items = $$et{ItemInfo};
-    my (%did, @mdatEdit, $name, $tmap);
+    my (%did, @mdatEdit, $name, $tmap, $id);
 
     return () unless $items and $raf;
 
     # extract information from EXIF/XMP metadata items
     my $primary = $$et{PrimaryItem};
     my $curPos = $raf->Tell();
-    my $lastID = 0;
-    my $id;
-    foreach $id (sort { $a <=> $b } keys %$items) {
-        $lastID = $id;
+    my @itemIDs = sort { $a <=> $b } keys %$items;
+    foreach $id (@itemIDs) {
         $primary = $id unless defined $primary; # assume primary is lowest-number item if pitm missing
         my $item = $$items{$id};
         # only edit primary EXIF/XMP metadata
@@ -680,7 +712,7 @@ sub WriteItemInfo($$$)
                 my ($nlen, $lenPt) = @$extent[3,4];
                 if ($nlen == 8) {
                     Set64u($n, $outfile, $$boxPos{iloc}[0] + 8 + $lenPt);
-                } elsif ($n <= 0xffffffff) {
+                } elsif ($nlen == 4 and $n <= 0xffffffff) {
                     Set32u($n, $outfile, $$boxPos{iloc}[0] + 8 + $lenPt);
                 } else {
                     $et->Error("Can't yet promote iloc length to 64 bits");
@@ -697,7 +729,7 @@ sub WriteItemInfo($$$)
     $raf->Seek($curPos, 0);     # seek back to original position
 
     # add necessary metadata types if they didn't already exist
-    my ($countNew, %add, %usedID);
+    my ($countNew, %add, %usedID, $lastID, $groupIDs);
     foreach $name ('EXIF','XMP') {
         next if $did{$name} or not $$et{ADD_DIRS}{$name};
         my @missing;
@@ -747,6 +779,19 @@ sub WriteItemInfo($$$)
                 $irefVer = ($primary < 0x10000 ? 0 : 1);
                 $$boxPos{iref} = [ $$boxPos{iinf}[0] + $$boxPos{iinf}[1], 0, $irefVer ];
             }
+            unless ($lastID) {
+                $lastID = $itemIDs[-1];  # highest item number in iinf box
+                # account for item ID's in grpl box
+                $groupIDs = GroupIDs($outfile, $$boxPos{grpl});
+                $groupIDs or $et->Error('Invalid entity group box'), last;
+            }
+            ++$lastID while $$groupIDs{$lastID + 1};  # skip ID's used by groups
+            my $id = ++$lastID;  # keep iinf entries in order
+            my $ilocVer = Get8u($outfile, $$boxPos{iloc}[0] + 8);
+            if ($id > 0xffffffff or ($id > 0xffff and (not $irefVer or $ilocVer < 2))) {
+                $et->Error("Can't create $name. Item ID too large for iref or iloc");
+                last;
+            }
             $newVal = $hdr . $newVal if length $hdr;
             # add new infe to iinf
             $add{iinf} = $add{iref} = $add{iloc} = '' unless defined $add{iinf};
@@ -775,7 +820,6 @@ sub WriteItemInfo($$$)
                 $type = "Exif\0";
                 $mime = '';
             }
-            my $id = ++$lastID; # use next highest available ID (so ID's in iinf are in order)
             #[retracted] # create new item information hash to save infe box in case we need it for sorting
             #[retracted] my $item = $$items{$id} = { };
             # add new infe entry to iinf box
@@ -796,7 +840,6 @@ sub WriteItemInfo($$$)
                 $add{iref} .= pack('Na4nnn'.$fmt, $siz, 'cdsc', $id, $num, $primary, $tmap);
             }
             # add new entry to iloc table (see ISO14496-12:2015 pg.79)
-            my $ilocVer = Get8u($outfile, $$boxPos{iloc}[0] + 8);
             my $siz = Get16u($outfile, $$boxPos{iloc}[0] + 12);  # get size information
             my $noff = ($siz >> 12);
             my $nlen = ($siz >> 8) & 0x0f;

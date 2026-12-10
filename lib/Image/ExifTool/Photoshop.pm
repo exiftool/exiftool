@@ -28,12 +28,13 @@ use strict;
 use vars qw($VERSION $AUTOLOAD $iptcDigestInfo %printFlags);
 use Image::ExifTool qw(:DataAccess :Utils);
 
-$VERSION = '1.74';
+$VERSION = '1.75';
 
 sub ProcessPhotoshop($$$);
 sub WritePhotoshop($$$);
 sub ProcessLayers($$$);
 sub ProcessChannelOptions($$$);
+sub ProcessAnnotations($$$);
 
 # PrintFlags bit definitions (ref forum13785)
 %printFlags = (
@@ -698,6 +699,45 @@ my %unicodeString = (
     },
 );
 
+# Photoshop Notes annotations
+%Image::ExifTool::Photoshop::Annotations = (
+    PROCESS_PROC => \&ProcessAnnotations,
+    GROUPS => { 2 => 'Image' },
+    NOTES => q{
+        Notes created with the Photoshop Notes tool are stored in an 'Anno' tagged
+        block in the global tagged-block area at the end of the layer and mask
+        information section of PSD/PSB files.  The structure is documented in the
+        "Annotations" section of the Photoshop file format spec, but the block lives
+        in the layer and mask section (not in the image resource blocks where
+        metadata is usually found), so it's easily overlooked.
+    },
+    NoteCount   => { },
+    NoteTypes   => { List => 1 },
+    NoteAuthors => { List => 1 },
+    NoteDates => {
+        List => 1,
+        Groups => { 2 => 'Time' },
+        Notes => 'PDF-format date/time',
+        # accept the +HH'MM' / -HH'MM' / Z / no-timezone forms of a PDF date
+        ValueConv => q{
+            $val =~ /^D:(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)(.*)/ or return $val;
+            my $date = "$1:$2:$3 $4:$5:$6";
+            $date .= "$1:$2" if $7 =~ /^([-+]\d\d)'(\d\d)'/;
+            $date .= 'Z' if $7 =~ /^Z/;
+            return $date;
+        },
+        PrintConv => '$self->ConvertDateTime($val)',
+    },
+    NoteRectangles => {
+        List => 1,
+        Notes => q{
+            icon rectangle for each note: top left bottom right.  Values are signed;
+            notes placed outside the canvas have negative coordinates
+        },
+    },
+    NoteTexts => { List => 1 },
+);
+
 # tags extracted from ImageSourceData found in TIFF images (ref PH)
 %Image::ExifTool::Photoshop::DocumentData = (
     PROCESS_PROC => \&ProcessDocumentData,
@@ -766,6 +806,103 @@ sub ConvertPascalString($$)
 }
 
 #------------------------------------------------------------------------------
+# Process Photoshop Notes annotations from an 'Anno' tagged block
+# Inputs: 0) ExifTool ref, 1) dirInfo ref, 2) tag table ref
+# Returns: 1 on success
+sub ProcessAnnotations($$$)
+{
+    my ($et, $dirInfo, $tagTablePtr) = @_;
+    my $dataPt = $$dirInfo{DataPt};
+    my $dirLen = length $$dataPt;
+    return 0 if $dirLen < 8;
+    return 0 unless Get16u($dataPt, 0) == 2 and Get16u($dataPt, 2) == 1;
+    my $num = Get32u($dataPt, 4);
+    $et->VerboseDir('Annotations', $num, $dirLen);
+    $et->HandleTag($tagTablePtr, 'NoteCount', $num);
+    my $charset = $et->Options('CharsetPhotoshop') || 'Latin';
+    my $pos = 8;
+    my ($i, $j);
+    for ($i=0; $i<$num; ++$i) {
+        last if $pos + 54 > $dirLen;
+        my $size = Get32u($dataPt, $pos);
+        last if $size < 54 or $pos + $size > $dirLen;
+        my $type = substr($$dataPt, $pos+4, 4);
+        my @rect = map { Get32s($dataPt, $pos + 12 + 4 * $_) } 0..3;
+        # author, name and modification date Pascal strings (each padded to even)
+        my ($p, @str) = ($pos + 54);
+        for ($j=0; $j<3; ++$j) {
+            my $n = ($p < $pos + $size) ? Get8u($dataPt, $p) : 0;
+            push @str, ($p + 1 + $n <= $pos + $size) ? substr($$dataPt, $p+1, $n) : '';
+            $p += $n + 1;
+            ++$p unless $n & 1; # pad to even length
+        }
+        my $text = '';
+        if ($p + 12 <= $pos + $size and substr($$dataPt, $p+4, 4) eq 'txtC') {
+            my $n = Get32u($dataPt, $p + 8);
+            $n = $pos + $size - $p - 12 if $p + 12 + $n > $pos + $size;
+            my $dat = substr($$dataPt, $p+12, $n);
+            if ($dat =~ s/^\xfe\xff//) {
+                # UTF16 (not UCS2) so non-BMP characters in the note (eg. emoji,
+                # stored as surrogate pairs) decode correctly instead of turning
+                # into invalid UTF-8
+                $text = $et->Decode($dat, 'UTF16', 'MM');
+            } else {
+                $text = $et->Decode($dat, $charset);
+            }
+            $text =~ tr/\r/\n/;
+        }
+        $et->HandleTag($tagTablePtr, 'NoteTypes',
+            $type eq 'txtA' ? 'Text' : $type eq 'sndA' ? 'Sound' : $type);
+        $et->HandleTag($tagTablePtr, 'NoteAuthors', $et->Decode($str[0], $charset));
+        $et->HandleTag($tagTablePtr, 'NoteDates', $str[2]);
+        $et->HandleTag($tagTablePtr, 'NoteRectangles', join ' ', @rect);
+        $et->HandleTag($tagTablePtr, 'NoteTexts', $text);
+        $pos += $size;
+    }
+    return 1;
+}
+
+#------------------------------------------------------------------------------
+# Read a Photoshop resource header
+# Inputs: 0) RAF ref, 1) PSB file flag, 2) end pos, 3) start pos ref
+# Returns: 0) error string, 1) tag name, 2) data size
+#          and updates $$posPt with new file position if no error
+sub ReadResource($$$$)
+{
+    my ($raf, $psb, $end, $posPt) = @_;
+
+    my ($buff, $size);
+    $raf->Read($buff, 8) == 8 or return 'Error reading resource';
+    my $sig = substr($buff, 0, 4);
+    if ($sig =~ /^(8BIM|8B64)$/) {
+        SetByteOrder('MM');
+    } elsif ($sig =~ /^(MIB8|46B8)$/) { # (little-endian resources)
+        SetByteOrder('II');
+        $buff = pack 'N*', unpack 'V*', $buff;
+        $sig = substr($buff, 0, 4);
+    } else {
+        return 'Bad resource type';
+    }
+    my $tag = substr($buff, 4, 4);
+    # an 8B64 signature indicates an 8-byte size (observed in PSB files
+    # written by Photoshop 2026; not mentioned in the specification),
+    # plus the following 8BIM tags use an 8-byte size in PSB files regardless
+    if ($sig eq '8B64' or ($psb and
+        $tag =~ /^(LMsk|Lr16|Lr32|Layr|Mt16|Mt32|Mtrn|Alph|FMsk|lnk2|FEid|FXid|PxSD)$/))
+    {
+        $$posPt + 16 > $end and return 'Short PSB resource';
+        $raf->Read($buff, 8) == 8 or return 'Truncated PSB resource';
+        $size = Get64u(\$buff, 0);
+        $$posPt += 16;
+    } else {
+        $raf->Read($buff, 4) == 4 or return 'Truncated PSB resource';
+        $size = Get32u(\$buff, 0);
+        $$posPt += 12;
+    }
+    return(undef, $tag, $size); # success!
+}
+
+#------------------------------------------------------------------------------
 # Process Photoshop layers and mask information section of PSD/PSB file
 # Inputs: 0) ExifTool ref, 1) DirInfo ref, 2) tag table ref
 # Returns: 1 on success (and seeks to the end of this section)
@@ -791,6 +928,8 @@ sub ProcessLayersAndMask($$$)
     $data = substr $data, $psiz;
     my $len = $psb ? Get64u(\$data, 0) : Get32u(\$data, 0); # length of layer info section
     my $num = Get16s(\$data, $psiz);
+    # remember where the global layer mask (then global tagged blocks) begins
+    my $globalPos = $raf->Tell() - 2 + $len;
     # check for Lr16 block if layers length is 0 (ref https://forums.adobe.com/thread/1540914)
     if ($len == 0 and $num == 0) {
         $raf->Read($data,10) == 10 or return 0;
@@ -819,6 +958,27 @@ sub ProcessLayersAndMask($$$)
     $$et{IsPSB} = $psb; # set PSB flag
     ProcessLayers($et, \%dinfo, $tagTablePtr);
 
+    # scan the global tagged blocks (after the global layer mask) for
+    # the 'Anno' block containing Photoshop Notes annotations
+    if ($raf->Seek($globalPos, 0) and $raf->Read($data, 4) == 4) {
+        my $pos = $globalPos + 4 + Get32u(\$data, 0);  # skip global layer mask
+        while ($pos + 12 <= $end) {
+            $raf->Seek($pos, 0);
+            my ($err, $tag, $size) = ReadResource($raf, $psb, $end, \$pos);
+            $err and $et->Warn($err), last;
+            if ($tag eq 'Anno') {
+                my $buff;
+                if ($size < 0x1000000 and $raf->Read($buff, $size) == $size) {
+                    my %dinfo = ( DataPt => \$buff, DataPos => $pos, DirName => 'Annotations' );
+                    my $tbl = GetTagTable('Image::ExifTool::Photoshop::Annotations');
+                    $et->ProcessDirectory(\%dinfo, $tbl);
+                }
+                last;
+            }
+            $size += 4 - ($size & 3) if $size & 3;  # pad size to multiple of 4
+            $pos += $size;
+        }
+    }
     # seek to the end of this section and return success flag
     return $raf->Seek($end, 0) ? 1 : 0;
 }
@@ -907,47 +1067,30 @@ sub ProcessLayers($$$)
         $pos += $n;
         # process additional layer info
         while ($pos + 12 <= $nxt) {
-            $raf->Read($buff, 12) == 12 or last;
-            my $dat = substr($buff, 0, 8);
-            $dat = pack 'N*', unpack 'V*', $dat if GetByteOrder() eq 'II';
-            my $sig = substr($dat, 0, 4);
-            last unless $sig eq '8BIM' or $sig eq '8B64';   # verify signature
-            my $tag = substr($dat, 4, 4);
-            # (some structures have an 8-byte size word [augh!]
-            # --> it would be great if '8B64' indicated a 64-bit version, and this may well
-            # be the case, but it is not mentioned in the Photoshop file format specification)
-            if ($psb and $tag =~ /^(LMsk|Lr16|Lr32|Layr|Mt16|Mt32|Mtrn|Alph|FMsk|lnk2|FEid|FXid|PxSD)$/) {
-                last if $pos + 16 > $nxt;
-                $raf->Read($buf2, 4) == 4 or last;
-                $buff .= $buf2;
-                $n = Get64u(\$buff, 8);
-                $pos += 4;
-            } else {
-                $n = Get32u(\$buff, 8);
-            }
-            $pos += 12;
-            last if $pos + $n > $nxt;
-            $frag = $n & 0x3;
+            my ($err, $tag, $size) = ReadResource($raf, $psb, $nxt, \$pos);
+            $err and $et->Warn($err), last;
+            last if $pos + $size > $nxt;
+            $frag = $size & 0x03;
             if ($$tagTablePtr{$tag} or $verbose) {
                 # pad with empty entries if necessary to keep the same index for each item in the layer
                 $count{$tag} = 0 unless defined $count{$tag};
-                $raf->Read($buff, $n) == $n or last;
+                $raf->Read($buff, $size) == $size or last;
                 $dinfo{DataPos} = $pos;
                 while ($count{$tag} < $i) {
                     $et->HandleTag($tagTablePtr, $tag, $tag eq 'lsct' ? 0 : '');
                     ++$count{$tag};
                 }
-                $et->HandleTag($tagTablePtr, $tag, undef, Start => 0, Size => $n, %dinfo);
+                $et->HandleTag($tagTablePtr, $tag, undef, Start => 0, Size => $size, %dinfo);
                 ++$count{$tag};
                 if ($frag) {
                     $raf->Seek(4 - $frag, 1) or last;
-                    $n += 4 - $frag;    # pad to multiple of 4 bytes (PH NC)
+                    $size += 4 - $frag;    # pad to multiple of 4 bytes (PH)
                 }
             } else {
-                $n += 4 - $frag if $frag;
-                $raf->Seek($n, 1) or last;
+                $size += 4 - $frag if $frag;
+                $raf->Seek($size, 1) or last;
             }
-            $pos += $n; # step to start of next structure
+            $pos += $size; # step to start of next structure
         }
         $pos = $nxt;
     }
@@ -973,7 +1116,7 @@ sub ProcessDocumentData($$$)
     my $raf = $$dirInfo{RAF};
     my $dirLen = $$dirInfo{DirLen};
     my $pos = 36;   # length of header
-    my ($buff, $n, $err);
+    my ($buff, $size, $err);
 
     $et->VerboseDir('Photoshop Document Data', undef, $dirLen);
     unless ($raf) {
@@ -994,44 +1137,29 @@ sub ProcessDocumentData($$$)
     my %dinfo = ( DataPt => \$buff );
     $$et{IsPSB} = $psb; # set PSB flag (needed when handling Layers directory)
     while ($pos + 12 <= $dirLen) {
-        $raf->Read($buff, 8) == 8 or $err = 'Error reading document data', last;
-        # set byte order according to byte order of first signature
-        SetByteOrder($buff =~ /^(8BIM|8B64)/ ? 'MM' : 'II') if $pos == 36;
-        $buff = pack 'N*', unpack 'V*', $buff if GetByteOrder() eq 'II';
-        my $sig = substr($buff, 0, 4);
-        $sig eq '8BIM' or $sig eq '8B64' or $err = 'Bad photoshop resource', last; # verify signature
-        my $tag = substr($buff, 4, 4);
-        if ($psb and $tag =~ /^(LMsk|Lr16|Lr32|Layr|Mt16|Mt32|Mtrn|Alph|FMsk|lnk2|FEid|FXid|PxSD)$/) {
-            $pos + 16 > $dirLen and $err = 'Short PSB resource', last;
-            $raf->Read($buff, 8) == 8 or $err = 'Error reading PSB resource', last;
-            $n = Get64u(\$buff, 0);
-            $pos += 4;
-        } else {
-            $raf->Read($buff, 4) == 4 or $err = 'Error reading PSD resource', last;
-            $n = Get32u(\$buff, 0);
-        }
-        $pos += 12;
-        $pos + $n > $dirLen and $err = 'Truncated photoshop resource', last;
-        my $pad = (4 - ($n & 3)) & 3;   # number of padding bytes
+        my ($err, $tag, $size) = ReadResource($raf, $psb, $dirLen, \$pos);
+        $err and $et->Warn($err), last;
+        $pos + $size > $dirLen and $err = 'Truncated photoshop resource', last;
+        my $pad = (4 - ($size & 3)) & 3;   # number of padding bytes
         my $tagInfo = $$tagTablePtr{$tag};
         if ($tagInfo or $verbose) {
             if ($tagInfo and $$tagInfo{SubDirectory}) {
-                my $fpos = $raf->Tell() + $n + $pad;
+                my $fpos = $raf->Tell() + $size + $pad;
                 my $subTable = GetTagTable($$tagInfo{SubDirectory}{TagTable});
-                $et->ProcessDirectory({ RAF => $raf, DirLen => $n }, $subTable);
+                $et->ProcessDirectory({ RAF => $raf, DirLen => $size }, $subTable);
                 $raf->Seek($fpos, 0) or $err = 'Seek error', last;
             } else {
                 $dinfo{DataPos} = $raf->Tell();
                 $dinfo{Start} = 0;
-                $dinfo{Size} = $n;
-                $raf->Read($buff, $n) == $n or $err = 'Error reading photoshop resource', last;
+                $dinfo{Size} = $size;
+                $raf->Read($buff, $size) == $size or $err = 'Error reading photoshop resource', last;
                 $et->HandleTag($tagTablePtr, $tag, undef, %dinfo);
                 $raf->Seek($pad, 1) or $err = 'Seek error', last;
             }
         } else {
-            $raf->Seek($n + $pad, 1) or $err = 'Seek error', last;
+            $raf->Seek($size + $pad, 1) or $err = 'Seek error', last;
         }
-        $pos += $n + $pad;              # step to start of next structure
+        $pos += $size + $pad;              # step to start of next structure
     }
     $err and $et->Warn($err);
     return 1;

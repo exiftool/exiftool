@@ -1,10 +1,10 @@
-[ExifTool, ExifTool, ExifTool] ExifToolVersion - ExifTool Version Number: 12.42
+[ExifTool, ExifTool, ExifTool] ExifToolVersion - ExifTool Version Number: 13.68
 [File, System, Other] FileName - File Name: OOXML.docx
 [File, System, Other] Directory - Directory: t/images
 [File, System, Other] FileSize - File Size: 7.5 kB
 [File, System, Time] FileModifyDate - File Modification Date/Time: 2009:11:04 13:25:05-05:00
-[File, System, Time] FileAccessDate - File Access Date/Time: 2022:06:01 14:16:59-04:00
-[File, System, Time] FileInodeChangeDate - File Inode Change Date/Time: 2021:10:31 20:34:50-04:00
+[File, System, Time] FileAccessDate - File Access Date/Time: 2009:11:04 13:25:05-05:00
+[File, System, Time] FileInodeChangeDate - File Inode Change Date/Time: 2026:12:08 15:10:02-05:00
 [File, System, Other] FilePermissions - File Permissions: -rw-r--r--
 [File, File, Other] FileType - File Type: DOCX
 [File, File, Other] FileTypeExtension - File Type Extension: docx
@@ -177,8 +177,6 @@
 [XML, XML, Document] keywords - Keywords: keyword 1, keyword 2, keyword 3
 [XML, XML, Author] lastModifiedBy - Last Modified By: Jeff
 [XML, XML, Document] revision - Revision Number: 3
-[XML, XML, Time] created - Create Date: 2009:10:24 01:41:00Z
-[XML, XML, Time] modified - Modify Date: 2009:10:24 01:48:00Z
 [XML, XML, Document] category - Category: category goes here
 [XML, XML, Document] CheckedBy - Checked By: Checked by
 [XML, XML, Document] Client - Client: Client
@@ -212,3 +210,7 @@
 [XMP, XMP-dc, Image] subject - Subject: the subject
 [XMP, XMP-dc, Author] creator - Creator: Author: Jeff
 [XMP, XMP-dc, Image] description - Description: here are my comments
+[XMP, XMP-dcterms, Other] createdType - Created Type: dcterms:W3CDTF
+[XMP, XMP-dcterms, Time] created - Create Date: 2009:10:24 01:41:00Z
+[XMP, XMP-dcterms, Other] modifiedType - Modified Type: dcterms:W3CDTF
+[XMP, XMP-dcterms, Time] modified - Modify Date: 2009:10:24 01:48:00Z

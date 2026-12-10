@@ -50,7 +50,7 @@ use Image::ExifTool::Exif;
 use Image::ExifTool::GPS;
 require Exporter;
 
-$VERSION = '3.82';
+$VERSION = '3.83';
 @ISA = qw(Exporter);
 @EXPORT_OK = qw(EscapeXML UnescapeXML);
 
@@ -114,6 +114,7 @@ my %xmpNS = (
     crs       => 'http://ns.adobe.com/camera-raw-settings/1.0/',
     crss      => 'http://ns.adobe.com/camera-raw-saved-settings/1.0/',
     dc        => 'http://purl.org/dc/elements/1.1/',
+    dcterms   => 'http://purl.org/dc/terms/',
     exif      => 'http://ns.adobe.com/exif/1.0/',
     exifEX    => 'http://cipa.jp/exif/1.0/',
     iX        => 'http://ns.adobe.com/iX/1.0/',
@@ -640,6 +641,10 @@ my %sRangeMask = (
         Name => 'dc', # (otherwise generated name would be 'Dc')
         SubDirectory => { TagTable => 'Image::ExifTool::XMP::dc' },
     },
+    dcterms => {
+        Name => 'dcterms',
+        SubDirectory => { TagTable => 'Image::ExifTool::XMP::dcterms' },
+    },
     xmp => {
         Name => 'xmp',
         SubDirectory => { TagTable => 'Image::ExifTool::XMP::xmp' },
@@ -1035,6 +1040,30 @@ my %sRangeMask = (
     subject     => { Groups => { 2 => 'Image'  }, List => 'Bag' },
     title       => { Groups => { 2 => 'Image'  }, Writable => 'lang-alt' },
     type        => { Groups => { 2 => 'Image'  }, List => 'Bag' },
+);
+
+# dcterms properties
+%Image::ExifTool::XMP::dcterms = (
+    %xmpTableDefaults,
+    GROUPS => { 1 => 'XMP-dcterms', 2 => 'Other' },
+    NAMESPACE   => 'dcterms',
+    TABLE_DESC => 'XMP Dublin Core Terms',
+    NOTES => 'Dublin Core Terms namespace tags.',
+    provenance => { }, # written by Photoshop for AI images
+    created     => {
+        Name => 'CreateDate',
+        Groups => { 2 => 'Time' },
+        Avoid => 1,
+        Format => 'date',
+        PrintConv => '$self->ConvertDateTime($val)',
+    },
+    modified    => {
+        Name => 'ModifyDate',
+        Groups => { 2 => 'Time' },
+        Avoid => 1,
+        Format => 'date',
+        PrintConv => '$self->ConvertDateTime($val)',
+    },
 );
 
 # XMP namespace properties (xmp, xap)

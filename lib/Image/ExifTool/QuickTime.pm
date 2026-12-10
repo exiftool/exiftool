@@ -49,7 +49,7 @@ use Image::ExifTool qw(:DataAccess :Utils);
 use Image::ExifTool::Exif;
 use Image::ExifTool::GPS;
 
-$VERSION = '3.40';
+$VERSION = '3.41';
 
 sub ProcessMOV($$;$);
 sub ProcessKeys($$$);
@@ -82,6 +82,7 @@ sub ParseItemLocation($$);
 sub ParseContentDescribes($$);
 sub ParseItemInfoEntry($$);
 sub ParseItemPropAssoc($$);
+sub ParseAlternatives($$);
 sub FixWrongFormat($);
 sub GetMatrixStructure($$);
 sub ConvertISO6709($);
@@ -3053,12 +3054,15 @@ my %userDefined = (
 %Image::ExifTool::QuickTime::GroupsList = (
     PROCESS_PROC => \&ProcessMOV,
     GROUPS => { 2 => 'Video' },
-    # altr - seen "00 00 00 00 00 00 00 41 00 00 00 02 00 00 00 42 00 00 00 2e"
     ster => {
         Name => 'StereoImage',
         SubDirectory => { TagTable => 'Image::ExifTool::QuickTime::StereoImage' },
-    }
-    # altr - alternative entity grouping (1.group id, 2.# entities, 3-N.entity ID's)
+    },
+    altr => {
+        Name => 'Alternatives',
+        RawConv => \&ParseAlternatives,
+        Notes => 'parsed in verbose mode, but not extracted as a tag',
+    },
 );
 
 # Stereo image info
@@ -9292,6 +9296,7 @@ sub ParseItemLocation($$)
     my $nlen = ($siz >> 8) & 0x0f;
     my $nbas = ($siz >> 4) & 0x0f;
     my $nind = $siz & 0x0f;
+    $et->VPrint(1, "$$et{INDENT}  Byte sizes: base=$nbas, offset=$noff, len=$nlen, idx=$nind\n");
     if ($ver < 2) {
         $num = Get16u(\$val, 6);
         $pos = 8;
@@ -9330,11 +9335,15 @@ sub ParseItemLocation($$)
             $extent_offset = GetVarInt(\$val, $pos, $noff);
             $extent_length = GetVarInt(\$val, $pos, $nlen);
             return undef unless defined $extent_length;
-            $et->VPrint(1, "$$et{INDENT}  Item $id: const_meth=",
-                defined $$items{$id}{ConstructionMethod} ? $$items{$id}{ConstructionMethod} : '',
-                sprintf(" base=0x%x offset=0x%x len=0x%x\n", $$items{$id}{BaseOffset},
-                    $extent_offset, $extent_length)) if $verbose;
+            if ($verbose) {
+                my $idx = defined $extent_index ? sprintf(' idx=0x%x',$extent_index) : '';
+                $et->VPrint(1, "$$et{INDENT}  Item $id: const_meth=",
+                    defined $$items{$id}{ConstructionMethod} ? $$items{$id}{ConstructionMethod} : '',
+                    sprintf(" base=0x%x offset=0x%x len=0x%x$idx\n", $$items{$id}{BaseOffset},
+                        $extent_offset, $extent_length));
+            }
             push @extents, [ $extent_index, $extent_offset, $extent_length, $nlen, $pos-$nlen ];
+            last unless $nlen;  # can only be 1 item with the full extent
         }
         # save item location information keyed on 1-based item ID:
         $$items{$id}{Extents} = \@extents;
@@ -9482,6 +9491,23 @@ sub ParseItemPropAssoc($$)
         $et->Warn('Item property association entries are out of order') unless $id > $lastID;
         $lastID = $id;
     }
+    return undef;
+}
+
+#------------------------------------------------------------------------------
+# Parse alternatives (altr) box for verbose output
+# Inputs: 0) altr data, 1) ExifTool ref
+# Returns: undef
+sub ParseAlternatives($$)
+{
+    my ($val, $et) = @_;
+    return undef unless $$et{OPTIONS}{Verbose} and length($val) > 12;
+    my $num = Get32u(\$val, 8);
+    return undef if 8 + 4 * $num > length $val;
+    my $id = Get32u(\$val, 4);
+    my @alt;
+    push @alt, Get32u(\$val, 8 + 4 * $_) foreach 0..$num-1;
+    $et->VPrint(1, "$$et{INDENT}  Group $id alternatives: @alt\n");
     return undef;
 }
 

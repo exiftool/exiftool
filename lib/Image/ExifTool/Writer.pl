@@ -2902,7 +2902,8 @@ sub AddUserDefinedTags($%)
     foreach $tagID (keys %addTags) {
         next if $specialTags{$tagID};
         delete $$table{$tagID}; # delete old entry if it existed
-        AddTagToTable($table, $tagID, $addTags{$tagID}, 1);
+        my $tagInfo = AddTagToTable($table, $tagID, $addTags{$tagID}, 1);
+        $$tagInfo{IsComposite} = 1 if $tableName eq 'Image::ExifTool::Composite';
         ++$num;
     }
     return $num;

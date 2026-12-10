@@ -2,7 +2,7 @@
 # After "make install" it should work as "perl t/QuickTime.t".
 
 BEGIN {
-    $| = 1; print "1..22\n"; $Image::ExifTool::configFile = '';
+    $| = 1; print "1..23\n"; $Image::ExifTool::configFile = '';
     require './t/TestLib.pm'; t::TestLib->import();
 }
 END {print "not ok 1\n" unless $loaded;}
@@ -333,6 +333,23 @@ my $testnum = 1;
     } else {
         notOK();
     }
+    print "ok $testnum\n";
+}
+
+# test 23: Add EXIF and XMP items to an AVIF with an alternate group (ID 4)
+{
+    ++$testnum;
+    my $exifTool = Image::ExifTool->new;
+    $exifTool->SetNewValue('EXIF:Artist' => 'Example');
+    $exifTool->SetNewValue('XMP-dc:Title' => 'Example');
+    my $data;
+    my $ok = $exifTool->WriteInfo('t/images/QuickTime.avif', \$data);
+    # IDs 1-3 belong to existing items. Check the IDs in the new infe entries.
+    foreach my $entry ([5, 'Exif'], [6, 'mime']) {
+        my $fields = pack('nna4', $$entry[0], 0, $$entry[1]);
+        $ok = 0 unless $ok and $data =~ /infe\x02...\Q$fields\E/s;
+    }
+    notOK() unless $ok;
     print "ok $testnum\n";
 }
 

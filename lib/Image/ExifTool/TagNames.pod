@@ -12,7 +12,7 @@ meta information extracted from or written to a file.
 =head1 TAG TABLES
 
 The tables listed below give the names of all tags recognized by ExifTool.
-They contain a total of 33981 tags, with 21700 unique tag names.
+They contain a total of 33985 tags, with 21702 unique tag names.
 
 B<Tag ID>, B<Index#> or B<Sequence> is given in the first column of each
 table.  A B<Tag ID> is the computer-readable equivalent of a tag name, and
@@ -1409,6 +1409,7 @@ L<http://www.adobe.com/devnet/xmp/> for the official XMP specification.
   creatorAtom                                   XMP creatorAtom
   crs                                           XMP crs
   dc                                            XMP dc
+  dcterms                                       XMP dcterms
   Device                                        Google Device
   dex                                           XMP dex
   DICOM                                         XMP DICOM
@@ -4225,6 +4226,18 @@ These tags belong to the ExifTool XMP-dc family 1 group.
   Subject                                       string+
   Title                                         lang-alt
   Type                                          string+
+
+=head3 XMP dcterms Tags
+
+Dublin Core Terms namespace tags.
+
+These tags belong to the ExifTool XMP-dcterms family 1 group.
+
+  Tag Name                                      Writable
+  --------                                      --------
+  CreateDate                                    string~/
+  ModifyDate                                    string~/
+  Provenance                                    string
 
 =head3 XMP dex Tags
 
@@ -31950,6 +31963,7 @@ MP4 data reference box.
 
   Tag ID   Tag Name                             Writable
   ------   --------                             --------
+  'altr'   Alternatives                         no
   'ster'   StereoImage                          QuickTime StereoImage
 
 =head3 QuickTime StereoImage Tags

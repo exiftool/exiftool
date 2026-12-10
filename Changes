@@ -4,8 +4,17 @@ ExifTool Version History
 
 RSS feed: https://exiftool.org/rss.xml
 
-Note: The most recent production release is Version 13.66. (Other versions are
+Note: The most recent production release is Version 13.68. (Other versions are
 considered development releases, and are not uploaded to MetaCPAN.)
+
+Dec. 10, 2026 - Version 13.68 (production release)
+
+  - Security update
+  - Added ability to write Hasselblad 3FR files (github #476)
+  - Added ability to write XMP-dcterms:Provenance
+  - Decode Photoshop Annotations (SF 850354b635)
+  - Fixed issue which could break the HDR image as displayed by Safari when
+    adding EXIF/XMP to an HDR AVIF image (github #543)
 
 Dec. 8, 2026 - Version 13.67
 

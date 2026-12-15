@@ -17,6 +17,30 @@ considered development releases, and are not uploaded to <a href="https://metacp
 <!-- Use line width of 80 -->
 <!-- *********************************************************************** -->
 
+<a name='v13.69'><b>Dec. 15, 2026 - Version 13.69</b></a>
+<ul>
+<li>Added support for Hasselblad maker notes
+<li>Added support for new XMP-crs AILook tags (<a href="https://github.com/exiftool/exiftool/issues/552">github #552</a>)
+<li>Added some new Canon AEBShotCount values (<a href="https://github.com/exiftool/exiftool/issues/545">github #545</a>)
+<li>Decode some Nikon and Canon lens correction tags (thanks Albert Shan)
+<li>Decode some new Panasonic tags (thanks Karsten Gieselmann)
+<li>Decode some new CustomFunctions for Canon R-series cameras
+<li>Decode FocusDistance from Panasonic RW2 files for some models (<a href="https://github.com/exiftool/exiftool/issues/555">github #555</a>)
+<li>Decode ShutterType for Sony 7RM6 (thanks Jos Roost, <a href="https://github.com/exiftool/exiftool/issues/537">github #537</a>)
+<li>Improved a language conversions for a few tags (thanks Albert Shan)
+<li>Enhanced -v2 output to show value offsets in binary data when they differ
+    from the tag ID
+<li>Patched to issue a minor error when writing JXL file if 'jbrd' box exists
+    and edits would break a byte-for-byte JPEG recovery when writing JXL image,
+    and delete this box if -m is used (<a href="https://github.com/exiftool/exiftool/issues/553">github #553</a>)
+<li>Patched some obscure issues (<a href="https://github.com/exiftool/exiftool/issues/547">github #547</a>, <a href="https://github.com/exiftool/exiftool/issues/548">#548</a>, <a href="https://github.com/exiftool/exiftool/issues/549">#549</a>, <a href="https://github.com/exiftool/exiftool/issues/550">#550</a>)
+<li>Mitigated performance hit of 13.56 when copying a large number of XMP tags
+    (<a href="https://sourceforge.net/p/exiftool/discussion/application/thread/c50d268ec6/">SF c50d268ec6</a>)
+<li>Fixed issue with Nikon Burst tags not being reliably extracted (<a href="https://github.com/exiftool/exiftool/issues/551">github #551</a>)
+<li>Fixed a few GeoTIFF values that were incorrect in the specification
+<li>Fixed issue introduced in 13.67 when writing XMP to RAF files (<a href="https://github.com/exiftool/exiftool/issues/546">github #546</a>)
+</ul>
+
 <a name='v13.68'><b>Dec. 10, 2026 - Version 13.68</b></a> <span class=grn>(production release)</span>
 <ul>
 <li>Security update

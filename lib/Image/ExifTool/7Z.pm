@@ -15,7 +15,7 @@ use strict;
 use vars qw($VERSION);
 use Image::ExifTool qw(:DataAccess :Utils);
 
-$VERSION = '1.01';
+$VERSION = '1.02';
 
 sub ReadUInt32 {
     my $buff;
@@ -608,7 +608,7 @@ sub ReadFilesInfo {
                 ReadAttributes($buffer, $numfiles, \@defined, \@out_files);
             }
             else{
-                my $dataindex = ReadUINT64($buffer);
+                #my $dataindex = ReadUINT64($buffer);
                 #TODO: try to read external data
             }
         }

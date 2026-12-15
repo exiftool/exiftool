@@ -1,6 +1,6 @@
 Summary: perl module for image data extraction
 Name: perl-Image-ExifTool
-Version: 13.68
+Version: 13.69
 Release: 1
 License: Artistic/GPL
 Group: Development/Libraries/Perl
@@ -23,7 +23,7 @@ supported by ExifTool (r = read, w = write, c = create):
   File Types
   ------------+-------------+-------------+-------------+------------
   360   r/w   | DR4   r/w/c | JNG   r/w   | O     r     | RSRC  r
-  3FR   r     | DSF   r     | JP2   r/w   | ODP   r     | RTF   r
+  3FR   r/w   | DSF   r     | JP2   r/w   | ODP   r     | RTF   r
   3G2   r/w   | DSS   r     | JPEG  r/w   | ODS   r     | RW2   r/w
   3GP   r/w   | DV    r     | JSON  r     | ODT   r     | RWL   r/w
   7Z    r     | DVB   r/w   | JXL   r/w   | OFR   r     | RWZ   r

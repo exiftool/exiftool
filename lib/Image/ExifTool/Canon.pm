@@ -68,6 +68,7 @@
 #              52) Kai Harrekilde-Petersen private communication
 #              53) Anton Reiser private communication
 #              54) https://github.com/lclevy/canon_cr3
+#              55) Albert Shan private communication
 #              IB) Iliah Borg private communication (LibRaw)
 #              JD) Jens Duttke private communication
 #              JR) Jos Roost private communication
@@ -88,9 +89,11 @@ sub ProcessCTMD($$$);
 sub AFTrackingHistory($);
 sub AFTrackingHistory128($;$);
 sub ProcessExifInfo($$$);
+sub ProcessVignettingCorr($$$);
+sub WriteVignettingCorr($$$);
 sub SwapWords($);
 
-$VERSION = '5.09';
+$VERSION = '5.10';
 
 # Note: Removed 'USM' from 'L' lenses since it is redundant - PH
 # (or is it?  Ref 32 shows 5 non-USM L-type lenses)
@@ -2186,15 +2189,7 @@ my %onOff = ( 0 => 'On',  1 => 'Off' );
             TagTable => 'Image::ExifTool::Canon::VignettingCorr',
         },
     },{
-        Name => 'VignettingCorrUnknown1',
-        Condition => '$$valPt =~ /^[\x01\x02\x10\x20]/ and $$valPt !~ /^(\0\0\0\0|\x02\x50\x7c\x04)/',
-        SubDirectory => {
-            # (the size word is at byte 2 in this structure)
-            Validate => 'Image::ExifTool::Canon::Validate($dirData,$subdirStart+2,$size)',
-            TagTable => 'Image::ExifTool::Canon::VignettingCorrUnknown',
-        },
-    },{
-        Name => 'VignettingCorrUnknown2',
+        Name => 'VignettingCorrUnknown',
         Condition => '$$valPt !~ /^\0\0\0\0/',
         SubDirectory => {
             # (the size word is at byte 4 for version 3 of this structure, but not always!)
@@ -5379,14 +5374,14 @@ my %ciMaxFocal = (
         # AF lock, not from a fixed point, so it is 0 for a new AF cycle on a subject
         # at the same distance as the last lock and the number alone is not a
         # distance.  The scale is a negative constant k in units per diopter
-        # (1/metres) that depends on the lens, and nothing in the record gives it: 
+        # (1/metres) that depends on the lens, and nothing in the record gives it:
         # about -8950 with the RF70-200mm F2.8 and the 2x extender (the same at 140
         # and 400 mm) and about -33000 with the RF100-500mm F4.5-7.1 (the same, within
         # 5%, at 100, 200, 300 and 500 mm, so it does not scale with the focal length;
         # single shots refocused between a target at about 40 m and targets from 1.8
         # to 7 m, distances measured to the sensor plane).  A very large value, with a
         # previous lock that would have to be nearer than the lens can focus, means
-        # the lens hunted to its near end before the lock, so the reference was lost. 
+        # the lens hunted to its near end before the lock, so the reference was lost.
         # With the previous lock distance D0 (m), the distance D now is 1/D = 1/D0 -
         # value/k', where k' = -k (more focus towards the camera gives a lower value).
         # Example with the 70-200 and the extender (k' = 8950):  the previous lock was
@@ -9960,32 +9955,24 @@ my %ciMaxFocal = (
 
 # Vignetting correction information (MakerNotes tag 0x4015)
 %Image::ExifTool::Canon::VignettingCorr = (
-    %binaryDataAttrs,
+    PROCESS_PROC => \&ProcessVignettingCorr,
+    WRITE_PROC => \&WriteVignettingCorr,
+    CHECK_PROC => sub { return undef },
+    VARS => { IS_BINARY => 1 },
+    WRITABLE => 1,
     FORMAT => 'int16s',
     FIRST_ENTRY => 1,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
-    NOTES => 'This information is found in images from newer EOS models.',
+    DATAMEMBER => [ 12, 0x68, 0xdc, 0x193 ],
     0 => {
         Name => 'VignettingCorrVersion',
         Format => 'int8u',
         Writable => 0,
     },
-    2 => {
-        Name => 'PeripheralLighting',
-        PrintConv => \%offOn,
-    },
-    3 => {
-        Name => 'DistortionCorrection',
-        PrintConv => \%offOn,
-    },
-    4 => {
-        Name => 'ChromaticAberrationCorr',
-        PrintConv => \%offOn,
-    },
-    5 => {
-        Name => 'ChromaticAberrationCorr',
-        PrintConv => \%offOn,
-    },
+    2 => { Name => 'PeripheralLighting',      PrintConv => \%offOn },
+    3 => { Name => 'DistortionCorrection',    PrintConv => \%offOn },
+    4 => { Name => 'ChromaticAberrationCorr', PrintConv => \%offOn },
+    5 => { Name => 'ChromaticAberrationCorr', PrintConv => \%offOn },
     6 => 'PeripheralLightingValue',
     9 => 'DistortionCorrectionValue',
     # 10 - flags?
@@ -9993,19 +9980,97 @@ my %ciMaxFocal = (
         Name => 'OriginalImageWidth',
         Notes => 'full size of original image before being rotated or scaled in camera',
     },
-    12 => 'OriginalImageHeight',
+    12 => {
+        Name => 'OriginalImageHeight',
+        Hook => '$varSize = 1000000',  # ignore remaining tags by default
+    },
+#
+# The following offsets and sizes are variable and set by SetupVignettingCorr()
+# (the ones listed below are from an EOS R6 Mark II without an adapted lens)
+#
+    0x68 => {
+        Name => 'VignettingCorrParams',
+        Notes => q{
+            the center value 8191 followed by one sample per axis knot; sample divided
+            by 8192 is the relative illumination at that knot.  This and the following
+            tags have variable offsets and sizes
+        },
+        Format => 'int16s[16]',
+        Hook => '$varSize += 0',
+    },
+    0xdc => {
+        Name => 'DistortionCorrAxis',
+        Notes => 'the ascending radius knots shared by the distortion and vignetting params',
+        Format => 'int16s[15]',
+        Hook => '$varSize += 0',
+    },
+    0x193 => {
+        Name => 'DistortionCorrParams',
+        Notes => q{
+            the center value 16384 followed by one sample per axis knot; sample divided
+            by 16384 is the source/corrected radius ratio at that knot
+        },
+        Format => 'int16s[16]',
+        Hook => '$varSize += 0',
+    },
 );
 
 %Image::ExifTool::Canon::VignettingCorrUnknown = (
-    %binaryDataAttrs,
+    PROCESS_PROC => \&ProcessVignettingCorr,
+    WRITE_PROC => \&WriteVignettingCorr,
+    CHECK_PROC => sub { return undef },
+    VARS => { IS_BINARY => 1 },
+    WRITABLE => 1,
     FORMAT => 'int16s',
     FIRST_ENTRY => 1,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
-    NOTES => 'Vignetting correction from PowerShot models.',
+    DATAMEMBER => [ 0, 0x66, 0xda, 0x191, 0x1ce ],
     0 => {
         Name => 'VignettingCorrVersion',
         Format => 'int8u',
         Writable => 0,
+        Hook => '$varSize = 1000000',  # ignore remaining tags by default
+    },
+#
+# The following offsets and sizes are variable and set by SetupVignettingCorr()
+# (the ones listed below are from an EOS R7)
+#
+    0x66 => {
+        Name => 'VignettingCorrParams',
+        Notes => q{
+            the center value 8191 followed by one sample per axis knot; sample divided
+            by 8192 is the relative illumination at that knot.  This and the following
+            tags have variable offsets and sizes
+        },
+        Format => 'int16s[17]',
+        Hook => '$varSize += 0',
+    },
+    0xda => {
+        Name => 'DistortionCorrAxis',
+        Notes => 'the ascending radius knots shared by the distortion and vignetting params',
+        Format => 'int16s[16]',
+        Hook => '$varSize += 0',
+    },
+    0x191 => {
+        Name => 'DistortionCorrParams',
+        Notes => q{
+            the center value 16384 followed by one sample per axis knot; sample divided
+            by 16384 is the source/corrected radius ratio at that knot
+        },
+        Format => 'int16s[17]',
+        Hook => '$varSize += 0',
+    },
+    # ... except this which is from an EOS R6 Mark II with an adapted EF lens
+    0x1ce => {
+        Name => 'DistortionCorrParams2',
+        Notes => q{
+            seen only on the original EOS R6 with adapted EF lenses, whose packet
+            carries two distortion-domain curves instead of one.  How the two combine
+            into the geometric distortion is not yet established, so both curves are
+            extracted as stored
+        },
+        Format => 'int16s[17]',
+        Hook => '$varSize += 0',
     },
 );
 
@@ -10902,7 +10967,7 @@ my %filterConv = (
         PrintConv => { 0 => 'RGGB', 1 => 'GRBG', 2 => 'GBRG', 3 => 'BGGR' },
     },
     26 => {
-        Name => 'EncodingType', 
+        Name => 'EncodingType',
         Mask => 0xf0,
         PrintConv => { 0 => 'Raw/craw', 3 => 'Raw from roll burst' },
     },
@@ -11494,7 +11559,7 @@ sub PrintLensID(@)
         @matches = @likely unless @matches;
         @matches = @maybe unless @matches;
         # use LensModel focal length and aperture if necessary and available
-        if (@matches > 1 and $lensModel and 
+        if (@matches > 1 and $lensModel and
             $lensModel =~ /(\d+(?:\.\d+)?(?:-\d+(?:\.\d+)?)?) ?mm ?f\/?(\d+(?:\.\d+)?(?:-\d+(?:\.\d+)?)?)/i)
         {
             my ($mm, $fstop) = ($1, $2);
@@ -11505,7 +11570,6 @@ sub PrintLensID(@)
             }
             @matches = @best if @best;
         }
-        
         Image::ExifTool::Exif::MatchLensModel(\@matches, $lensModel);
         return join(' or ', @matches) if @matches;
     } elsif ($lensModel and $lensModel =~ /\d/) {
@@ -11932,7 +11996,7 @@ sub ProcessCMT3($$$)
     # Note: this won't copy makernotes in the timed metadata since these are stored
     # separately, but the only records they have that aren't in the static maker notes
     # (for the M50) are: ColorData9, Flavor, CanonCameraInfoUnknown,
-    # VignettingCorrUnknown1, Canon_0x4033 and Canon_0x402e
+    # VignettingCorrUnknown, Canon_0x4033 and Canon_0x402e
     if (($et->Options('MakerNotes') or $$et{REQ_TAG_LOOKUP}{makernotecanon}) and
         $$dirInfo{DirLen} > 8)
     {
@@ -12192,6 +12256,145 @@ sub ProcessFilters($$$)
     }
     $err and $et->Warn($err, 1);
     return 1;
+}
+
+#------------------------------------------------------------------------------
+# Setup the VignettingCorr tag table to process the lens-correction curves
+# from the tag 0x4015 LensPacket (ref 55)
+# Inputs: 0) ExifTool ref, 1) dirInfo ref, 2) tag table ref
+# Returns: 1 on success
+# Notes: The static VignettingCorr table decodes only the ~26-byte header. This
+# routine sets parameters of the variable tags for the per-shot distortion and
+# peripheral-illumination curves. The packet comes in four structural layouts; the
+# leading "version" byte is constant per body but does not identify the layout
+# (eg. the R6 always writes 96, yet uses it for FLAT2 with RF lenses and the 4th
+# layout with adapted EF lenses), so the layout is recognized by structure and
+# confirmed by the 16384 distortion center.  The three "flat/wrapped" layouts
+# store, at their own int16 offsets, an axis of N ascending radius knots, a
+# distortion curve (center 16384 + N samples, sample/16384 = source/corrected
+# radius ratio) and an illumination curve (center 8191 + N samples,
+# sample/8192 = relative illumination); N is variable (12..22 seen), found from
+# the ascending axis run.  The 4th layout (the original EOS R6 with adapted EF
+# lenses) is a summary header + a full block holding an entry count, two
+# distortion-domain curves and the axis (see inline notes).
+sub SetupVignettingCorr($$$)
+{
+    my ($et, $dirInfo, $tagTablePtr) = @_;
+    my ($i, @offsets, @counts);
+    my $dataPt = $$dirInfo{DataPt};
+    my $start  = $$dirInfo{DirStart} || 0;
+    my $size   = $$dirInfo{DirLen};
+    $size = length($$dataPt) - $start unless defined $size;
+    if ($size < 200) {
+        # (avoid extracting variable-offset tags)
+        $$tagTablePtr{$$tagTablePtr{DATAMEMBER}[0]}{Hook} = '$varSize = 1000000';
+        return 1;
+    };
+    # true if int16 index $_[0] is in bounds and holds the distortion unity center (16384)
+    my $ctrOK = sub { ($_[0] + 1) * 2 <= $size and Get16u($dataPt, $start + $_[0] * 2) == 16384 };
+    # classify the layout by structure (int16 offsets from the packet start).  The version
+    # byte is unreliable - eg. v96 is FLAT2 on the R3 but the 4th layout on the R6 - so we
+    # key on structure and confirm each layout by its distortion center actually being 16384.
+    my $szf = Get16u($dataPt, $start + 2);      # stored size (== byte size for the flat layouts)
+    my $bpt = Get16u($dataPt, $start + 4);      # 352 for the wrapped layout
+    my $hd8 = Get16u($dataPt, $start + 16);     # 0 only when the v0 "0,0" header gap is present
+    # @offsets = int16 offsets for: 0) VignettingCorrParams, 1) DistortionCorrAxis,
+    # 2) DistortionCorrParams, 3) DistortionCorrParams2 (or max counts if element 0 is defined)
+    if ($bpt == 352 and &$ctrOK(545))                    { @offsets = (246,523,545,22); } # WRAPPED (v2/v3/v4)
+    elsif ($szf == $size and $hd8 != 0 and &$ctrOK(366)) { @offsets = ( 67,183,366,40); } # FLAT2   (v80/v96/v97)
+    elsif ($szf == $size and $hd8 == 0 and &$ctrOK(368)) { @offsets = ( 69,185,368,16); } # V0FLAT  (v0)
+    elsif ($$et{Model} =~ /EOS R6$/ and (Get16u($dataPt, $start) & 0xff) == 96 and
+           $szf == $size and &$ctrOK(416) and
+           Get16u($dataPt, $start + 830) >= 5 and Get16u($dataPt, $start + 830) <= 25)
+    {
+        # 4th "summary + full block" layout, gated to the original EOS R6 only (the model
+        # check above).  So far this layout has only been seen on the R6 with adapted EF
+        # lenses; we have no sample proving any other R-series body uses it, so we do not
+        # fire on them.  After a low-res summary header the full block is: an entry count
+        # (idx 415), then TWO distortion-domain curves, then the axis.  How the two curves
+        # combine into the geometric distortion is NOT established (summing their deviations
+        # from 16384 comes close on one EF 24-70 sample set but is not exact), so both curves
+        # are extracted as stored.  Offsets are located adaptively from the count; the 16384
+        # centers and the ascending axis guard against a wrong read.  Vignetting in this
+        # layout is only a low-res summary on a separate axis, so it is not extracted.
+        my $cn = Get16u($dataPt, $start + 830);     # idx 415: entry count (= knots + 1)
+        my $c1  = 416;                              # first curve (center + knots)
+        my $c2  = $c1 + $cn;                        # second curve (after zero padding)
+        $c2++ while ($c2 + 1) * 2 <= $size and Get16u($dataPt, $start + $c2 * 2) == 0;
+        my $ax  = $c2 + $cn;                        # axis (after zero padding)
+        $ax++ while ($ax + 1) * 2 <= $size and Get16u($dataPt, $start + $ax * 2) == 0;
+        my $an = $cn - 1;
+        if ($an >= 4 and &$ctrOK($c2) and ($ax + $an) * 2 <= $size and
+            Get16u($dataPt, $start + $ax * 2) > 0 and
+            Get16u($dataPt, $start + ($ax + 1) * 2) > Get16u($dataPt, $start + $ax * 2))
+        {
+            @offsets = ( undef, $ax, $c1, $c2 );
+            @counts  = ( undef, $an, $cn, $cn );
+        }
+    }
+    if ($offsets[0]) {
+        my $ax = $offsets[1];       # distortion correction axis curve offset
+        my $maxN = pop @offsets;    # recover maxN from the offset list
+        # count the ascending knot run (variable knot count)
+        my ($n, $prev) = (0, 0);
+        while ($n < $maxN and ($ax + $n + 1) * 2 <= $size) {
+            my $a = Get16u($dataPt, $start + ($ax + $n) * 2);
+            last if $a <= 0 or ($n > 0 and $a <= $prev);
+            $prev = $a;
+            ++$n;
+        }
+        # publish the profile (the classifier already confirmed the 16384 unity center)
+        if ($n >= 4 and ($offsets[2] + $n + 1) * 2 <= $size) {
+            @counts = ( $n+1, $n, $n+1 );
+        }
+    }
+    # DATAMEMBER elements 1-4 are tag ID's corresponding to @offsets/@counts 0-3.
+    # Adjust tag offsets and sizes accordingly before processing the binary data:
+    my $ids = $$tagTablePtr{DATAMEMBER};
+    if (not @counts) {
+        # ignore all variable tags by setting $varSize past end of record
+        $$tagTablePtr{$$ids[0]}{Hook} = '$varSize = 1000000';
+    } else {
+        foreach ($i=0; $i<@$ids; ++$i) {
+            if (defined $offsets[$i]) {
+                $$tagTablePtr{$$ids[$i]}{Hook} = '$varSize = ' . ($offsets[$i] - $$ids[$i+1]) * 2;
+                $$tagTablePtr{$$ids[$i+1]}{Format} = "int16s[$counts[$i]]";
+                delete $$tagTablePtr{$$ids[$i+1]}{RawConv};
+                next;
+            }
+            $$tagTablePtr{$$ids[$i]}{Hook} = '$varSize += 0';
+            next unless $$ids[$i+1];
+            # the data block doesn't contain this tag, so ignore this one tag
+            # by reading a simple integer and disposing of it via RawConv
+            $$tagTablePtr{$$ids[$i+1]}{Format} = "int16s";
+            $$tagTablePtr{$$ids[$i+1]}{RawConv} = 'undef';
+        }
+    }
+    # process binary data table with the new tag information
+    return 1;
+}
+
+#------------------------------------------------------------------------------
+# Decode the lens-correction curves from the tag 0x4015 LensPacket
+# Inputs: 0) ExifTool ref, 1) dirInfo ref, 2) tag table ref
+# Returns: 1 on success
+sub ProcessVignettingCorr($$$)
+{
+    my ($et, $dirInfo, $tagTablePtr) = @_;
+    SetupVignettingCorr($et, $dirInfo, $tagTablePtr);
+    return Image::ExifTool::ProcessBinaryData($et, $dirInfo, $tagTablePtr);;
+}
+
+#------------------------------------------------------------------------------
+# Write the lens-correction curves from the tag 0x4015 LensPacket
+# Inputs: 0) ExifTool ref, 1) dirInfo ref, 2) tag table ref
+# Returns: 1 on success
+sub WriteVignettingCorr($$$)
+{
+    my ($et, $dirInfo, $tagTablePtr) = @_;
+    $et or return 1;    # allow dummy access to autoload this package
+    SetupVignettingCorr($et, $dirInfo, $tagTablePtr);
+    return Image::ExifTool::WriteBinaryData($et, $dirInfo, $tagTablePtr);;
 }
 
 #------------------------------------------------------------------------------

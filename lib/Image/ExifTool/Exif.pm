@@ -2421,6 +2421,7 @@ my %ind = (
             4 => 'Multi-spot',
             5 => 'Multi-segment',
             6 => 'Partial',
+            # 254 - Hasselblad 'Center Spot'
             255 => 'Other',
         },
     },
@@ -3222,7 +3223,7 @@ my %ind = (
             0x05 => 'Black & White',
             0x09 => '16-bit BGR555',
             0x0a => '16-bit BGR565',
-            0x13 => '32-bit BGR101010',
+            # 0x13 => '32-bit BGR101010', (duplicate UUID in spec)
             0x3d => '32-bit RGBE',
         },
     },

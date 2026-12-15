@@ -5146,6 +5146,7 @@ multi-frame noise reduction)</span></span></td></tr>
 </tr><tr><td>50562</td><td>= Sigma 20-60mm F2.8-4 DG | C</td>
 </tr><tr><td>50563</td><td>= Sigma 35mm F1.4 DG II | A</td>
 </tr><tr><td>50564</td><td>= Sigma 15mm F1.4 DC | C</td>
+</tr><tr><td>50569</td><td>= Sigma 50-120mm F2.8 DC OS | C</td>
 </tr><tr><td>50992</td><td>= Voigtlander SUPER WIDE-HELIAR 15mm F4.5 III</td>
 </tr><tr><td>50993</td><td>= Voigtlander HELIAR-HYPER WIDE 10mm F5.6</td>
 </tr><tr><td>50994</td><td>= Voigtlander ULTRA WIDE-HELIAR 12mm F5.6 III</td>
@@ -5199,6 +5200,7 @@ multi-frame noise reduction)</span></span></td></tr>
 </tr><tr><td>61780</td><td>= Viltrox 85mm F2.0 FE EVO</td>
 </tr><tr><td>61781</td><td>= Viltrox 55mm F1.8 FE EVO</td>
 </tr><tr><td>61783</td><td>= Viltrox 15mm F1.7 E Air</td>
+</tr><tr><td>61785</td><td>= Viltrox 90mm F2.2 E EVO</td>
 </tr><tr><td>61789</td><td>= Viltrox 35mm F1.8 II FE EVO</td>
 </tr></table></td></tr></table></blockquote>
 
@@ -8309,7 +8311,7 @@ substitution cipher, but the deciphered values are listed below.</p>
 <td>&nbsp;</td></tr>
 <tr>
 <td class=r title='32 = 0x20'>32</td>
-<td>Shutter</td>
+<td>ShutterType</td>
 <td class=c>int16u[3]</td>
 <td><span class=s>&#39;0 0 0&#39; = Silent / Electronic (0 0 0)</span></td></tr>
 <tr class=b>
@@ -8455,7 +8457,7 @@ models)</span></span></td></tr>
 <td>&nbsp;</td></tr>
 <tr>
 <td class=r title='38 = 0x26'>38</td>
-<td>Shutter</td>
+<td>ShutterType</td>
 <td class=c>int16u[3]</td>
 <td><span class=s>&#39;0 0 0&#39; = Silent / Electronic (0 0 0)</span></td></tr>
 <tr class=b>
@@ -8639,7 +8641,7 @@ models)</span></span></td></tr>
 <th>Writable</th><th>Values / <span class=n>Notes</span></th></tr>
 <tr>
 <td class=r title='38 = 0x26'>38</td>
-<td>Shutter</td>
+<td>ShutterType</td>
 <td class=c>int16u[3]</td>
 <td><span class=s>&#39;0 0 0&#39; = Silent / Electronic (0 0 0)</span></td></tr>
 <tr class=b>
@@ -8951,7 +8953,7 @@ RX100M7/WX220/WX350/WX500, ILCE-1/7/7C/7R/7S/7M2/7M3/7RM2/7RM3/7RM4/7SM2/
 <td class=r title='30 = 0x1e'>30</td>
 <td>SequenceLength</td>
 <td class=c>int8u</td>
-<td><span class=s><span class=n>(offsets after this are shifted by -1 for the ILCE-7M5)</span></span><table class=cols><tr>
+<td><span class=s><span class=n>(offsets after this are shifted by -1 for the ILCE-7M5/7RM6)</span></span><table class=cols><tr>
   <td>0 = Continuous
   <br>1 = 1 file
   <br>2 = 2 files
@@ -8983,23 +8985,28 @@ RX100M7/WX220/WX350/WX500, ILCE-1/7/7C/7R/7S/7M2/7M3/7RM2/7RM3/7RM4/7SM2/
   <br>4 = HEIF
   <br>6 = RAW + HEIF</span></td></tr>
 <tr>
+<td class=r title='68 = 0x44'>68</td>
+<td>ShutterType</td>
+<td class=c title=' ~ = Writable only with -n'>int8u~</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
 <td class=r title='83 = 0x53'>83</td>
 <td>ModelReleaseYear</td>
 <td class=c title=' ~ = Writable only with -n'>int8u~</td>
 <td>&nbsp;</td></tr>
-<tr class=b>
+<tr>
 <td class=r title='307 = 0x133'>307</td>
 <td>ShutterType</td>
 <td class=c>int8u</td>
 <td><span class=s>7 = Electronic
   <br>23 = Mechanical</span></td></tr>
-<tr>
+<tr class=b>
 <td class=r title='313 = 0x139'>313</td>
 <td>ShutterType</td>
 <td class=c>int8u</td>
 <td><span class=s>7 = Electronic
   <br>23 = Mechanical</span></td></tr>
-<tr class=b>
+<tr>
 <td class=r title='319 = 0x13f'>319</td>
 <td>ShutterType</td>
 <td class=c>int8u</td>
@@ -12365,7 +12372,7 @@ some models when the <a href="../ExifTool.html#ExtractEmbedded">ExtractEmbedded<
 
 <hr>
 (This document generated automatically by Image::ExifTool::BuildTagLookup)
-<br><i>Last revised Nov 17, 2026</i>
+<br><i>Last revised Dec 14, 2026</i>
 <p class=lf><a href='index.html'>&lt;-- ExifTool Tag Names</a></p>
 </body>
 </html>

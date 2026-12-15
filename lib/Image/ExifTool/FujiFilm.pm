@@ -31,7 +31,7 @@ use vars qw($VERSION);
 use Image::ExifTool qw(:DataAccess :Utils);
 use Image::ExifTool::Exif;
 
-$VERSION = '2.05';
+$VERSION = '2.06';
 
 sub ProcessFujiDir($$$);
 sub ProcessFaceRec($$$);
@@ -1869,9 +1869,9 @@ sub WriteRAF($$)
         RAF     => File::RandomAccess->new(\$jpeg),
         OutFile => \$outJpeg,
     );
-    $$et{FILE_TYPE} = 'JPEG';
+    $$et{FILE_TYPE} = $$et{PATH}[0] = 'JPEG';
     my $success = $et->WriteJPEG(\%jpegInfo);
-    $$et{FILE_TYPE} = 'RAF';
+    $$et{FILE_TYPE} = $$et{PATH}[0] = 'RAF';
     unless ($success and $outJpeg) {
         $et->Error("Invalid RAF format");
         return 1;

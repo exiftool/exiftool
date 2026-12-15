@@ -686,7 +686,6 @@ my %uidInfo = (
         # SimpleTag elements
         0x5a3 => { Name => 'TagName',           Format => 'utf8' },
         0x47a => { Name => 'TagLanguage',       Format => 'string' },
-        0x47a => { Name => 'TagLanguageBCP47',  Format => 'string' },
         0x484 => { Name => 'TagDefault',        Format => 'unsigned', PrintConv => \%noYes },
         0x487 => { Name => 'TagString',         Format => 'utf8' },
         0x485 => { Name => 'TagBinary',         Binary => 1 },

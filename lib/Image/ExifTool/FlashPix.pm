@@ -696,6 +696,9 @@ my %fpxFileType = (
     },
     0x26000004 => 'SpatialFrequencyResponse',
     0x26000005 => 'CFAPattern',
+    0x26000007 => 'ISO',
+    0x26000008 => 'Opto-ElectricConvFactor',
+    0x27000000 => 'FilmBrand',
     0x27000001 => {
         Name => 'FilmCategory',
         PrintConv => {
@@ -708,10 +711,6 @@ my %fpxFileType = (
             7 => 'Internegative Color',
         },
     },
-    0x26000007 => 'ISO',
-    0x26000008 => 'Opto-ElectricConvFactor',
-    0x27000000 => 'FilmBrand',
-    0x27000001 => 'FilmCategory',
     0x27000002 => 'FilmSize',
     0x27000003 => 'FilmRollNumber',
     0x27000004 => 'FilmFrameNumber',

@@ -16,7 +16,7 @@ use strict;
 use vars qw($VERSION);
 use Image::ExifTool qw(:DataAccess :Utils);
 
-$VERSION = '1.44';
+$VERSION = '1.45';
 
 sub ProcessJpeg2000Box($$$);
 sub ProcessJUMD($$$);
@@ -1101,19 +1101,31 @@ sub ProcessJpeg2000Box($$$)
         $boxLen = unpack("x$pos N",$$dataPt);   # (length includes header and data)
         $boxID = substr($$dataPt, $pos+4, 4);
         # (ftbl box contains flst boxes with absolute file offsets, not currently handled)
-        if ($outfile and $boxID eq 'ftbl') {
-            $et->Error("Can't yet handle fragmented JPX files");
-            return -1;
-        }
-        # remove old colr boxes if necessary
-        if ($doColour and $boxID eq 'colr') {
-            if ($doColour == 1) { # did we successfully write the new colr box?
-                $et->VPrint(1,"    - Jpeg2000:ColorSpec\n");
-                ++$$et{CHANGED};
-                next;
+        if ($outfile) {
+            if ($boxID eq 'ftbl') {
+                $et->Error("Can't yet handle fragmented JPX files");
+                return -1;
+            } elsif ($boxID eq 'jbrd') {
+                if ($$et{OPTIONS}{IgnoreMinorErrors}) {
+                    $et->Warn("Deleting 'jbrd' box");
+                    $raf->Seek($boxLen-8,1) or $et->Error('Seek error') if $raf;
+                    next;
+                } else {
+                    $$et{Has_jbrd} = 1;
+                }
+            } elsif ($boxID eq 'jxlp' and $$et{Has_jbrd} and $$et{DidEdit}) {
+                $et->Error("Editing would break byte-for-byte JPEG recovery", 1);
+            } elsif ($boxID eq 'colr' and $doColour) {
+                # remove old colr boxes if necessary
+                if ($doColour == 1) { # did we successfully write the new colr box?
+                    $et->VPrint(1,"    - Jpeg2000:ColorSpec\n");
+                    $raf and $et->Error("Unexpected top-level 'colr' box");
+                    ++$$et{CHANGED};
+                    next;
+                }
+                $et->Warn('Out-of-order colr box encountered');
+                undef $doColour;
             }
-            $et->Warn('Out-of-order colr box encountered');
-            undef $doColour;
         }
         $lastBox = $boxID;
         $pos += $hdrLen;                # move to end of box header
@@ -1282,7 +1294,10 @@ sub ProcessJpeg2000Box($$$)
                     my $compress = $et->Options('Compress');
                     $subdirInfo{Parent} = $fakeID;
                     $subdirInfo{Compact} = 1 if $compress and $$et{IsJXL};
+                    my $oldChanged = $$et{CHANGED};
                     $newdir = $et->WriteDirectory(\%subdirInfo, $subTable, $$subdir{WriteProc});
+                    undef $newdir if $$et{CHANGED} == $oldChanged;
+                    $$et{DidEdit} = 1 if defined $newdir;
                     next if defined $newdir and not length $newdir; # next if deleting the box
                     # compress JXL EXIF or XMP metadata if requested
                     if (defined $newdir and $$et{IsJXL} and defined $compress and
@@ -1377,29 +1392,38 @@ sub ProcessJpeg2000Box($$$)
 }
 
 #------------------------------------------------------------------------------
-# Return bits from a bitstream object
-# Inputs: 0) array ref, 1) number of bits
-# Returns: specified number of bits as an integer, and shifts input bitstream
-sub GetBits($$)
+# Get bits from current position in data block (least-significant bit first)
+# Inputs: 0) Bits object (Pos,DataPt), 1) number of bits to read, 2) tag name
+# Returns: value on success and stores as tag in $$bits{Vars} if name is given,
+#          or 0 on failure and sets Error in bits object
+sub GetBits($$;$)
 {
-    my ($a, $n) = @_;
-    my $v = 0;
-    my $bit = 1;
-    my $i;
-    while ($n--) {
-        for ($i=0; $i<@$a; ++$i) {
-            # consume bits LSB first
-            my $set = $$a[$i] & 1;
-            $$a[$i] >>= 1;
-            if ($i) {
-                $$a[$i-1] |= 0x80 if $set;
-            } else {
-                $v |= $bit if $set;
-                $bit <<= 1;
-            }
-        }
+    my ($bits, $num, $id) = @_;
+    return 0 unless $num;
+    my $end = int(($$bits{Pos} + $num - 1) / 8); # end byte
+    if ($end >= length(${$$bits{DataPt}})) {
+        $$bits{Pos} += $num;
+        $$bits{Error} = 1;
+        return 0;
     }
-    return $v;
+    my $i = int($$bits{Pos} / 8);   # index to current byte in data block
+    my $b = $$bits{Pos} - $i * 8;   # position of current bit (0=lsb, 7=msb)
+    $$bits{Pos} += $num;
+    my $byte = Get8u($$bits{DataPt}, $i);
+    my ($val, $j) = (0, 0);
+    for (;;) {
+        my $n = $num;
+        $n = 8 - $b if $n + $b > 8; # limit to num bits available in this byte
+        $num -= $n;
+        my $mask = (0xff << $b) & (0xff >> (8 - $b - $n));
+        $val |= ($byte & $mask) << ($j - $b);
+        last unless $num;
+        $j += $n;
+        $byte = Get8u($$bits{DataPt}, ++$i);  # get next byte
+        $b = 0;
+    }
+    $$bits{Vars}{$id} = $val if $id;
+    return $val;
 }
 
 #------------------------------------------------------------------------------
@@ -1439,12 +1463,15 @@ sub ProcessBrotli($$$)
         $@ and BrotliWarn($et, $type, 1), return 1;
         $verbose > 2 and $et->VerboseDump(\$dat, Prefix => $$et{INDENT} . '  ');
         my %dirInfo = ( DataPt => \$dat );
+        my $oldChanged = $$et{CHANGED};
         if ($type eq 'xml ') {
             $dirInfo{DirName} = 'XMP'; # (necessary for block read/write)
             require Image::ExifTool::XMP;
             if ($isWriting) {
                 $dirInfo{Compact} = 1 if $compress;  # (no need to add padding if writing compressed)
                 $dat = $et->WriteDirectory(\%dirInfo, $tagTablePtr);
+                undef $dat if $$et{CHANGED} == $oldChanged;
+                $$et{DidEdit} = 1 if defined $dat;
             } else {
                 Image::ExifTool::XMP::ProcessXMP($et, \%dirInfo, $tagTablePtr);
             }
@@ -1455,8 +1482,12 @@ sub ProcessBrotli($$$)
                 $et->Warn("Corrupted Brotli '${type}' data");
             } elsif ($isWriting) {
                 $dat = $et->WriteDirectory(\%dirInfo, $tagTablePtr, \&Image::ExifTool::WriteTIFF);
-                # add back header word
-                $dat = "\0\0\0\0" . $dat if defined $dat and length $dat;
+                undef $dat if $$et{CHANGED} == $oldChanged;
+                if (defined $dat) {
+                    $$et{DidEdit} = 1;
+                    # add back header word
+                    $dat = "\0\0\0\0" . $dat if length $dat;
+                }
             } else {
                 $et->ProcessTIFF(\%dirInfo, $tagTablePtr);
             }
@@ -1495,6 +1526,7 @@ sub ProcessJXLCodestream($$;$)
     # ignore if already extracted (ie. subsequent jxlp boxes)
     return 1 if $$et{ProcessedJXLCodestream};
     $$et{ProcessedJXLCodestream} = 1;
+    $et->VerboseDir('JXLCodestream');
     # work with first 64 bytes of codestream data
     # (and add padding if necessary to avoid unpacking past end of data)
     my $dat;
@@ -1505,21 +1537,24 @@ sub ProcessJXLCodestream($$;$)
     } else {
         $dat = $$dataPt;
     }
-    $dat =~ s/^\0\0\0\0//;  # remove jxlp header word
-    my @a = unpack 'x2C12', $dat;
+    $dat =~ s/^\0\0\0\0//s;  # remove jxlp header word
+    my $bits = {
+        DataPt => \$dat,
+        Pos    => 16, # (start at bit 16)
+    };
     my ($x, $y);
-    my $small = GetBits(\@a, 1);
+    my $small = GetBits($bits, 1);
     if ($small) {
-        $y = (GetBits(\@a, 5) + 1) * 8;
+        $y = (GetBits($bits, 5) + 1) * 8;
     } else {
-        $y = GetBits(\@a, [9, 13, 18, 30]->[GetBits(\@a, 2)]) + 1;
+        $y = GetBits($bits, [9, 13, 18, 30]->[GetBits($bits, 2)]) + 1;
     }
-    my $ratio = GetBits(\@a, 3);
+    my $ratio = GetBits($bits, 3);
     if ($ratio == 0) {
         if ($small) {
-            $x = (GetBits(\@a, 5) + 1) * 8;;
+            $x = (GetBits($bits, 5) + 1) * 8;;
         } else {
-            $x = GetBits(\@a, [9, 13, 18, 30]->[GetBits(\@a, 2)]) + 1;
+            $x = GetBits($bits, [9, 13, 18, 30]->[GetBits($bits, 2)]) + 1;
         }
     } else {
         my $r = [[1,1],[12,10],[4,3],[3,2],[16,9],[5,4],[2,1]]->[$ratio-1];
@@ -1529,7 +1564,7 @@ sub ProcessJXLCodestream($$;$)
     $et->HandleTag($tagTbl, ImageWidth => $x);
     $et->HandleTag($tagTbl, ImageHeight => $y);
     my $orientation = 1;
-    $orientation = GetBits(\@a, 3) + 1 if not GetBits(\@a, 1) and GetBits(\@a, 1);
+    $orientation = GetBits($bits, 3) + 1 if not GetBits($bits, 1) and GetBits($bits, 1);
     $et->HandleTag($tagTbl, Orientation => $orientation);
     return 1;
 }

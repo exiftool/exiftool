@@ -34,7 +34,7 @@ use Image::ExifTool qw(:DataAccess :Utils);
 use Image::ExifTool::Exif;
 use Image::ExifTool::Minolta;
 
-$VERSION = '3.89';
+$VERSION = '3.90';
 
 sub ProcessSRF($$$);
 sub ProcessSR2($$$);
@@ -356,6 +356,7 @@ sub PrintInvLensSpec($;$$);
     50562 => 'Sigma 20-60mm F2.8-4 DG | C', #JR (026)
     50563 => 'Sigma 35mm F1.4 DG II | A', #JR (026)
     50564 => 'Sigma 15mm F1.4 DC | C', #JR (026)
+    50569 => 'Sigma 50-120mm F2.8 DC OS | C', #JR (026)
 
     # lenses listed in the Sigma MC-11 list, but not yet seen:
     # 504xx => 'Sigma 18-200mm F3.5-6.3 DC MACRO OS HSM | C + MC-11', # (014)
@@ -421,6 +422,7 @@ sub PrintInvLensSpec($;$$);
     61780 => 'Viltrox 85mm F2.0 FE EVO', #JR
     61781 => 'Viltrox 55mm F1.8 FE EVO', #JR
     61783 => 'Viltrox 15mm F1.7 E Air', #JR
+    61785 => 'Viltrox 90mm F2.2 E EVO', #JR
     61789 => 'Viltrox 35mm F1.8 II FE EVO', #JR
 );
 
@@ -1835,7 +1837,12 @@ my %hidUnk = ( Hidden => 1, Unknown => 1 );
         },
     },{
         Name => 'Tag9050d',
-        Condition => '$$self{Model} =~ /^(ILCE-(6700|7CM2|7CR)|ILME-FX2|ZV-(E1|E10M2))\b/ or ($$self{Model} =~ /^(ILCE-(1M2|7M5|7RM6))/ and $$valPt =~ /^\x00\x00\x00\x00\x00/)',
+#        Condition => '$$self{Model} =~ /^(ILCE-(6700|7CM2|7CR)|ILME-FX2|ZV-(E1|E10M2))\b/ or ($$self{Model} =~ /^(ILCE-(1M2|7M5|7RM6))/ and $$valPt =~ /^\x00\x00\x00\x00\x00/)',
+        Condition => q{
+            ($$self{Model} =~ /^(ILCE-(6700|7CM2|7CR)|ILME-FX2|ZV-(E1|E10M2))\b/) or
+            ($$self{Model} =~ /^(ILCE-(1M2|7RM6))/ and $$valPt =~ /^\x00\x00\x00\x00\x00/) or
+            ($$self{Model} =~ /^ILCE-7M5/ and defined $$self{ShutterType7M5} and ($$self{ShutterType7M5} & 0x01) == 0)
+        },
         SubDirectory => {
             TagTable => 'Image::ExifTool::Sony::Tag9050d',
             ByteOrder => 'LittleEndian',
@@ -2288,7 +2295,7 @@ my %hidUnk = ( Hidden => 1, Unknown => 1 );
             407 => 'ILCE-7M5', #PH
             408 => 'ZV-1A', #JR
             410 => 'ILCE-7RM6', #JR
-            411 => 'DSC-RX10M5', #JR
+            411 => 'DSC-RX10M5', #14/JR
         },
     },
     0xb020 => { #2
@@ -7640,7 +7647,7 @@ my %isoSetting2010 = (
 #           however, not always valid e.g. bracketing, Shutter-prio e.a.
 #           difference between 0x0002 and 0x0004 mostly 0.0, 0.1 or 0.2 stops.
     0x0020 => {
-        Name => 'Shutter',
+        Name => 'ShutterType',
         Format => 'int16u[3]',
         PrintConv => {
             '0 0 0'  => 'Silent / Electronic (0 0 0)',
@@ -7917,7 +7924,7 @@ my %isoSetting2010 = (
         PrintConvInv => '$val',
     },
     0x0026 => {
-        Name => 'Shutter',
+        Name => 'ShutterType',
         Format => 'int16u[3]',
         PrintConv => {
             '0 0 0'  => 'Silent / Electronic (0 0 0)',
@@ -7928,7 +7935,7 @@ my %isoSetting2010 = (
         },
     },
     #0x002c => {
-    #    Name => 'Shutter',
+    #    Name => 'ShutterType',
     #    Condition => '$$self{Model} !~ /^(ILCE-6400)/ and $$self{Software} !~ /^ILCE-9 v5.0/',
     #    PrintConv => {
     #        0  => 'Silent / Electronic',
@@ -8238,7 +8245,7 @@ my %isoSetting2010 = (
     GROUPS => { 0 => 'MakerNotes', 2 => 'Image' },
     DATAMEMBER => [ 0x0039 ],
     0x0026 => {
-        Name => 'Shutter',
+        Name => 'ShutterType',
         Format => 'int16u[3]',
         PrintConv => {
             '0 0 0'  => 'Silent / Electronic (0 0 0)',
@@ -8552,7 +8559,7 @@ my %isoSetting2010 = (
     },
     FIRST_ENTRY => 0,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Image' },
-    DATAMEMBER => [ 0x1e ],
+    DATAMEMBER => [ 0x1e, 0x44 ],
     0x0009 => { %releaseMode2 },
     0x000a => {
         Name => 'ShotNumberSincePowerUp',
@@ -8583,7 +8590,7 @@ my %isoSetting2010 = (
     0x001a => { %sequenceFileNumber }, # ILCE-9M3/1M2/7RM6 have sometimes deviating values.
     0x001e => {
         Name => 'SequenceLength',
-        Notes => 'offsets after this are shifted by -1 for the ILCE-7M5',
+        Notes => 'offsets after this are shifted by -1 for the ILCE-7M5/7RM6',
         Hook => '$varSize -= 1 if $$self{Model} =~ /^(ILCE-(7M5|7RM6))/',
         PrintConv => {
             0 => 'Continuous',
@@ -8624,6 +8631,13 @@ my %isoSetting2010 = (
             6 => 'RAW + HEIF',
         },
     }],
+    0x0044 => { #github537, most reliable for ILCE-7M5
+        Name => 'ShutterType',
+        Condition => '$$self{Model} =~ /^(ILCE-(1M2|7M5|7RM6))\b/',
+        RawConv => '$$self{ShutterType7M5} = $val',
+        DataMember => 'ShutterType7M5',
+        PrintConv => '$val % 2 ? "Electronic ($val)" : "Mechanical ($val)"',
+    },
 #    0x0047 => { # often incorrect, requires 16x for some models
 #        Name => 'SonyImageHeight',
 #        Condition => '$$self{Model} !~ /^(ILCE-(1|6700|7CM2|7CR|7M4|7RM5|7SM3|9M3)|ILME-(FX3A?|FX30)|ZV-E1)\b/',

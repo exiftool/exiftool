@@ -12862,6 +12862,16 @@ cameras such as the Z6 and Z7, and NRW images from some Coolpix cameras.</p>
 <td>VignetteInfo</td>
 <td class=c>-</td>
 <td>--&gt; <a href='Nikon.html#VignetteInfo'>Nikon VignetteInfo Tags</a></td></tr>
+<tr>
+<td title='0x0007 = 7'>0x0007</td>
+<td>ChromaticAberrationInfo</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#ChromaticAberrationInfo'>Nikon ChromaticAberrationInfo Tags</a></td></tr>
+<tr class=b>
+<td title='0x0008 = 8'>0x0008</td>
+<td>OpticalCenterShift</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#OpticalCenterShift'>Nikon OpticalCenterShift Tags</a></td></tr>
 </table></td></tr></table></blockquote>
 
 <h2><a name='DistortionInfo'>Nikon DistortionInfo Tags</a></h2>
@@ -12898,6 +12908,11 @@ cameras such as the Z6 and Z7, and NRW images from some Coolpix cameras.</p>
 <td>RadialDistortionCoefficient3</td>
 <td class=c title=' ~ = Writable only with -n'>rational64s~</td>
 <td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='64 = 0x40'>64</td>
+<td>RadialDistortionCoefficient4</td>
+<td class=c title=' ~ = Writable only with -n'>rational64s~</td>
+<td>&nbsp;</td></tr>
 </table></td></tr></table></blockquote>
 
 <h2><a name='VignetteInfo'>Nikon VignetteInfo Tags</a></h2>
@@ -12912,18 +12927,94 @@ cameras such as the Z6 and Z7, and NRW images from some Coolpix cameras.</p>
 <td class=c>string[4]</td>
 <td>&nbsp;</td></tr>
 <tr class=b>
+<td class=r title='20 = 0x14'>20</td>
+<td>VignetteCoefficient4</td>
+<td class=c title=' ~ = Writable only with -n'>rational64s~</td>
+<td>&nbsp;</td></tr>
+<tr>
 <td class=r title='36 = 0x24'>36</td>
 <td>VignetteCoefficient1</td>
 <td class=c title=' ~ = Writable only with -n'>rational64s~</td>
 <td>&nbsp;</td></tr>
-<tr>
+<tr class=b>
 <td class=r title='52 = 0x34'>52</td>
 <td>VignetteCoefficient2</td>
 <td class=c title=' ~ = Writable only with -n'>rational64s~</td>
 <td>&nbsp;</td></tr>
-<tr class=b>
+<tr>
 <td class=r title='68 = 0x44'>68</td>
 <td>VignetteCoefficient3</td>
+<td class=c title=' ~ = Writable only with -n'>rational64s~</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='96 = 0x60'>96</td>
+<td>VignetteAppliedStrength</td>
+<td class=c title=' ~ = Writable only with -n'>rational64s~</td>
+<td>&nbsp;</td></tr>
+</table></td></tr></table></blockquote>
+
+<h2><a name='ChromaticAberrationInfo'>Nikon ChromaticAberrationInfo Tags</a></h2>
+<blockquote>
+<table class=frame><tr><td>
+<table class=inner cellspacing=1>
+<tr class=h><th>Index1</th><th>Tag Name</th>
+<th>Writable</th><th>Values / <span class=n>Notes</span></th></tr>
+<tr>
+<td class=r title='0 = 0x0'>0</td>
+<td>ChromaticAberrationCorrectionVersion</td>
+<td class=c>string[4]</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='20 = 0x14'>20</td>
+<td>ChromaticAberrationRedCoefficient1</td>
+<td class=c title=' ~ = Writable only with -n'>rational64s~</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td class=r title='28 = 0x1c'>28</td>
+<td>ChromaticAberrationRedCoefficient2</td>
+<td class=c title=' ~ = Writable only with -n'>rational64s~</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='44 = 0x2c'>44</td>
+<td>ChromaticAberrationRedCoefficient3</td>
+<td class=c title=' ~ = Writable only with -n'>rational64s~</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td class=r title='56 = 0x38'>56</td>
+<td>ChromaticAberrationBlueCoefficient1</td>
+<td class=c title=' ~ = Writable only with -n'>rational64s~</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='64 = 0x40'>64</td>
+<td>ChromaticAberrationBlueCoefficient2</td>
+<td class=c title=' ~ = Writable only with -n'>rational64s~</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td class=r title='80 = 0x50'>80</td>
+<td>ChromaticAberrationBlueCoefficient3</td>
+<td class=c title=' ~ = Writable only with -n'>rational64s~</td>
+<td>&nbsp;</td></tr>
+</table></td></tr></table></blockquote>
+
+<h2><a name='OpticalCenterShift'>Nikon OpticalCenterShift Tags</a></h2>
+<blockquote>
+<table class=frame><tr><td>
+<table class=inner cellspacing=1>
+<tr class=h><th>Index1</th><th>Tag Name</th>
+<th>Writable</th><th>Values / <span class=n>Notes</span></th></tr>
+<tr>
+<td class=r title='0 = 0x0'>0</td>
+<td>OpticalCenterShiftVersion</td>
+<td class=c>string[4]</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='4 = 0x4'>4</td>
+<td>OpticalCenterShiftX</td>
+<td class=c title=' ~ = Writable only with -n'>rational64s~</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td class=r title='12 = 0xc'>12</td>
+<td>OpticalCenterShiftY</td>
 <td class=c title=' ~ = Writable only with -n'>rational64s~</td>
 <td>&nbsp;</td></tr>
 </table></td></tr></table></blockquote>
@@ -14324,7 +14415,7 @@ for ExifTool to choose in these cases (see the
 
 <hr>
 (This document generated automatically by Image::ExifTool::BuildTagLookup)
-<br><i>Last revised Nov 15, 2026</i>
+<br><i>Last revised Dec 12, 2026</i>
 <p class=lf><a href='index.html'>&lt;-- ExifTool Tag Names</a></p>
 </body>
 </html>

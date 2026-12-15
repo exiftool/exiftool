@@ -290,7 +290,6 @@ my %noYes = ( N => 'No', Y => 'Yes' );
     },
     MMOD => 'MediaMode', #3
   # MTYP (GPMF) - seen: 0,1,5,11 [1 for time-lapse video, 5 for 360 video, 11 for JPEG] (fmt B) - MediaType (ref 3)
-    MUID => { Name => 'MediaUID', ValueConv => 'join("-", unpack("H8H4H4H4H12", $val))' },
     MXCF => 'MappingXMode', #3
     MYCF => 'MappingYMode', #3
     ORDP => { Name => 'OrientationDataPresent', PrintConv => \%noYes }, #3

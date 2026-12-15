@@ -520,16 +520,18 @@ my %formatMinMax = (
         RawConv    => 'Image::ExifTool::Samsung::Crypt($self,$val,$tagInfo,-1)',
         RawConvInv => 'Image::ExifTool::Samsung::Crypt($self,$val,$tagInfo,1)',
     },
-    0xa025 => { # (PostAEGain?)
-        Name => 'DigitalGain', #IB
-        Writable => 'int32u',
-        RawConv    => 'Image::ExifTool::Samsung::Crypt($self,$val,$tagInfo,6)',
-        RawConvInv => 'Image::ExifTool::Samsung::Crypt($self,$val,$tagInfo,-6)',
-    },
     0xa025 => { #IB
         Name => 'HighlightLinearityLimit',
         Writable => 'int32u',
+        Notes => 'only valid for some models',
     },
+    # the meaning of 0xa025 is different for some models (ref IB), but which?:
+    # 0xa025 => { # (PostAEGain?)
+    #    Name => 'DigitalGain', #IB
+    #    Writable => 'int32u',
+    #    RawConv    => 'Image::ExifTool::Samsung::Crypt($self,$val,$tagInfo,6)',
+    #    RawConvInv => 'Image::ExifTool::Samsung::Crypt($self,$val,$tagInfo,-6)',
+    #},
     0xa028 => { #2/PH
         Name => 'WB_RGGBLevelsBlack',
         Writable => 'int32s',

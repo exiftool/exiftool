@@ -7,6 +7,29 @@ RSS feed: https://exiftool.org/rss.xml
 Note: The most recent production release is Version 13.68. (Other versions are
 considered development releases, and are not uploaded to MetaCPAN.)
 
+Dec. 15, 2026 - Version 13.69
+
+  - Added support for Hasselblad maker notes
+  - Added support for new XMP-crs AILook tags (github #552)
+  - Added some new Canon AEBShotCount values (github #545)
+  - Decode some Nikon and Canon lens correction tags (thanks Albert Shan)
+  - Decode some new Panasonic tags (thanks Karsten Gieselmann)
+  - Decode some new CustomFunctions for Canon R-series cameras
+  - Decode FocusDistance from Panasonic RW2 files for some models (github #555)
+  - Decode ShutterType for Sony 7RM6 (thanks Jos Roost, github #537)
+  - Improved a language conversions for a few tags (thanks Albert Shan)
+  - Enhanced -v2 output to show value offsets in binary data when they differ
+    from the tag ID
+  - Patched to issue a minor error when writing JXL file if 'jbrd' box exists
+    and edits would break a byte-for-byte JPEG recovery when writing JXL image,
+    and delete this box if -m is used (github #553)
+  - Patched some obscure issues (github #547, #548, #549, #550)
+  - Mitigated performance hit of 13.56 when copying a large number of XMP tags
+    (SF c50d268ec6)
+  - Fixed issue with Nikon Burst tags not being reliably extracted (github #551)
+  - Fixed a few GeoTIFF values that were incorrect in the specification
+  - Fixed issue introduced in 13.67 when writing XMP to RAF files (github #546)
+
 Dec. 10, 2026 - Version 13.68 (production release)
 
   - Security update

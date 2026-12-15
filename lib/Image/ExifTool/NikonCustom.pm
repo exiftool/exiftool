@@ -8041,7 +8041,7 @@ my %noYes = ( 0 => 'No', 1 => 'Yes' );
             1 => 'Manual',
         },
     },
-    23.1 => { # CSe1-b
+    23.2 => { # CSe1-b
         Name => 'ManualFlashOutput',
         Mask => 0x1f,
         ValueConv => '2 ** (-$val/3)',

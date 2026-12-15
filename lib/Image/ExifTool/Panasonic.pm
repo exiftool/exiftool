@@ -27,6 +27,7 @@
 #              21) Klaus Homeister forum post
 #              22) Daniel Beichl private communication (G9)
 #              23) Tim Gray private communication (M10 Monochrom)
+#              24) https://github.com/FocusPointsLrC/Focus-Points/discussions/413
 #              JD) Jens Duttke private communication (TZ3,FZ30,FZ50)
 #------------------------------------------------------------------------------
 
@@ -37,7 +38,7 @@ use vars qw($VERSION %leicaLensTypes);
 use Image::ExifTool qw(:DataAccess :Utils);
 use Image::ExifTool::Exif;
 
-$VERSION = '2.29';
+$VERSION = '2.30';
 
 sub ProcessLeicaLEIC($$$);
 sub WhiteBalanceConv($;$$);
@@ -2015,6 +2016,13 @@ my %shootingMode = (
         Name => 'SerialNumber',
         Writable => 'int32u',
     },
+    0x0404 => { #24
+        Name => 'AFConfiguration',
+        Format => 'undef',
+        Writable => 'int8u',
+        Count => 4,
+        SubDirectory => { TagTable => 'Image::ExifTool::Panasonic::AFConfiguration' },
+    },
     # 0x0406 - saturation or sharpness
     0x0407 => { Name => 'OriginalFileName', Writable => 'string' },
     0x0408 => { Name => 'OriginalDirectory',Writable => 'string' },
@@ -2044,6 +2052,27 @@ my %shootingMode = (
     # 0x0411 - int8u[4]: first number is FilmMode (1=Standard,2=Vivid,3=Natural,4=BW Natural,5=BW High Contrast)
     0x0412 => { Name => 'FilmMode',         Writable => 'string' },
     0x0413 => { Name => 'WB_RGBLevels',     Writable => 'rational64u', Count => 3 },
+    0x0418 => { #24
+        Name => 'RawImageSize',
+        Format => 'int16u',
+    },
+    0x041e => { #24
+        Name => 'AFModeSelector',
+        Writable => 'int8u',
+        PrintConv => {
+            0 => 'Tracking',
+            1 => 'Spot',
+            2 => 'Zone',
+            3 => 'Field',
+            4 => 'Field or Multi-Field',
+        },
+    },
+    0x044d => { #24
+        Name => 'AFPointPosition',
+        Writable => 'rational64s',
+        Count => 2,
+        Notes => 'X Y coordinates of primary AF point center, normalized to 0.0 to 1.0',
+    },
     0x0500 => {
         Name => 'InternalSerialNumber',
         Writable => 'undef',
@@ -2077,6 +2106,63 @@ my %shootingMode = (
     0 => {
         Name => 'FileIndex',
         Format => 'int16u',
+    },
+);
+
+# AF configuration (ref 24)
+%Image::ExifTool::Panasonic::AFConfiguration = (
+    PROCESS_PROC => \&Image::ExifTool::ProcessBinaryData,
+    WRITE_PROC => \&Image::ExifTool::WriteBinaryData,
+    CHECK_PROC => \&Image::ExifTool::CheckBinaryData,
+    GROUPS => { 0 => 'MakerNotes', 1 => 'Leica', 2 => 'Camera' },
+    TAG_PREFIX => 'Leica_AFConfiguration',
+    FIRST_ENTRY => 0,
+    WRITABLE => 1,
+    0 => {
+        Name => 'AFMode',
+        PrintConv => {
+             0 => 'MF',
+             1 => '1-Point',                 # seen on Q, Q2, SL, T
+             3 => 'Multi-Point',             # seen on CL, Q, Q2, SL, SL2
+             4 => 'Touch AF',                # seen on T, TL2
+             5 => 'Touch AF + Release',      # seen on CL, Q2, Q3, T
+             6 => 'Face Detection',          # seen on Q
+             7 => 'Field',                   # seen on CL, T, TL
+             9 => 'Tracking',                # seen on Q3, SL, SL3-P
+            10 => 'Zone',                    # seen on CL, SL2, SL3
+            13 => 'Eye/Face/Body Detection', # seen on SL3
+            14 => 'Animal Detect',           # seen on SL3
+            15 => 'Spot/Field',              # seen on Q3, SL3-P
+            16 => 'Zone/Multi-Field',        # seen on Q3, SL3-P
+        },
+    },
+    1 => {
+        Name => 'FocusRange',
+        PrintConv => {
+             0 => 'Standard',
+             1 => 'Macro',
+        },
+    },
+    2 => {
+        Name => 'AFDetection',
+        PrintConv => {
+             0 => 'n/a',
+             1 => 'Human (Eye/Face/Body)',
+             2 => 'Human (Eye/Face)',
+             3 => 'Animal (Body)',
+             4 => 'Animal (Eye/Body)',
+             6 => 'Car',
+             7 => 'Car (Parts)',
+        },
+    },
+    3 => {
+        Name => 'FocusMode',
+        PrintConv => {
+             0 => 'MF',
+             1 => 'AF-S',
+             2 => 'AF-C',
+             4 => 'iAF',
+        },
     },
 );
 

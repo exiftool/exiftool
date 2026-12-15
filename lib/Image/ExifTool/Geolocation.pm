@@ -81,7 +81,7 @@ sub AddEntry(@);
 sub GetEntry($;$$);
 sub Geolocate($;$);
 
-my (@cityList, @countryList, @regionList, @subregionList, @timezoneList);
+my (@cityList, @countryList, @regionList, @subregionList, @timezoneList, @featureCodes);
 my (%countryNum, %regionNum, %subregionNum, %timezoneNum); # reverse lookups
 my (@sortOrder, @altNames, %langLookup, $nCity, %featureCodes, %featureTypes);
 my ($lastArgs, %lastFound, @lastByPop, @lastByLat); # cached city matches
@@ -90,8 +90,8 @@ my $sortedBy = 'Latitude';
 my $pi = 3.1415926536;
 my $earthRadius = 6371;     # earth radius in km
 # hard-coded feature codes for v1.02 database
-my @featureCodes = qw(Other PPL PPLA PPLA2 PPLA3 PPLA4 PPLA5 PPLC
-                      PPLCH PPLF PPLG PPLL PPLR PPLS STLMT PPLX);
+my @defFeatureCodes = qw(Other PPL PPLA PPLA2 PPLA3 PPLA4 PPLA5 PPLC
+                         PPLCH PPLF PPLG PPLL PPLR PPLS STLMT PPLX);
 
 # get path name for database file from lib/Image/ExifTool/Geolocation.dat by default,
 # or according to $Image::ExifTool::Geolocation::directory if specified
@@ -168,6 +168,7 @@ sub ReadDatabase($)
     }
     @cityList == $nCity or warn("Bad number of entries in Geolocation database\n"), return 0;
     # read countries
+    undef @countryList;
     for (;;) {
         $line = <DATFILE>;
         defined $line or $err = 1, last;
@@ -177,6 +178,7 @@ sub ReadDatabase($)
         $countryNum{lc substr($line,0,2)} = $#countryList if $isUserDefined;
     }
     # read regions
+    undef @regionList;
     for (;;) {
         $line = <DATFILE>;
         defined $line or $err = 1, last;
@@ -186,6 +188,7 @@ sub ReadDatabase($)
         $regionNum{lc $line} = $#regionList if $isUserDefined;
     }
     # read subregions
+    undef @subregionList;
     for (;;) {
         $line = <DATFILE>;
         defined $line or $err = 1, last;
@@ -195,6 +198,7 @@ sub ReadDatabase($)
         $subregionNum{lc $line} = $#subregionList if $isUserDefined;
     }
     # read time zones
+    undef @timezoneList;
     for (;;) {
         $line = <DATFILE>;
         defined $line or $err = 1, last;
@@ -214,6 +218,8 @@ sub ReadDatabase($)
             $featureTypes{$line} = $1 if $line =~ s/ (.*)//;
             push @featureCodes, $line;
         }
+    } else {
+        @featureCodes = @defFeatureCodes;
     }
     close DATFILE;
     if ($err) {

@@ -55,10 +55,10 @@ Image::ExifTool - Read and write meta information
 
 Reads and writes meta information in a wide variety of files, including the
 maker notes of many digital cameras by various manufacturers such as Apple,
-Canon, Casio, DJI, FLIR, FujiFilm, GE, Google, GoPro, HP, JVC/Victor, Kodak,
-Leaf, Minolta/Konica-Minolta, Nikon, Nintendo, Olympus/Epson,
-Panasonic/Leica, Pentax/Asahi, Phase One, Reconyx, Ricoh, Samsung, Sanyo,
-Sigma/Foveon and Sony.
+Canon, Casio, DJI, FLIR, FujiFilm, GE, Google, GoPro, Hasselblad, HP,
+JVC/Victor, Kodak, Leaf, Minolta/Konica-Minolta, Nikon, Nintendo,
+Olympus/Epson, Panasonic/Leica, Pentax/Asahi, Phase One, Reconyx, Ricoh,
+Samsung, Sanyo, Sigma/Foveon and Sony.
 
 Below is a list of file types and meta information formats currently
 supported by ExifTool (r = read, w = write, c = create):
@@ -66,7 +66,7 @@ supported by ExifTool (r = read, w = write, c = create):
   File Types
   ------------+-------------+-------------+-------------+------------
   360   r/w   | DR4   r/w/c | JNG   r/w   | O     r     | RSRC  r
-  3FR   r     | DSF   r     | JP2   r/w   | ODP   r     | RTF   r
+  3FR   r/w   | DSF   r     | JP2   r/w   | ODP   r     | RTF   r
   3G2   r/w   | DSS   r     | JPEG  r/w   | ODS   r     | RW2   r/w
   3GP   r/w   | DV    r     | JSON  r     | ODT   r     | RWL   r/w
   7Z    r     | DVB   r/w   | JXL   r/w   | OFR   r     | RWZ   r
@@ -2617,13 +2617,13 @@ ExdScreenConfig, EXE, ExerciseTitle, EXIF, ExifIFD, ExifTool, FieldCaps,
 FieldDescr, File, FileCaps, FileCreator, FileID, FITS, FLAC, Flash,
 FlashPix, FLIR, Font, FotoStation, FujiFilm, FujiIFD, Garmin, GE, GeoTiff,
 GIF, GIMP, GlobParamIFD, GM, Goal, Google, GoPro, GPS, GraphConv,
-GSpherical, GyroData, H264, HP, HR, HRMProfile, HRV, HRVStatusSummary,
-HRVValue, HRZone, HSA_HRData, HSA_SPO2Data, HSAAccelData, HSABodyBattery,
-HSAConfigData, HSAEvent, HSAGyroData, HSARespirData, HSAStepData,
-HSAStressData, HSAWristTemp, HTC, HTML, HTML-dc, HTML-ncc, HTML-office,
-HTML-prod, HTML-vw96, HTTP-equiv, ICC-chrm, ICC-cicp, ICC-clrt, ICC-header,
-ICC-meas, ICC-meta, ICC-view, ICC_Profile, ICC_Profile#, ID3, ID3v1,
-ID3v1_Enh, ID3v2_2, ID3v2_3, ID3v2_4, IFD0, IFD1, InfiRay, Insta360,
+GSpherical, GyroData, H264, Hasselblad, HP, HR, HRMProfile, HRV,
+HRVStatusSummary, HRVValue, HRZone, HSA_HRData, HSA_SPO2Data, HSAAccelData,
+HSABodyBattery, HSAConfigData, HSAEvent, HSAGyroData, HSARespirData,
+HSAStepData, HSAStressData, HSAWristTemp, HTC, HTML, HTML-dc, HTML-ncc,
+HTML-office, HTML-prod, HTML-vw96, HTTP-equiv, ICC-chrm, ICC-cicp, ICC-clrt,
+ICC-header, ICC-meas, ICC-meta, ICC-view, ICC_Profile, ICC_Profile#, ID3,
+ID3v1, ID3v1_Enh, ID3v2_2, ID3v2_3, ID3v2_4, IFD0, IFD1, InfiRay, Insta360,
 InteropIFD, IPTC, IPTC#, ISO, ITC, ItemList, iTunes, JFIF, JFXX, JPEG,
 JPEG-HDR, Jpeg2000, JPS, JSON, JUMBF, Jump, JVC, JXL, KDC_IFD, Keys, KFIX,
 Kodak, KodakBordersIFD, KodakEffectsIFD, KodakIFD, KVAR, KyoceraRaw, Lap,

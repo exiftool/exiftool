@@ -525,11 +525,9 @@
 <tr class=b>
 <td title='0x4015 = 16405'>0x4015</td>
 <td>VignettingCorr
-  <br>VignettingCorrUnknown1
-  <br>VignettingCorrUnknown2</td>
-<td class=c>-<br>-<br>-</td>
+  <br>VignettingCorrUnknown</td>
+<td class=c>-<br>-</td>
 <td>--&gt; <a href='Canon.html#VignettingCorr'>Canon VignettingCorr Tags</a>
-  <br>--&gt; <a href='Canon.html#VignettingCorrUnknown'>Canon VignettingCorrUnknown Tags</a>
   <br>--&gt; <a href='Canon.html#VignettingCorrUnknown'>Canon VignettingCorrUnknown Tags</a></td></tr>
 <tr>
 <td title='0x4016 = 16406'>0x4016</td>
@@ -12440,7 +12438,6 @@ option is used.</p>
 </table></td></tr></table></blockquote>
 
 <h2><a name='VignettingCorr'>Canon VignettingCorr Tags</a></h2>
-<p>This information is found in images from newer EOS models.</p>
 <blockquote>
 <table class=frame><tr><td>
 <table class=inner cellspacing=1>
@@ -12495,10 +12492,27 @@ option is used.</p>
 <td>OriginalImageHeight</td>
 <td class=c>int16s</td>
 <td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='104 = 0x68'>104</td>
+<td>VignettingCorrParams</td>
+<td class=c>int16s[16]</td>
+<td><span class=s><span class=n>(the center value 8191 followed by one sample per axis knot; sample divided
+by 8192 is the relative illumination at that knot.  This and the following
+tags have variable offsets and sizes)</span></span></td></tr>
+<tr>
+<td class=r title='220 = 0xdc'>220</td>
+<td>DistortionCorrAxis</td>
+<td class=c>int16s[15]</td>
+<td><span class=s><span class=n>(the ascending radius knots shared by the distortion and vignetting params)</span></span></td></tr>
+<tr class=b>
+<td class=r title='403 = 0x193'>403</td>
+<td>DistortionCorrParams</td>
+<td class=c>int16s[16]</td>
+<td><span class=s><span class=n>(the center value 16384 followed by one sample per axis knot; sample divided
+by 16384 is the source/corrected radius ratio at that knot)</span></span></td></tr>
 </table></td></tr></table></blockquote>
 
 <h2><a name='VignettingCorrUnknown'>Canon VignettingCorrUnknown Tags</a></h2>
-<p>Vignetting correction from PowerShot models.</p>
 <blockquote>
 <table class=frame><tr><td>
 <table class=inner cellspacing=1>
@@ -12509,6 +12523,32 @@ option is used.</p>
 <td>VignettingCorrVersion</td>
 <td class=c>no</td>
 <td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='102 = 0x66'>102</td>
+<td>VignettingCorrParams</td>
+<td class=c>int16s[17]</td>
+<td><span class=s><span class=n>(the center value 8191 followed by one sample per axis knot; sample divided
+by 8192 is the relative illumination at that knot.  This and the following
+tags have variable offsets and sizes)</span></span></td></tr>
+<tr>
+<td class=r title='218 = 0xda'>218</td>
+<td>DistortionCorrAxis</td>
+<td class=c>int16s[16]</td>
+<td><span class=s><span class=n>(the ascending radius knots shared by the distortion and vignetting params)</span></span></td></tr>
+<tr class=b>
+<td class=r title='401 = 0x191'>401</td>
+<td>DistortionCorrParams</td>
+<td class=c>int16s[17]</td>
+<td><span class=s><span class=n>(the center value 16384 followed by one sample per axis knot; sample divided
+by 16384 is the source/corrected radius ratio at that knot)</span></span></td></tr>
+<tr>
+<td class=r title='462 = 0x1ce'>462</td>
+<td>DistortionCorrParams2</td>
+<td class=c>int16s[17]</td>
+<td><span class=s><span class=n>(seen only on the original EOS R6 with adapted EF lenses, whose packet
+carries two distortion-domain curves instead of one.  How the two combine
+into the geometric distortion is not yet established, so both curves are
+extracted as stored)</span></span></td></tr>
 </table></td></tr></table></blockquote>
 
 <h2><a name='VignettingCorr2'>Canon VignettingCorr2 Tags</a></h2>
@@ -13523,7 +13563,7 @@ SX280, and CR3 images from cameras such as the EOS M50.</p>
 
 <hr>
 (This document generated automatically by Image::ExifTool::BuildTagLookup)
-<br><i>Last revised Nov 17, 2026</i>
+<br><i>Last revised Dec 13, 2026</i>
 <p class=lf><a href='index.html'>&lt;-- ExifTool Tag Names</a></p>
 </body>
 </html>

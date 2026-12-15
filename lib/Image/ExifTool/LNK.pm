@@ -184,7 +184,6 @@ my %guidLookup = (
     '00021401-0000-0000-C000-000000000046' => 'Shell Link Class Identifier',
     '20D04FE0-3AEA-1069-A2D8-08002B30309D' => 'My Computer',
     '450D8FBA-AD25-11D0-A2A8-0800361B3003' => 'My Documents',
-    'B4BFCC3A-DB2C-424C-B029-7FE99A87C641' => 'Desktop',
     'F3364BA0-65B9-11CE-A9BA-00AA004AE661' => 'Search Results Folder',
     '04731B67-D933-450A-90E6-4ACD2E9408FE' => 'CLSID_SearchFolder (Windows Search)',
     '53F5630D-B6BF-11D0-94F2-00A0C91EFB8B' => 'Device Class GUID for a volume',

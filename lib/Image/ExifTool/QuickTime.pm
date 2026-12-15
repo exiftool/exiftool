@@ -49,7 +49,7 @@ use Image::ExifTool qw(:DataAccess :Utils);
 use Image::ExifTool::Exif;
 use Image::ExifTool::GPS;
 
-$VERSION = '3.41';
+$VERSION = '3.42';
 
 sub ProcessMOV($$;$);
 sub ProcessKeys($$$);
@@ -140,9 +140,7 @@ my %ftypLookup = (
     '3gp3' => '3GPP Media (.3GP) Release 3 (probably non-existent)', # video/3gpp
     '3gp4' => '3GPP Media (.3GP) Release 4', # video/3gpp
     '3gp5' => '3GPP Media (.3GP) Release 5', # video/3gpp
-    '3gp6' => '3GPP Media (.3GP) Release 6 Basic Profile', # video/3gpp
-    '3gp6' => '3GPP Media (.3GP) Release 6 Progressive Download', # video/3gpp
-    '3gp6' => '3GPP Media (.3GP) Release 6 Streaming Servers', # video/3gpp
+    '3gp6' => '3GPP Media (.3GP) Release 6', # video/3gpp
     '3gs7' => '3GPP Media (.3GP) Release 7 Streaming Servers', # video/3gpp
     'aax ' => 'Audible Enhanced Audiobook (.AAX)', #PH
     'avc1' => 'MP4 Base w/ AVC ext [ISO 14496-12:2005]', # video/mp4
@@ -9503,10 +9501,10 @@ sub ParseAlternatives($$)
     my ($val, $et) = @_;
     return undef unless $$et{OPTIONS}{Verbose} and length($val) > 12;
     my $num = Get32u(\$val, 8);
-    return undef if 8 + 4 * $num > length $val;
+    return undef if 12 + 4 * $num > length $val;
     my $id = Get32u(\$val, 4);
     my @alt;
-    push @alt, Get32u(\$val, 8 + 4 * $_) foreach 0..$num-1;
+    push @alt, Get32u(\$val, 12 + 4 * $_) foreach 0..$num-1;
     $et->VPrint(1, "$$et{INDENT}  Group $id alternatives: @alt\n");
     return undef;
 }

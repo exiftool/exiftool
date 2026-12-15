@@ -866,7 +866,7 @@ sub ProcessAnnotations($$$)
 # Read a Photoshop resource header
 # Inputs: 0) RAF ref, 1) PSB file flag, 2) end pos, 3) start pos ref
 # Returns: 0) error string, 1) tag name, 2) data size
-#          and updates $$posPt with new file position if no error
+#          and updates $$posPt to start of data if no error
 sub ReadResource($$$$)
 {
     my ($raf, $psb, $end, $posPt) = @_;
@@ -1137,7 +1137,8 @@ sub ProcessDocumentData($$$)
     my %dinfo = ( DataPt => \$buff );
     $$et{IsPSB} = $psb; # set PSB flag (needed when handling Layers directory)
     while ($pos + 12 <= $dirLen) {
-        my ($err, $tag, $size) = ReadResource($raf, $psb, $dirLen, \$pos);
+        my ($tag, $size);
+        ($err, $tag, $size) = ReadResource($raf, $psb, $dirLen, \$pos);
         $err and $et->Warn($err), last;
         $pos + $size > $dirLen and $err = 'Truncated photoshop resource', last;
         my $pad = (4 - ($size & 3)) & 3;   # number of padding bytes

@@ -1,10 +1,10 @@
-  ExifToolVersion = 13.60
+  ExifToolVersion = 13.69
   FileName = Canon.jpg
   Directory = t/images
   FileSize = 2697
   FileModifyDate = 1159902631
-  FileAccessDate = 1792262326
-  FileInodeChangeDate = 1779900245
+  FileAccessDate = 1797177585
+  FileInodeChangeDate = 1796935732
   FilePermissions = 33188
   FileType = JPEG
   FileTypeExtension = JPG
@@ -116,112 +116,112 @@ JPEG APP1 (2442 bytes):
   | | |         0438: ff ff 00 00 00 00 ff 7f ff ff ff ff             [............]
   | | | + [BinaryData directory, 92 bytes, Little-endian]
   | | | | MacroMode = 0
-  | | | | - Tag 0x0001 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0001, offset 0x0002 (2 bytes, int16s[1]):
   | | | |     03ea: 00 00                                           [..]
   | | | | SelfTimer = 0
-  | | | | - Tag 0x0002 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0002, offset 0x0004 (2 bytes, int16s[1]):
   | | | |     03ec: 00 00                                           [..]
   | | | | Quality = 4
-  | | | | - Tag 0x0003 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0003, offset 0x0006 (2 bytes, int16s[1]):
   | | | |     03ee: 04 00                                           [..]
   | | | | CanonFlashMode = 0
-  | | | | - Tag 0x0004 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0004, offset 0x0008 (2 bytes, int16s[1]):
   | | | |     03f0: 00 00                                           [..]
   | | | | ContinuousDrive = 1
-  | | | | - Tag 0x0005 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0005, offset 0x000a (2 bytes, int16s[1]):
   | | | |     03f2: 01 00                                           [..]
   | | | | FocusMode = 3
-  | | | | - Tag 0x0007 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0007, offset 0x000e (2 bytes, int16s[1]):
   | | | |     03f6: 03 00                                           [..]
   | | | | RecordMode = 2
-  | | | | - Tag 0x0009 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0009, offset 0x0012 (2 bytes, int16s[1]):
   | | | |     03fa: 02 00                                           [..]
   | | | | CanonImageSize = 0
-  | | | | - Tag 0x000a (2 bytes, int16s[1]):
+  | | | | - Tag 0x000a, offset 0x0014 (2 bytes, int16s[1]):
   | | | |     03fc: 00 00                                           [..]
   | | | | EasyMode = 1
-  | | | | - Tag 0x000b (2 bytes, int16s[1]):
+  | | | | - Tag 0x000b, offset 0x0016 (2 bytes, int16s[1]):
   | | | |     03fe: 01 00                                           [..]
   | | | | DigitalZoom = -1
-  | | | | - Tag 0x000c (2 bytes, int16s[1]):
+  | | | | - Tag 0x000c, offset 0x0018 (2 bytes, int16s[1]):
   | | | |     0400: ff ff                                           [..]
   | | | | Contrast = 1
-  | | | | - Tag 0x000d (2 bytes, int16s[1]):
+  | | | | - Tag 0x000d, offset 0x001a (2 bytes, int16s[1]):
   | | | |     0402: 01 00                                           [..]
   | | | | Saturation = 1
-  | | | | - Tag 0x000e (2 bytes, int16s[1]):
+  | | | | - Tag 0x000e, offset 0x001c (2 bytes, int16s[1]):
   | | | |     0404: 01 00                                           [..]
   | | | | Sharpness = 1
-  | | | | - Tag 0x000f (2 bytes, int16s[1]):
+  | | | | - Tag 0x000f, offset 0x001e (2 bytes, int16s[1]):
   | | | |     0406: 01 00                                           [..]
   | | | | CameraISO = 0
-  | | | | - Tag 0x0010 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0010, offset 0x0020 (2 bytes, int16s[1]):
   | | | |     0408: 00 00                                           [..]
   | | | | MeteringMode = 5
-  | | | | - Tag 0x0011 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0011, offset 0x0022 (2 bytes, int16s[1]):
   | | | |     040a: 05 00                                           [..]
   | | | | FocusRange = 2
-  | | | | - Tag 0x0012 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0012, offset 0x0024 (2 bytes, int16s[1]):
   | | | |     040c: 02 00                                           [..]
   | | | | AFPoint = 0
-  | | | | - Tag 0x0013 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0013, offset 0x0026 (2 bytes, int16s[1]):
   | | | |     040e: 00 00                                           [..]
   | | | | CanonExposureMode = 4
-  | | | | - Tag 0x0014 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0014, offset 0x0028 (2 bytes, int16s[1]):
   | | | |     0410: 04 00                                           [..]
   | | | | LensType = 65535
-  | | | | - Tag 0x0016 (2 bytes, int16u[1]):
+  | | | | - Tag 0x0016, offset 0x002c (2 bytes, int16u[1]):
   | | | |     0414: ff ff                                           [..]
   | | | | MaxFocalLength = 55
-  | | | | - Tag 0x0017 (2 bytes, int16u[1]):
+  | | | | - Tag 0x0017, offset 0x002e (2 bytes, int16u[1]):
   | | | |     0416: 37 00                                           [7.]
   | | | | MinFocalLength = 18
-  | | | | - Tag 0x0018 (2 bytes, int16u[1]):
+  | | | | - Tag 0x0018, offset 0x0030 (2 bytes, int16u[1]):
   | | | |     0418: 12 00                                           [..]
   | | | | FocalUnits = 1
-  | | | | - Tag 0x0019 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0019, offset 0x0032 (2 bytes, int16s[1]):
   | | | |     041a: 01 00                                           [..]
   | | | | MaxAperture = 128
-  | | | | - Tag 0x001a (2 bytes, int16s[1]):
+  | | | | - Tag 0x001a, offset 0x0034 (2 bytes, int16s[1]):
   | | | |     041c: 80 00                                           [..]
   | | | | MinAperture = 304
-  | | | | - Tag 0x001b (2 bytes, int16s[1]):
+  | | | | - Tag 0x001b, offset 0x0036 (2 bytes, int16s[1]):
   | | | |     041e: 30 01                                           [0.]
   | | | | FlashModel = 0
-  | | | | - Tag 0x001c, mask 0x7f (2 bytes, int16s[1]):
+  | | | | - Tag 0x001c, mask 0x7f, offset 0x0038 (2 bytes, int16s[1]):
   | | | |     0420: 00 00                                           [..]
   | | | | FlashBits = 0
-  | | | | - Tag 0x001d (2 bytes, int16s[1]):
+  | | | | - Tag 0x001d, offset 0x003a (2 bytes, int16s[1]):
   | | | |     0422: 00 00                                           [..]
   | | | | FocusContinuous = -1
-  | | | | - Tag 0x0020 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0020, offset 0x0040 (2 bytes, int16s[1]):
   | | | |     0428: ff ff                                           [..]
   | | | | AESetting = -1
-  | | | | - Tag 0x0021 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0021, offset 0x0042 (2 bytes, int16s[1]):
   | | | |     042a: ff ff                                           [..]
   | | | | ImageStabilization = -1
-  | | | | - Tag 0x0022 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0022, offset 0x0044 (2 bytes, int16s[1]):
   | | | |     042c: ff ff                                           [..]
   | | | | DisplayAperture = 0
-  | | | | - Tag 0x0023 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0023, offset 0x0046 (2 bytes, int16s[1]):
   | | | |     042e: 00 00                                           [..]
   | | | | ZoomSourceWidth = 3072
-  | | | | - Tag 0x0024 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0024, offset 0x0048 (2 bytes, int16s[1]):
   | | | |     0430: 00 0c                                           [..]
   | | | | ZoomTargetWidth = 3072
-  | | | | - Tag 0x0025 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0025, offset 0x004a (2 bytes, int16s[1]):
   | | | |     0432: 00 0c                                           [..]
   | | | | SpotMeteringMode = -1
-  | | | | - Tag 0x0027 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0027, offset 0x004e (2 bytes, int16s[1]):
   | | | |     0436: ff ff                                           [..]
   | | | | PhotoEffect = -1
-  | | | | - Tag 0x0028 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0028, offset 0x0050 (2 bytes, int16s[1]):
   | | | |     0438: ff ff                                           [..]
   | | | | ManualFlashOutput = 0
-  | | | | - Tag 0x0029 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0029, offset 0x0052 (2 bytes, int16s[1]):
   | | | |     043a: 00 00                                           [..]
   | | | | ColorTone = 0
-  | | | | - Tag 0x002a (2 bytes, int16s[1]):
+  | | | | - Tag 0x002a, offset 0x0054 (2 bytes, int16s[1]):
   | | | |     043c: 00 00                                           [..]
   | | | 1)  CanonFocalLength (SubDirectory) -->
   | | |     - Tag 0x0002 (8 bytes, int16u[4] read as undef[8]):
@@ -231,13 +231,13 @@ JPEG APP1 (2442 bytes):
   | | | | - Tag 0x0000 (2 bytes, int16u[1]):
   | | | |     0444: 00 00                                           [..]
   | | | | FocalLength = 34
-  | | | | - Tag 0x0001 (2 bytes, int16u[1]):
+  | | | | - Tag 0x0001, offset 0x0002 (2 bytes, int16u[1]):
   | | | |     0446: 22 00                                           [".]
   | | | | FocalPlaneXSize = 914
-  | | | | - Tag 0x0002 (2 bytes, int16u[1]):
+  | | | | - Tag 0x0002, offset 0x0004 (2 bytes, int16u[1]):
   | | | |     0448: 92 03                                           [..]
   | | | | FocalPlaneYSize = 610
-  | | | | - Tag 0x0003 (2 bytes, int16u[1]):
+  | | | | - Tag 0x0003, offset 0x0006 (2 bytes, int16u[1]):
   | | | |     044a: 62 02                                           [b.]
   | | | 2)  CanonFlashInfo = 100 0 0 0
   | | |     - Tag 0x0003 (8 bytes, int16u[4]):
@@ -251,85 +251,85 @@ JPEG APP1 (2442 bytes):
   | | |         0494: 00 00                                           [..]
   | | | + [BinaryData directory, 66 bytes, Little-endian]
   | | | | AutoISO = 0
-  | | | | - Tag 0x0001 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0001, offset 0x0002 (2 bytes, int16s[1]):
   | | | |     0456: 00 00                                           [..]
   | | | | BaseISO = 160
-  | | | | - Tag 0x0002 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0002, offset 0x0004 (2 bytes, int16s[1]):
   | | | |     0458: a0 00                                           [..]
   | | | | MeasuredEV = -200
-  | | | | - Tag 0x0003 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0003, offset 0x0006 (2 bytes, int16s[1]):
   | | | |     045a: 38 ff                                           [8.]
   | | | | TargetAperture = 244
-  | | | | - Tag 0x0004 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0004, offset 0x0008 (2 bytes, int16s[1]):
   | | | |     045c: f4 00                                           [..]
   | | | | TargetExposureTime = -32768
-  | | | | - Tag 0x0005 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0005, offset 0x000a (2 bytes, int16s[1]):
   | | | |     045e: 00 80                                           [..]
   | | | | ExposureCompensation = 0
-  | | | | - Tag 0x0006 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0006, offset 0x000c (2 bytes, int16s[1]):
   | | | |     0460: 00 00                                           [..]
   | | | | WhiteBalance = 0
-  | | | | - Tag 0x0007 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0007, offset 0x000e (2 bytes, int16s[1]):
   | | | |     0462: 00 00                                           [..]
   | | | | SlowShutter = 3
-  | | | | - Tag 0x0008 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0008, offset 0x0010 (2 bytes, int16s[1]):
   | | | |     0464: 03 00                                           [..]
   | | | | SequenceNumber = 0
-  | | | | - Tag 0x0009 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0009, offset 0x0012 (2 bytes, int16s[1]):
   | | | |     0466: 00 00                                           [..]
   | | | | OpticalZoomCode = 8
-  | | | | - Tag 0x000a (2 bytes, int16s[1]):
+  | | | | - Tag 0x000a, offset 0x0014 (2 bytes, int16s[1]):
   | | | |     0468: 08 00                                           [..]
   | | | | CameraTemperature = 0
-  | | | | - Tag 0x000c (2 bytes, int16s[1]):
+  | | | | - Tag 0x000c, offset 0x0018 (2 bytes, int16s[1]):
   | | | |     046c: 00 00                                           [..]
   | | | | FlashGuideNumber = 0
-  | | | | - Tag 0x000d (2 bytes, int16s[1]):
+  | | | | - Tag 0x000d, offset 0x001a (2 bytes, int16s[1]):
   | | | |     046e: 00 00                                           [..]
   | | | | AFPointsInFocus = 0
-  | | | | - Tag 0x000e (2 bytes, int16s[1]):
+  | | | | - Tag 0x000e, offset 0x001c (2 bytes, int16s[1]):
   | | | |     0470: 00 00                                           [..]
   | | | | FlashExposureComp = 0
-  | | | | - Tag 0x000f (2 bytes, int16s[1]):
+  | | | | - Tag 0x000f, offset 0x001e (2 bytes, int16s[1]):
   | | | |     0472: 00 00                                           [..]
   | | | | AutoExposureBracketing = 0
-  | | | | - Tag 0x0010 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0010, offset 0x0020 (2 bytes, int16s[1]):
   | | | |     0474: 00 00                                           [..]
   | | | | AEBBracketValue = 0
-  | | | | - Tag 0x0011 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0011, offset 0x0022 (2 bytes, int16s[1]):
   | | | |     0476: 00 00                                           [..]
   | | | | ControlMode = 1
-  | | | | - Tag 0x0012 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0012, offset 0x0024 (2 bytes, int16s[1]):
   | | | |     0478: 01 00                                           [..]
   | | | | FocusDistanceUpper = 65535
-  | | | | - Tag 0x0013 (2 bytes, int16u[1]):
+  | | | | - Tag 0x0013, offset 0x0026 (2 bytes, int16u[1]):
   | | | |     047a: ff ff                                           [..]
   | | | | FocusDistanceLower = 546
-  | | | | - Tag 0x0014 (2 bytes, int16u[1]):
+  | | | | - Tag 0x0014, offset 0x0028 (2 bytes, int16u[1]):
   | | | |     047c: 22 02                                           [".]
   | | | | FNumber = 244
-  | | | | - Tag 0x0015 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0015, offset 0x002a (2 bytes, int16s[1]):
   | | | |     047e: f4 00                                           [..]
   | | | | ExposureTime = -224
-  | | | | - Tag 0x0016 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0016, offset 0x002c (2 bytes, int16s[1]):
   | | | |     0480: 20 ff                                           [ .]
   | | | | MeasuredEV2 = 38
-  | | | | - Tag 0x0017 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0017, offset 0x002e (2 bytes, int16s[1]):
   | | | |     0482: 26 00                                           [&.]
   | | | | BulbDuration = 40
-  | | | | - Tag 0x0018 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0018, offset 0x0030 (2 bytes, int16s[1]):
   | | | |     0484: 28 00                                           [(.]
   | | | | CameraType = 252
-  | | | | - Tag 0x001a (2 bytes, int16s[1]):
+  | | | | - Tag 0x001a, offset 0x0034 (2 bytes, int16s[1]):
   | | | |     0488: fc 00                                           [..]
   | | | | AutoRotate = 0
-  | | | | - Tag 0x001b (2 bytes, int16s[1]):
+  | | | | - Tag 0x001b, offset 0x0036 (2 bytes, int16s[1]):
   | | | |     048a: 00 00                                           [..]
   | | | | NDFilter = -1
-  | | | | - Tag 0x001c (2 bytes, int16s[1]):
+  | | | | - Tag 0x001c, offset 0x0038 (2 bytes, int16s[1]):
   | | | |     048c: ff ff                                           [..]
   | | | | SelfTimer2 = 0
-  | | | | - Tag 0x001d (2 bytes, int16s[1]):
+  | | | | - Tag 0x001d, offset 0x003a (2 bytes, int16s[1]):
   | | | |     048e: 00 00                                           [..]
   | | | 4)  CanonFileInfo (SubDirectory) -->
   | | |     - Tag 0x0093 (18 bytes, int16u[9] read as undef[18]):
@@ -337,22 +337,22 @@ JPEG APP1 (2442 bytes):
   | | |         04a6: ff ff                                           [..]
   | | | + [BinaryData directory, 18 bytes, Little-endian]
   | | | | BracketMode = 0
-  | | | | - Tag 0x0003 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0003, offset 0x0006 (2 bytes, int16s[1]):
   | | | |     049c: 00 00                                           [..]
   | | | | BracketValue = 0
-  | | | | - Tag 0x0004 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0004, offset 0x0008 (2 bytes, int16s[1]):
   | | | |     049e: 00 00                                           [..]
   | | | | BracketShotNumber = 0
-  | | | | - Tag 0x0005 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0005, offset 0x000a (2 bytes, int16s[1]):
   | | | |     04a0: 00 00                                           [..]
   | | | | RawJpgQuality = -1
-  | | | | - Tag 0x0006 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0006, offset 0x000c (2 bytes, int16s[1]):
   | | | |     04a2: ff ff                                           [..]
   | | | | RawJpgSize = -1
-  | | | | - Tag 0x0007 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0007, offset 0x000e (2 bytes, int16s[1]):
   | | | |     04a4: ff ff                                           [..]
   | | | | LongExposureNoiseReduction2 = -1
-  | | | | - Tag 0x0008 (2 bytes, int16s[1]):
+  | | | | - Tag 0x0008, offset 0x0010 (2 bytes, int16s[1]):
   | | | |     04a6: ff ff                                           [..]
   | | | 5)  CanonImageType = CRW:EOS DIGITAL REBEL CMOS RAW
   | | |     - Tag 0x0006 (32 bytes, string[32]):
@@ -416,7 +416,7 @@ JPEG APP1 (2442 bytes):
   | | |         0760: 0a 00 e6 03 fe 03 02 04 28 03                   [........(.]
   | | | + [BinaryData directory, 10 bytes, Little-endian]
   | | | | MeasuredRGGB = 998 1022 1026 808
-  | | | | - Tag 0x0001 (8 bytes, int16u[4]):
+  | | | | - Tag 0x0001, offset 0x0002 (8 bytes, int16u[4]):
   | | | |     0762: e6 03 fe 03 02 04 28 03                         [......(.]
   | | | 18) Canon_0x00a8 = 20 5190 5190 7000 5987 3214 3897 6203 5190 5200
   | | |     - Tag 0x00a8 (20 bytes, int16u[10]):
@@ -432,34 +432,34 @@ JPEG APP1 (2442 bytes):
   | | |         07ce: 7b 00                                           [{.]
   | | | + [BinaryData directory, 82 bytes, Little-endian]
   | | | | WB_RGGBLevelsAuto = 1719 832 831 990
-  | | | | - Tag 0x0001 (8 bytes, int16s[4]):
+  | | | | - Tag 0x0001, offset 0x0002 (8 bytes, int16s[4]):
   | | | |     0780: b7 06 40 03 3f 03 de 03                         [..@.?...]
   | | | | WB_RGGBLevelsDaylight = 1722 832 831 989
-  | | | | - Tag 0x0005 (8 bytes, int16s[4]):
+  | | | | - Tag 0x0005, offset 0x000a (8 bytes, int16s[4]):
   | | | |     0788: ba 06 40 03 3f 03 dd 03                         [..@.?...]
   | | | | WB_RGGBLevelsShade = 2035 832 831 839
-  | | | | - Tag 0x0009 (8 bytes, int16s[4]):
+  | | | | - Tag 0x0009, offset 0x0012 (8 bytes, int16s[4]):
   | | | |     0790: f3 07 40 03 3f 03 47 03                         [..@.?.G.]
   | | | | WB_RGGBLevelsCloudy = 1878 832 831 903
-  | | | | - Tag 0x000d (8 bytes, int16s[4]):
+  | | | | - Tag 0x000d, offset 0x001a (8 bytes, int16s[4]):
   | | | |     0798: 56 07 40 03 3f 03 87 03                         [V.@.?...]
   | | | | WB_RGGBLevelsTungsten = 1228 913 912 1668
-  | | | | - Tag 0x0011 (8 bytes, int16s[4]):
+  | | | | - Tag 0x0011, offset 0x0022 (8 bytes, int16s[4]):
   | | | |     07a0: cc 04 91 03 90 03 84 06                         [........]
   | | | | WB_RGGBLevelsFluorescent = 1506 842 841 1381
-  | | | | - Tag 0x0015 (8 bytes, int16s[4]):
+  | | | | - Tag 0x0015, offset 0x002a (8 bytes, int16s[4]):
   | | | |     07a8: e2 05 4a 03 49 03 65 05                         [..J.I.e.]
   | | | | WB_RGGBLevelsFlash = 1933 832 831 895
-  | | | | - Tag 0x0019 (8 bytes, int16s[4]):
+  | | | | - Tag 0x0019, offset 0x0032 (8 bytes, int16s[4]):
   | | | |     07b0: 8d 07 40 03 3f 03 7f 03                         [..@.?...]
   | | | | WB_RGGBLevelsCustom = 1722 832 831 989
-  | | | | - Tag 0x001d (8 bytes, int16s[4]):
+  | | | | - Tag 0x001d, offset 0x003a (8 bytes, int16s[4]):
   | | | |     07b8: ba 06 40 03 3f 03 dd 03                         [..@.?...]
   | | | | WB_RGGBLevelsKelvin = 1722 832 831 988
-  | | | | - Tag 0x0021 (8 bytes, int16s[4]):
+  | | | | - Tag 0x0021, offset 0x0042 (8 bytes, int16s[4]):
   | | | |     07c0: ba 06 40 03 3f 03 dc 03                         [..@.?...]
   | | | | WB_RGGBBlackLevels = 124 123 124 123
-  | | | | - Tag 0x0025 (8 bytes, int16s[4]):
+  | | | | - Tag 0x0025, offset 0x004a (8 bytes, int16s[4]):
   | | | |     07c8: 7c 00 7b 00 7c 00 7b 00                         [|.{.|.{.]
   | | | 20) ColorTemperature = 5200
   | | |     - Tag 0x00ae (2 bytes, int16u[1]):

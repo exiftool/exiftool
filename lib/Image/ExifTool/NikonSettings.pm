@@ -118,7 +118,7 @@ my %funcButtonZ7m2 = (
     49 => 'Rating 2',
     50 => 'Rating 1',    # no settings map to x'51 (possibly intended for 'Candidate for Delection'
     52 => 'Non-CPU Lens',
-    52 => 'None',
+    53 => 'None', # (NC)
 );
 
 my %flickUpDownD6 = (

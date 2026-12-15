@@ -96,6 +96,7 @@ html/TagNames/Google.html
 html/TagNames/H264.html
 html/TagNames/HP.html
 html/TagNames/HTML.html
+html/TagNames/Hasselblad.html
 html/TagNames/ICC_Profile.html
 html/TagNames/ICO.html
 html/TagNames/ID3.html
@@ -331,6 +332,7 @@ lib/Image/ExifTool/Google.pm
 lib/Image/ExifTool/H264.pm
 lib/Image/ExifTool/HP.pm
 lib/Image/ExifTool/HTML.pm
+lib/Image/ExifTool/Hasselblad.pm
 lib/Image/ExifTool/HtmlDump.pm
 lib/Image/ExifTool/ICC_Profile.pm
 lib/Image/ExifTool/ICO.pm
@@ -669,6 +671,8 @@ t/Google.t
 t/Google_2.out
 t/HTML.t
 t/HTML_2.out
+t/Hasselblad.t
+t/Hasselblad_2.out
 t/ICO.t
 t/ICO_2.out
 t/IPTC.t
@@ -1128,6 +1132,7 @@ t/images/Geotag_DJI_2020-12-02_[07-50-31].csv
 t/images/GoPro.jpg
 t/images/Google.jpg
 t/images/HTML.html
+t/images/Hasselblad.jpg
 t/images/ICC_Profile.icc
 t/images/ICO.ico
 t/images/IPTC.jpg

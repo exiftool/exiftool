@@ -19,7 +19,7 @@ use Image::ExifTool qw(:DataAccess);
 use Image::ExifTool::Canon;
 use Image::ExifTool::Exif;
 
-$VERSION = '1.59';
+$VERSION = '1.60';
 
 sub ProcessCanonCustom($$$);
 sub ProcessCanonCustom2($$$);
@@ -1313,10 +1313,22 @@ my %convPFn = ( PrintConv => \&ConvertPfn, PrintConvInv => \&ConvertPfnInv );
         Count => 2,
         Notes => 'models storing two values',
         PrintConv => {
-            '3 0' => '3 shots',
-            '2 1' => '2 shots',
-            '5 2' => '5 shots',
-            '7 3' => '7 shots',
+            '2 0' => '2 shots (2 0)',
+            '2 1' => '2 shots (2 1)',
+            '3 0' => '3 shots (3 0)',
+            '5 0' => '5 shots (5 0)',
+            '5 2' => '5 shots (5 2)',
+            '7 0' => '7 shots (7 0)',
+            '7 3' => '7 shots (7 3)',
+            OTHER => sub {
+                my ($val, $inv) = @_;
+                if ($inv) {
+                    return $val =~ /\((\d+ \d+)\)/ ? $1 : undef;
+                } else {
+                    return undef unless $val =~ /^(\d+)/;
+                    return "$1 shots ($val)";
+                }
+            },
         },
     }],
     0x0107 => {
@@ -1432,6 +1444,42 @@ my %convPFn = ( PrintConv => \&ConvertPfn, PrintConvInv => \&ConvertPfnInv );
             '$val=~m{([\d./]+)} ? eval $1 : 0',
             '$val=~m{([\d./]+)} ? eval $1 : 0',
             '$val=~m{([\d./]+)} ? eval $1 : 0',
+        ],
+    },{ # (EOS R3)
+        Name => 'ShutterSpeedRange',
+        Condition => '$count == 6',
+        Count => 6,
+        ValueConv => [ # (NC)
+            'exp(-$val/(1600*log(2)))',
+            'exp(-$val/(1600*log(2)))',
+            'exp(-$val/(1600*log(2)))',
+            'exp(-$val/(1600*log(2)))',
+            'exp(-$val/(1600*log(2)))',
+            'exp(-$val/(1600*log(2)))',
+        ],
+        ValueConvInv => [
+            'int(-log($val)*1600*log(2) + 0.5)',
+            'int(-log($val)*1600*log(2) + 0.5)',
+            'int(-log($val)*1600*log(2) + 0.5)',
+            'int(-log($val)*1600*log(2) + 0.5)',
+            'int(-log($val)*1600*log(2) + 0.5)',
+            'int(-log($val)*1600*log(2) + 0.5)',
+        ],
+        PrintConv => [ # (NC)
+            '"Mech Shutter: Hi " . Image::ExifTool::Exif::PrintExposureTime($val)',
+            '"Lo " . Image::ExifTool::Exif::PrintExposureTime($val)',
+            '"Elec 1st Curtain: Hi " . Image::ExifTool::Exif::PrintExposureTime($val)',
+            '"Lo " . Image::ExifTool::Exif::PrintExposureTime($val)',
+            '"Elec Shutter: Hi " . Image::ExifTool::Exif::PrintExposureTime($val)',
+            '"Lo " . Image::ExifTool::Exif::PrintExposureTime($val)',
+        ],
+        PrintConvInv => [
+            '$val=~m{([\d./]+)$} ? eval $1 : 0',
+            '$val=~m{([\d./]+)$} ? eval $1 : 0',
+            '$val=~m{([\d./]+)$} ? eval $1 : 0',
+            '$val=~m{([\d./]+)$} ? eval $1 : 0',
+            '$val=~m{([\d./]+)$} ? eval $1 : 0',
+            '$val=~m{([\d./]+)$} ? eval $1 : 0',
         ],
     }],
     0x010d => [{
@@ -1562,6 +1610,7 @@ my %convPFn = ( PrintConv => \&ConvertPfn, PrintConvInv => \&ConvertPfnInv );
     },
     0x0112 => [{ # (5DS)
         Name => 'SameExposureForNewAperture',
+        Condition => '$$self{Model} !~ /EOS R/',
         PrintConv => {
             0 => 'Disable',
             1 => 'ISO Speed',
@@ -1590,6 +1639,13 @@ my %convPFn = ( PrintConv => \&ConvertPfn, PrintConvInv => \&ConvertPfnInv );
             2 => 'Spot',
             3 => 'Center-weighted',
         }},
+    },
+    0x0115 => { # (R3)
+        Name => 'SpeedFromMeteringAutoISO',
+        PrintConv => {
+            0 => 'Restore Auto after metering',
+            1 => 'Retain speed after metering',
+        },
     },
     #### 2a) Image
     0x0201 => {
@@ -2462,6 +2518,10 @@ my %convPFn = ( PrintConv => \&ConvertPfn, PrintConvInv => \&ConvertPfnInv );
         Name => 'CustomizeDials', # (NC, may be CustomizeM-FnBar)
         # (too much stuff to decode)
     },
+    0x0718 => { # (R8)
+        Name => 'SwitchMainAndControlDial',
+        PrintConv => \%disableEnable,
+    },
     #### 4b) Others
     0x080b => [
         {
@@ -2614,7 +2674,38 @@ my %convPFn = ( PrintConv => \&ConvertPfn, PrintConvInv => \&ConvertPfnInv );
     0x0816 => { # (90D,RP)
         Name => 'AudioCompression',
         PrintConv => \%enableDisable,
-    }
+    },
+    0x0817 => { # (R3)
+        Name => 'SwitchingStillMovie',
+        PrintConv => {
+            0 => 'Still photo/movie recording',
+            1 => 'Silent shutter function switching',
+            2 => 'Disable',
+        },
+    },
+    0x0818 => { # (R3)
+        Name => 'SmartController',
+        Count => 2,
+        PrintConv => [{
+            0 => 'Enable',
+            1 => 'Disable vertical only',
+            2 => 'Disable',
+        },
+            '"Sensitivity: $val"',
+        ],
+        PrintConvInv => [ undef, '$val =~ s/^.* //; $val' ],
+    },
+    0x0819 => { # (R3)
+        Name => 'VerticalSwitchingControls',
+        PrintConv => {
+            0 => 'Off',
+            1 => 'On',
+            2 => 'Disable using lock',
+        },
+    },
+    # 0x081a - seen: 0 (EOS C50/R50V/R6mkIII) ? TouchShutter?
+    # 0x081b - seen: 1 (EOS C50/R50V/R6mkIII) ?
+    # 0x081c - seen: 0 2 (EOS C50/R50V/R6mkIII) ? MFPeeking?
 );
 
 #------------------------------------------------------------------------------

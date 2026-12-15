@@ -50,7 +50,7 @@ use Image::ExifTool::Exif;
 use Image::ExifTool::GPS;
 require Exporter;
 
-$VERSION = '3.83';
+$VERSION = '3.84';
 @ISA = qw(Exporter);
 @EXPORT_OK = qw(EscapeXML UnescapeXML);
 
@@ -1049,20 +1049,27 @@ my %sRangeMask = (
     NAMESPACE   => 'dcterms',
     TABLE_DESC => 'XMP Dublin Core Terms',
     NOTES => 'Dublin Core Terms namespace tags.',
+#
+# Generally, the dcterms namespace is used for properties which are subproperties
+# of other properties (see https://www.dublincore.org/specifications/dublin-core/dcmi-terms).
+# So far, I have only seen 'provenance' as a stand-alone property in XMP ('created'
+# and 'modified' were in XML metadata), but the documentation lists a number of other
+# properties that don't seem to be subproperties: accrualMethod, accrualPeriodicity,
+# accrualPolicy, audience, instructionalMethod and rightsHolder, and I'll add these
+# below if I see them in the wild.
+#
     provenance => { }, # written by Photoshop for AI images
     created     => {
         Name => 'CreateDate',
         Groups => { 2 => 'Time' },
         Avoid => 1,
-        Format => 'date',
-        PrintConv => '$self->ConvertDateTime($val)',
+        %dateTimeInfo,
     },
     modified    => {
         Name => 'ModifyDate',
         Groups => { 2 => 'Time' },
         Avoid => 1,
-        Format => 'date',
-        PrintConv => '$self->ConvertDateTime($val)',
+        %dateTimeInfo,
     },
 );
 
@@ -1919,6 +1926,17 @@ my %sPantryItem = (
     ColorVariance             => { Writable => 'real', List => 'Seq' },
     CropConstrainToUnitSquare => { Writable => 'integer' },
     HDRMaxValue               => { Writable => 'real' },
+    AILook => {
+        Struct => {
+            STRUCT_NAME => 'AILook',
+            NAMESPACE   => 'crs',
+            Active      => { Writable => 'boolean' },
+            AILookData  => { },
+            InputDigest => { },
+            InputDigestVersion => { Writable => 'integer' },
+        },
+    },
+    AILookAILookData => { Flat => 1, Name => 'AILookData' },
 );
 
 # Tiff namespace properties (tiff)

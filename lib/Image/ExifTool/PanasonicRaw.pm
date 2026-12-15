@@ -522,6 +522,13 @@ my %panasonicWhiteBalance = ( #forum9396
         Notes => 'in the range 0-255 for most cameras',
         Writable => 'int32u',
     },
+    0x1106 => { #github555
+        Name => 'FocusDistance',
+        Writable => 'int32u',
+        Notes => 'valid only for some models',
+        RawConv => '$val || undef',
+        PrintConv => '$val == 0x7fffffff ? "inf" : ($val < 100 ? $val : $val/1000) . " m"',
+    },
     0x1200 => { #forum9278
         Name => 'LensAttached',
         Notes => 'many CameraIFD tags are invalid if there is no lens attached',

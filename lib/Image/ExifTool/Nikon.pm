@@ -65,7 +65,7 @@ use Image::ExifTool::Exif;
 use Image::ExifTool::GPS;
 use Image::ExifTool::XMP;
 
-$VERSION = '4.60';
+$VERSION = '4.61';
 
 sub LensIDConv($$$);
 sub ProcessNikonAVI($$$);
@@ -4973,7 +4973,7 @@ my %base64coord = (
         PrintConvInv => sub { PrintAFPointsInv(shift, \@afPoints405) },
     },{
         Name => 'AFPointsUsed', # Z6iii & Zf (AFInfo2Version 0401) and Z5ii (AFInfo2Version 0402)
-        Condition => '$$self{Model} =~ /^NIKON (Z6_3|Z f|Z5_2)\b/i and ($$self{AFAreaModeUsed} == 197 or $$self{AFAreaModeUsed} == 207)',
+        Condition => '$$self{Model} =~ /^NIKON (Z6_3|Z f|Z5_2|ZR)\b/i and ($$self{AFAreaModeUsed} == 197 or $$self{AFAreaModeUsed} == 207)',
         Format => 'undef[38]',
         ValueConv => 'join(" ", unpack("H2"x38, $val))',
         ValueConvInv => '$val=~tr/ //d; pack("H*",$val)',
@@ -5012,7 +5012,7 @@ my %base64coord = (
         PrintConv => sub { my ($val) = @_; PrintAFPointsLeftRight($val, 19 ) },
     },{
         Name => 'FocusPositionHorizontal',  #273/299 focus point cameras
-        Condition => '$$self{Model} =~ /^NIKON (Z6_3|Z f|Z5_2)\b/i and $$self{AFAreaXPosition} and $$self{AFAreaXPosition} != 0',   #models Z6iii, Zf & Z5ii
+        Condition => '$$self{Model} =~ /^NIKON (Z6_3|Z f|Z5_2|ZR)\b/i and $$self{AFAreaXPosition} and $$self{AFAreaXPosition} != 0',   #models Z6iii, Zf & Z5ii
         ValueConv => 'int($$self{AFAreaXPosition} / 260 )',     #divisor is the estimated separation between adjacent points  (informed by the measured Z7ii separation)
         PrintConv => sub { my ($val) = @_; PrintAFPointsLeftRight($val, 21 ) },
     },{
@@ -5036,7 +5036,7 @@ my %base64coord = (
         PrintConv => sub { my ($val) = @_; PrintAFPointsUpDown($val, 11 ) },
     },{
         Name => 'FocusPositionVertical',  #273/299 focus point cameras
-        Condition => '$$self{Model} =~ /^NIKON (Z6_3|Z f|Z5_2)\b/i and $$self{AFAreaYPosition} and $$self{AFAreaYPosition} != 0',   #models Z6iii, Zf & Z5ii
+        Condition => '$$self{Model} =~ /^NIKON (Z6_3|Z f|Z5_2|ZR)\b/i and $$self{AFAreaYPosition} and $$self{AFAreaYPosition} != 0',   #models Z6iii, Zf & Z5ii
         ValueConv => 'int($$self{AFAreaYPosition} / 286 )',     #divisor chosen to cause center point report 'C'
         PrintConv => sub { my ($val) = @_; PrintAFPointsUpDown($val, 13 ) },
     },{
@@ -12309,6 +12309,7 @@ my %nikonFocalConversions = (
     },
     4 => {
         Name => 'BurstFlag',
+        Format => 'int32u',
         RawConv => '$$self{BurstFlag} = $val; undef',
         Hidden => 1,
     },
@@ -12381,12 +12382,24 @@ my %nikonFocalConversions = (
         Name => 'VignetteInfo',  # Z-series vignette correction information
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::VignetteInfo' },
     },
-    # 0x07 - undef[104]   #possibly Z-series diffration correction information (#28)
-    # 0x08 - undef[24]
+    0x07 => {
+        Name => 'ChromaticAberrationInfo',  # Z-series lateral CA correction information
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::ChromaticAberrationInfo' },
+    },
+    0x08 => {
+        Name => 'OpticalCenterShift',  # Z-series optical center shift (IBIS sensor position)
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::OpticalCenterShift' },
+    },
     # 0x09 - undef[36]
 );
 
-# Z-series distortion correction information (correction model is appears to be a cubic polynomial) (ref 28)
+# Z-series distortion correction information (ref 28)
+# correction model is a degree-4 polynomial (byte 0x10 = 4 is the degree);
+# coefficients are stored in DESCENDING power order: RadialDistortionCoefficient1
+# (0x14) is the x^4 term, 2 (0x1c) the x^3, 3 (0x24) the x^2; the rationals at
+# 0x2c/0x34 (always 0/1) are the unused x^1 and constant terms;
+# RadialDistortionCoefficient4 (0x40) is a per-shot scale term (Adobe DNG
+# Converter writes WarpRectilinear kr0 = 1/(1+value))
 %Image::ExifTool::Nikon::DistortionInfo = (
     %binaryDataAttrs,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
@@ -12404,24 +12417,35 @@ my %nikonFocalConversions = (
             3 => 'On (Required)',
         },
     },
+    #0x08  rational64s: format constant 88474/4096 = 21.6 mm in all samples
+    #0x10  int8u: degree of the distortion correction polynomial (4)
     0x14 => {
-        Name => 'RadialDistortionCoefficient1',
-        Format => 'rational64s',
+        Name => 'RadialDistortionCoefficient1',  # the x^4 term (storage is descending-power)
+        Format => 'rational64s',                 # den is always 2^20
         PrintConv => 'sprintf("%.5f",$val)',
     },
     0x1c => {
-        Name => 'RadialDistortionCoefficient2',
+        Name => 'RadialDistortionCoefficient2',  # the x^3 term
         Format => 'rational64s',
         PrintConv => 'sprintf("%.5f",$val)',
     },
     0x24 => {
-        Name => 'RadialDistortionCoefficient3',
+        Name => 'RadialDistortionCoefficient3',  # the x^2 term
         Format => 'rational64s',
+        PrintConv => 'sprintf("%.5f",$val)',
+    },
+    0x40 => {
+        Name => 'RadialDistortionCoefficient4',  # per-shot scale term: Adobe DNG Converter
+        Format => 'rational64s',                 # writes WarpRectilinear kr0 = 1/(1+value)
         PrintConv => 'sprintf("%.5f",$val)',
     },
 );
 
-# Z-series vignette correction information (correction model seems to be using a 6th order even polynomial) (ref 28)
+# Z-series vignette correction information
+# correction model is a degree-8 EVEN polynomial (byte 0x10 = 8 is the degree);
+# coefficients are stored in DESCENDING power order: VignetteCoefficient1 (0x24)
+# is the x^6 term, 2 (0x34) the x^4, 3 (0x44) the x^2, 4 (0x14) the x^8;
+# the rational at 0x54 is the polynomial's constant term (always 1/1)
 %Image::ExifTool::Nikon::VignetteInfo = (
     %binaryDataAttrs,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
@@ -12429,21 +12453,108 @@ my %nikonFocalConversions = (
         Name => 'VignetteCorrectionVersion',
         Format => 'string[4]',
     },
-    #0x10  Degree of vignette correction polynomial? (always 8? - decodes for the first 3 coefficents follow, the 4th at 0x4c/0x50 seems to always be 0)
+    #0x10  int8u: degree of the vignette correction polynomial (8)
+    0x14 => {
+        Name => 'VignetteCoefficient4',      # the x^8 term of the degree-8 even polynomial
+        Format => 'rational64s',             # den is always 2^20; 0 => lens provides no x^8 term
+        PrintConv => 'sprintf("%.5f",$val)',
+    },
     0x24 => {
-        Name => 'VignetteCoefficient1',
+        Name => 'VignetteCoefficient1',      # the x^6 term (storage is descending-power)
         Format => 'rational64s',
         PrintConv => 'sprintf("%.5f",$val)',
     },
     0x34 => {
-        Name => 'VignetteCoefficient2',
+        Name => 'VignetteCoefficient2',      # the x^4 term
         Format => 'rational64s',
         PrintConv => 'sprintf("%.5f",$val)',
     },
     0x44 => {
-        Name => 'VignetteCoefficient3',
+        Name => 'VignetteCoefficient3',      # the x^2 term
         Format => 'rational64s',
         PrintConv => 'sprintf("%.5f",$val)',
+    },
+    0x60 => {
+        Name => 'VignetteAppliedStrength',   # in-camera applied strength fraction
+        Format => 'rational64s',             # num/1024 (den always 1024): 1.0 == NX Studio slider 100;
+        PrintConv => 'sprintf("%.3f",$val)', # Normal captures ~0.16-0.40; VignetteControl=Off captures 0
+    },
+);
+
+# Z-series lateral chromatic aberration correction information: TWO degree-3 radial
+# polynomial groups, RED then BLUE, each a green-relative magnification ratio.
+# Per group the coefficients are stored in DESCENDING power order with a reserved
+# x^1 slot: x^3 term, x^2 term, 0/1 (unused x^1), then the CONSTANT term (den 2^20).
+# Bytes 0x10/0x34 = 3 = each group's polynomial degree; the rational at 0x08 is the
+# same 21.6 mm format constant as DistortionInfo.  Values are per-shot (focus/zoom
+# dependent), aperture-independent, and rescale with crop modes by s^3/s^2/s^0
+# (s = crop-diagonal ratio) like the distortion/vignette coefficients.  (The old
+# "possibly diffraction correction" guess was incorrect: the values do not follow
+# f-number.)  Matches the per-plane WarpRectilinear coefficients Adobe DNG
+# Converter writes for these files.
+%Image::ExifTool::Nikon::ChromaticAberrationInfo = (
+    %binaryDataAttrs,
+    GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
+    0 => {
+        Name => 'ChromaticAberrationCorrectionVersion',
+        Format => 'string[4]',
+    },
+    #0x10  int8u: degree of the red polynomial (3)
+    0x14 => {
+        Name => 'ChromaticAberrationRedCoefficient1',   # the x^3 term
+        Format => 'rational64s',                        # den is always 2^20
+        PrintConv => 'sprintf("%.6f",$val)',
+    },
+    0x1c => {
+        Name => 'ChromaticAberrationRedCoefficient2',   # the x^2 term
+        Format => 'rational64s',
+        PrintConv => 'sprintf("%.6f",$val)',
+    },
+    0x2c => {
+        Name => 'ChromaticAberrationRedCoefficient3',   # the constant term
+        Format => 'rational64s',
+        PrintConv => 'sprintf("%.6f",$val)',
+    },
+    #0x34  int8u: degree of the blue polynomial (3)
+    0x38 => {
+        Name => 'ChromaticAberrationBlueCoefficient1',  # the x^3 term
+        Format => 'rational64s',
+        PrintConv => 'sprintf("%.6f",$val)',
+    },
+    0x40 => {
+        Name => 'ChromaticAberrationBlueCoefficient2',  # the x^2 term
+        Format => 'rational64s',
+        PrintConv => 'sprintf("%.6f",$val)',
+    },
+    0x50 => {
+        Name => 'ChromaticAberrationBlueCoefficient3',  # the constant term
+        Format => 'rational64s',
+        PrintConv => 'sprintf("%.6f",$val)',
+    },
+);
+
+# Z-series optical center shift: signed pixel offset of the lens optical center
+# from the geometric center of the active image area (positive x = right,
+# positive y = down).  This is the IBIS sensor-shift position at exposure:
+# non-IBIS bodies (eg. Z50II, Zfc) write 0/0, tripod captures sit near 0, and
+# handheld captures range to about +/-100 pixels.  Adobe DNG Converter writes
+# WarpRectilinear cx = 0.5 + x/width, cy = 0.5 + y/height from these values
+%Image::ExifTool::Nikon::OpticalCenterShift = (
+    %binaryDataAttrs,
+    GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
+    0 => {
+        Name => 'OpticalCenterShiftVersion',
+        Format => 'string[4]',
+    },
+    0x04 => {
+        Name => 'OpticalCenterShiftX',       # pixels of the active image area
+        Format => 'rational64s',             # den is always 256
+        PrintConv => 'sprintf("%.3f",$val)',
+    },
+    0x0c => {
+        Name => 'OpticalCenterShiftY',
+        Format => 'rational64s',
+        PrintConv => 'sprintf("%.3f",$val)',
     },
 );
 

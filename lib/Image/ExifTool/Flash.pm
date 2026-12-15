@@ -221,16 +221,15 @@ my %processMetaPacket = ( onMetaData => 1, onXMPData => 1 );
         PrintConv => 'ConvertDuration($val)',
     },
     'stereo'        => { Name => 'Stereo',          Groups => { 2 => 'Audio' } },
-    'totalduration' => { # (youtube)
-        Name => 'TotalDuration',
-        PrintConv => 'ConvertDuration($val)',
-    },
     'totaldatarate' => { # (youtube)
         Name => 'TotalDataRate',
         ValueConv => '$val * 1000',
         PrintConv => 'int($val + 0.5)',
     },
-    'totalduration' => 'TotalDuration',
+    'totalduration' => { # (youtube)
+        Name => 'TotalDuration',
+        PrintConv => 'ConvertDuration($val)',
+    },
     'videocodecid'  => 'VideoCodecID',
     'videodatarate' => {
         Name => 'VideoBitrate',

@@ -12,7 +12,7 @@ meta information extracted from or written to a file.
 =head1 TAG TABLES
 
 The tables listed below give the names of all tags recognized by ExifTool.
-They contain a total of 33985 tags, with 21702 unique tag names.
+They contain a total of 34047 tags, with 21739 unique tag names.
 
 B<Tag ID>, B<Index#> or B<Sequence> is given in the first column of each
 table.  A B<Tag ID> is the computer-readable equivalent of a tag name, and
@@ -745,7 +745,7 @@ for the official EXIF 3.1 specification.
            MakerNoteGE               ExifIFD    GE
            MakerNoteGE2              ExifIFD    FujiFilm
            MakerNoteGoogle           ExifIFD    Google HDRPlusMakerNote
-           MakerNoteHasselblad       ExifIFD    Unknown
+           MakerNoteHasselblad       ExifIFD    Hasselblad
            MakerNoteHP               ExifIFD    HP
            MakerNoteHP2              ExifIFD    HP Type2
            MakerNoteHP4              ExifIFD    HP Type4
@@ -1727,6 +1727,11 @@ These tags belong to the ExifTool XMP-crd family 1 group.
 
   Tag Name                                      Writable
   --------                                      --------
+  AILook                                        AILook Struct
+  AILookActive                                  boolean/_
+  AILookData                                    string/_
+  AILookInputDigest                             string/_
+  AILookInputDigestVersion                      integer/_
   AlreadyApplied                                boolean/
   AutoBrightness                                boolean/
   AutoContrast                                  boolean/
@@ -2821,6 +2826,15 @@ These tags belong to the ExifTool XMP-crd family 1 group.
   WhiteBalance                                  string/
   Whites2012                                    integer/
 
+=head3 XMP AILook Struct
+
+  Field Name                                    Writable
+  ----------                                    --------
+  AILookData                                    string
+  Active                                        boolean
+  InputDigest                                   string
+  InputDigestVersion                            integer
+
 =head3 XMP Correction Struct
 
   Field Name                                    Writable
@@ -3109,6 +3123,11 @@ These tags belong to the ExifTool XMP-crs family 1 group.
 
   Tag Name                                      Writable
   --------                                      --------
+  AILook                                        AILook Struct
+  AILookActive                                  boolean_
+  AILookData                                    string_
+  AILookInputDigest                             string_
+  AILookInputDigestVersion                      integer_
   AlreadyApplied                                boolean
   AutoBrightness                                boolean
   AutoContrast                                  boolean
@@ -4235,8 +4254,8 @@ These tags belong to the ExifTool XMP-dcterms family 1 group.
 
   Tag Name                                      Writable
   --------                                      --------
-  CreateDate                                    string~/
-  ModifyDate                                    string~/
+  CreateDate                                    date/
+  ModifyDate                                    date/
   Provenance                                    string
 
 =head3 XMP dex Tags
@@ -7619,8 +7638,7 @@ boot, not including standby time.
   0x4010   CustomPictureStyleFileName           string
   0x4013   AFMicroAdj                           Canon AFMicroAdj
   0x4015   VignettingCorr                       Canon VignettingCorr
-           VignettingCorrUnknown1               Canon VignettingCorrUnknown
-           VignettingCorrUnknown2               Canon VignettingCorrUnknown
+           VignettingCorrUnknown                Canon VignettingCorrUnknown
   0x4016   VignettingCorr2                      Canon VignettingCorr2
   0x4018   LightingOpt                          Canon LightingOpt
   0x4019   LensInfo                             Canon LensInfo
@@ -10019,8 +10037,6 @@ These tags are used by the EOS R1, R5mkII, R50V, R6mkIII and R8mkII
 
 =head3 Canon VignettingCorr Tags
 
-This information is found in images from newer EOS models.
-
   Index2   Tag Name                             Writable
   ------   --------                             --------
       0    VignettingCorrVersion                no
@@ -10032,14 +10048,19 @@ This information is found in images from newer EOS models.
       9    DistortionCorrectionValue            int16s
      11    OriginalImageWidth                   int16s
      12    OriginalImageHeight                  int16s
+    104    VignettingCorrParams                 int16s[16]
+    220    DistortionCorrAxis                   int16s[15]
+    403    DistortionCorrParams                 int16s[16]
 
 =head3 Canon VignettingCorrUnknown Tags
-
-Vignetting correction from PowerShot models.
 
   Index2   Tag Name                             Writable
   ------   --------                             --------
       0    VignettingCorrVersion                no
+    102    VignettingCorrParams                 int16s[17]
+    218    DistortionCorrAxis                   int16s[16]
+    401    DistortionCorrParams                 int16s[17]
+    462    DistortionCorrParams2                int16s[17]
 
 =head3 Canon VignettingCorr2 Tags
 
@@ -10603,6 +10624,7 @@ well as newer tags and values added by later models.
   0x010b   ExposureModeInManual                 int32s
   0x010c   ShutterSpeedRange                    int32s[3]
            ShutterSpeedRange                    int32s[4]
+           ShutterSpeedRange                    int32s[6]
   0x010d   ApertureRange                        int32s[3]
            ApertureRange                        int32s[4]
   0x010e   ApplyShootingMeteringMode            int32s[8]
@@ -10612,6 +10634,7 @@ well as newer tags and values added by later models.
   0x0112   SameExposureForNewAperture           int32s
   0x0113   ExposureCompAutoCancel               int32s
   0x0114   AELockMeterModeAfterFocus            int32s
+  0x0115   SpeedFromMeteringAutoISO             int32s
   0x0201   LongExposureNoiseReduction           int32s
   0x0202   HighISONoiseReduction                int32s
   0x0203   HighlightTonePriority                int32s
@@ -10686,6 +10709,7 @@ well as newer tags and values added by later models.
   0x0713   FocusRingRotation                    int32s
   0x0714   RFLensMFFocusRingSensitivity         int32s
   0x0715   CustomizeDials                       int32s
+  0x0718   SwitchMainAndControlDial             int32s
   0x080b   FocusingScreen                       int32s
   0x080c   TimerLength                          int32s[3]
            TimerLength                          int32s[4]
@@ -10699,6 +10723,9 @@ well as newer tags and values added by later models.
   0x0814   RetractLensOnPowerOff                int32s
   0x0815   AddIPTCInformation                   int32s
   0x0816   AudioCompression                     int32s
+  0x0817   SwitchingStillMovie                  int32s
+  0x0818   SmartController                      int32s[2]
+  0x0819   VerticalSwitchingControls            int32s
 
 =head2 CanonVRD Tags
 
@@ -13209,6 +13236,50 @@ Tags extracted from the MP4 "fdsc" timed metadata when the ExtractEmbedded
      23    SerialNumber                         no
      87    OtherSerialNumber                    no
     102    Model                                no
+
+=head2 Hasselblad Tags
+
+Tags extracted from the maker notes of Hasselblad cameras.  Relatively few
+tags are currently known.  Use the Unknown (-u) option to see all of the
+unknown information, and please report back if you discover what any of it
+means.
+
+  Tag ID   Tag Name                             Writable
+  ------   --------                             --------
+  0x0005   WhiteBalance                         no
+  0x0011   SensorCode                           int32u
+  0x0012   HasselbladModelID                    int32u
+  0x0015   HasselbladModel                      string
+  0x0016   CoatingCode                          int32u
+  0x0017   FocusInfo                            Hasselblad FocusInfo
+  0x0028   PhocusSoftwareVersion                string
+  0x0047   AFBox                                int16u[7]
+  0x004a   ShutterMode                          int16u
+  0x004b   AFDiag                               Hasselblad AFDiag
+  0x005b   DriveMode                            int32s
+  0x0060   UnknownID                            string
+  0x0061   SerialNumber                         string
+  0x0079   SubjectInfo                          Hasselblad SubjectInfo
+
+=head3 Hasselblad FocusInfo Tags
+
+  Index1   Tag Name                             Writable
+  ------   --------                             --------
+      0    FocusMode                            int8u
+      5    FocusDetectionFlag?                  int8u
+
+=head3 Hasselblad AFDiag Tags
+
+  Index1   Tag Name                             Writable
+  ------   --------                             --------
+      0    FocusMode2                           no
+    805    FocusPointMode                       int8u
+
+=head3 Hasselblad SubjectInfo Tags
+
+  Index1   Tag Name                             Writable
+  ------   --------                             --------
+      0    SubjectsDetected                     int8u
 
 =head2 HP Tags
 
@@ -17658,6 +17729,8 @@ cameras such as the Z6 and Z7, and NRW images from some Coolpix cameras.
   ------   --------                             --------
   0x0005   DistortionInfo                       Nikon DistortionInfo
   0x0006   VignetteInfo                         Nikon VignetteInfo
+  0x0007   ChromaticAberrationInfo              Nikon ChromaticAberrationInfo
+  0x0008   OpticalCenterShift                   Nikon OpticalCenterShift
 
 =head3 Nikon DistortionInfo Tags
 
@@ -17668,15 +17741,38 @@ cameras such as the Z6 and Z7, and NRW images from some Coolpix cameras.
      20    RadialDistortionCoefficient1         rational64s~
      28    RadialDistortionCoefficient2         rational64s~
      36    RadialDistortionCoefficient3         rational64s~
+     64    RadialDistortionCoefficient4         rational64s~
 
 =head3 Nikon VignetteInfo Tags
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
       0    VignetteCorrectionVersion            string[4]
+     20    VignetteCoefficient4                 rational64s~
      36    VignetteCoefficient1                 rational64s~
      52    VignetteCoefficient2                 rational64s~
      68    VignetteCoefficient3                 rational64s~
+     96    VignetteAppliedStrength              rational64s~
+
+=head3 Nikon ChromaticAberrationInfo Tags
+
+  Index1   Tag Name                             Writable
+  ------   --------                             --------
+      0    ChromaticAberrationCorrectionVersion string[4]
+     20    ChromaticAberrationRedCoefficient1   rational64s~
+     28    ChromaticAberrationRedCoefficient2   rational64s~
+     44    ChromaticAberrationRedCoefficient3   rational64s~
+     56    ChromaticAberrationBlueCoefficient1  rational64s~
+     64    ChromaticAberrationBlueCoefficient2  rational64s~
+     80    ChromaticAberrationBlueCoefficient3  rational64s~
+
+=head3 Nikon OpticalCenterShift Tags
+
+  Index1   Tag Name                             Writable
+  ------   --------                             --------
+      0    OpticalCenterShiftVersion            string[4]
+      4    OpticalCenterShiftX                  rational64s~
+     12    OpticalCenterShiftY                  rational64s~
 
 =head3 Nikon AVI Tags
 
@@ -18647,7 +18743,8 @@ Custom settings for the D5100.
    20.1    ImageReviewTime                      int8u & 0xe0
    20.2    LiveViewMonitorOffTime               int8u & 0x1c
    21.1    PlaybackMenusTime                    int8u & 0xe0
-   23.1    ManualFlashOutput                    int8u & 0x1f
+   23.1    InternalFlash                        int8u & 0xc0
+   23.2    ManualFlashOutput                    int8u & 0x1f
 
 =head3 NikonCustom SettingsD5200 Tags
 
@@ -20836,6 +20933,7 @@ This information is written by the X1, X2, X VARIO and T.
   ------   --------                             --------
   0x0303   LensType                             string
   0x0305   SerialNumber                         int32u
+  0x0404   AFConfiguration                      Panasonic AFConfiguration
   0x0407   OriginalFileName                     string
   0x0408   OriginalDirectory                    string
   0x040a   FocusInfo                            Panasonic FocusInfo
@@ -20843,8 +20941,20 @@ This information is written by the X1, X2, X VARIO and T.
   0x0410   ShotInfo                             Panasonic ShotInfo
   0x0412   FilmMode                             string
   0x0413   WB_RGBLevels                         rational64u[3]
+  0x0418   RawImageSize                         int16u
+  0x041e   AFModeSelector                       int8u
+  0x044d   AFPointPosition                      rational64s[2]
   0x0500   InternalSerialNumber                 undef
   0x05ff   CameraIFD                            PanasonicRaw CameraIFD
+
+=head3 Panasonic AFConfiguration Tags
+
+  Index1   Tag Name                             Writable
+  ------   --------                             --------
+      0    AFMode                               int8u
+      1    FocusRange                           int8u
+      2    AFDetection                          int8u
+      3    FocusMode                            int8u
 
 =head3 Panasonic FocusInfo Tags
 
@@ -24045,7 +24155,7 @@ substitution cipher, but the deciphered values are listed below.
   ------   --------                             --------
       0    SonyMaxAperture                      int8u
       1    SonyMinAperture                      int8u
-     32    Shutter                              int16u[3]
+     32    ShutterType                          int16u[3]
      49    FlashStatus                          int8u
      50    ShutterCount                         int32u
      58    SonyExposureTime                     int16u
@@ -24077,7 +24187,7 @@ Valid from July 2015 for ILCE-6100/6300/6400/6500/6600/7C/7M3/7RM2/7RM3/7RM4/
   ------   --------                             --------
       0    SonyMaxAperture                      int8u
       1    SonyMinAperture                      int8u
-     38    Shutter                              int16u[3]
+     38    ShutterType                          int16u[3]
      57    FlashStatus                          int8u
      58    ShutterCount                         int32u
      70    SonyExposureTime                     int16u
@@ -24116,7 +24226,7 @@ Valid from July 2020 for ILCE-1/7SM3, ILME-FX3.
 
   Index1   Tag Name                             Writable
   ------   --------                             --------
-     38    Shutter                              int16u[3]
+     38    ShutterType                          int16u[3]
      57    FlashStatus                          int8u
      58    ShutterCount                         int32u
      70    SonyExposureTime                     int16u
@@ -24194,6 +24304,7 @@ RX100M7/WX220/WX350/WX500, ILCE-1/7/7C/7R/7S/7M2/7M3/7RM2/7RM3/7RM4/7SM2/
      30    SequenceLength                       int8u
      41    CameraOrientation                    int8u
      42    Quality2                             int8u
+     68    ShutterType                          int8u~
      83    ModelReleaseYear                     int8u~
     307    ShutterType                          int8u
     313    ShutterType                          int8u
@@ -24891,7 +25002,7 @@ still proprietary) Adobe format.
            MakerNoteGE                          GE
            MakerNoteGE2                         FujiFilm
            MakerNoteGoogle                      Google HDRPlusMakerNote
-           MakerNoteHasselblad                  Unknown
+           MakerNoteHasselblad                  Hasselblad
            MakerNoteHP                          HP
            MakerNoteHP2                         HP Type2
            MakerNoteHP4                         HP Type4
@@ -25415,6 +25526,7 @@ These tags are found in IFD0 of Panasonic/Leica RAW, RW2 and RWL images.
   0x1101   FocusStepCount                       no
   0x1102   FlashFired                           no
   0x1105   ZoomPosition                         no
+  0x1106   FocusDistance                        no
   0x1200   LensAttached                         no
   0x1201   LensTypeMake                         no
   0x1202   LensTypeModel                        no
@@ -35157,13 +35269,14 @@ in the Kandao GPS table with the addition of GPSDateTime.
 
 =head2 Mini Tags
 
-Tags extracted by default from a mif3 low-overhead SlimHEIF 'mini' box. More
-tags (flags, etc.) are extracted from the mini header when the Unknown
-option is used. The family 1 group name for these tags is "Mini".
+Tags extracted by default from a mif3 low-overhead SlimHEIF 'mini' box in
+HEIF or AVIF files.  More tags (flags, etc.) are extracted from the mini
+header when the Unknown option is used.  The family 1 group name for these
+tags is "Mini".
 
 When writing, by default new EXIF and XMP blocks are not compressed unless
 compressed data already exists, but EXIF and XMP are compressed if the API
-Compress option is set to 1, or uncompressed if set to 0. Compress::Zlib
+Compress option is set to 1, or uncompressed if set to 0.  Compress::Zlib
 is required to enable this feature.
 
   Tag Name                                      Writable
@@ -35278,7 +35391,7 @@ Matroska specification.
   0x037e       ChapterCountry                   no
   0x0444       SegmentFamily?                   no
   0x0461       DateTimeOriginal                 no
-  0x047a       TagLanguageBCP47                 no
+  0x047a       TagLanguage                      no
   0x0484       TagDefault                       no
   0x0485       TagBinary                        no
   0x0487       TagString                        no

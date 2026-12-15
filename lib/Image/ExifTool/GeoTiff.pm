@@ -19,7 +19,7 @@ use strict;
 use vars qw($VERSION);
 use Image::ExifTool qw(:DataAccess :Utils);
 
-$VERSION = '1.12';
+$VERSION = '1.13';
 
 # format codes for geoTiff directory entries
 my %geoTiffFormat = (
@@ -559,8 +559,8 @@ my %epsg_vertcs = (
             2100 => 'GGRS87 Greek Grid',
             2176 => 'ETRS89 Poland CS2000 zone 5',
             2177 => 'ETRS89 Poland CS2000 zone 6',
-            2177 => 'ETRS89 Poland CS2000 zone 7',
-            2178 => 'ETRS89 Poland CS2000 zone 8',
+            2178 => 'ETRS89 Poland CS2000 zone 7', # (wrong in spec)
+            2179 => 'ETRS89 Poland CS2000 zone 8', # (wrong in spec)
             2180 => 'ETRS89 Poland CS92',
             2204 => 'NAD27 Tennessee',
             2205 => 'NAD83 Kentucky North',
@@ -823,13 +823,9 @@ my %epsg_vertcs = (
             26771 => 'NAD27 Illinois East',
             26772 => 'NAD27 Illinois West',
             26773 => 'NAD27 Indiana East',
-            26774 => 'NAD27 BLM 14N feet',
             26774 => 'NAD27 Indiana West',
-            26775 => 'NAD27 BLM 15N feet',
             26775 => 'NAD27 Iowa North',
-            26776 => 'NAD27 BLM 16N feet',
             26776 => 'NAD27 Iowa South',
-            26777 => 'NAD27 BLM 17N feet',
             26777 => 'NAD27 Kansas North',
             26778 => 'NAD27 Kansas South',
             26779 => 'NAD27 Kentucky North',
@@ -1142,6 +1138,14 @@ my %epsg_vertcs = (
             32058 => 'NAD27 Wyoming West',
             32059 => 'NAD27 Puerto Rico',
             32060 => 'NAD27 St Croix',
+            32064 => 'NAD27 BLM 14N ftUS', # (new)
+            32065 => 'NAD27 BLM 15N ftUS', # (new)
+            32066 => 'NAD27 BLM 16N ftUS', # (new)
+            32067 => 'NAD27 BLM 17N ftUS', # (new)
+            32074 => 'NAD27 BLM 14N feet', # (wrong in original spec)
+            32075 => 'NAD27 BLM 15N feet', # (wrong in original spec)
+            32076 => 'NAD27 BLM 16N feet', # (wrong in original spec)
+            32077 => 'NAD27 BLM 17N feet', # (wrong in original spec)
             32100 => 'NAD83 Montana',
             32104 => 'NAD83 Nebraska',
             32107 => 'NAD83 Nevada East',

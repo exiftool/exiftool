@@ -29,7 +29,7 @@ use vars qw($VERSION $RELEASE @ISA @EXPORT_OK %EXPORT_TAGS $AUTOLOAD @fileTypes
             %jpegMarker %specialTags %fileTypeLookup $testLen $exeDir
             %static_vars $advFmtSelf $configFile @configFiles $noConfig);
 
-$VERSION = '13.68';
+$VERSION = '13.69';
 $RELEASE = '';
 @ISA = qw(Exporter);
 %EXPORT_TAGS = (
@@ -3436,7 +3436,7 @@ sub GetRequestedTags($)
 # Get tag value
 # Inputs: 0) ExifTool object reference
 #         1) tag key or tag name with optional group names (case insensitive)
-#            (or flattened tagInfo for getting field values, not part of public API)
+#            (or flattened tagInfo ref for getting field values, not part of public API)
 #         2) [optional] Value type: PrintConv, ValueConv, Both, Raw, Bin or Rational, the
 #            default is PrintConv or ValueConv, depending on the PrintConv option setting
 #         3) raw field value (not part of public API)
@@ -3446,47 +3446,10 @@ sub GetValue($$;$)
 {
     local $_;
     my ($self, $tag, $type) = @_; # plus: ($rawFieldValue)
-    my (@convTypes, $tagInfo, $valueConv, $both);
+    my (@convTypes, $tagInfo, $valueConv, $both, $value);
     my $rawValue = $$self{VALUE};
 
-    # get specific tag key if tag has a group name
-    if ($tag =~ /^(.*):(.+)/) {
-        my ($gp, $tg) = ($1, $2);
-        my ($i, $key, @keys);
-        unless (defined $$rawValue{$tg}) {
-            my ($match) = grep /^$tg$/i, keys %$rawValue;
-            $tg = $match if $match;
-        }
-        # build list of tag keys in the order of priority (no index
-        # is top priority, otherwise higher index is higher priority)
-        for ($key=$tg, $i=$$self{DUPL_TAG}{$tg} || 0; ; --$i) {
-            push @keys, $key if defined $$rawValue{$key};
-            last if $i <= 0;
-            $key = "$tg ($i)";
-        }
-        if (@keys) {
-            $key = $self->GroupMatches($gp, \@keys);
-            $tag = $key if $key;
-        }
-    } elsif (not defined $$rawValue{$tag} and $tag !~ / /) {
-        # fix case of tag name
-        unless (defined $$rawValue{$tag}) {
-            my ($match) = grep /^$tag$/i, keys %$rawValue;
-            $tag = $match if $match;
-        }
-    }
-    # figure out what conversions to do
-    if ($type) {
-        return $$self{TAG_EXTRA}{$tag}{Rational} if $type eq 'Rational';
-        return $$self{TAG_EXTRA}{$tag}{BinVal} if $type eq 'Bin';
-    } else {
-        $type = $$self{OPTIONS}{PrintConv} ? 'PrintConv' : 'ValueConv';
-    }
-
-    # start with the raw value
-    my $value = $$rawValue{$tag};
-    if (not defined $value) {
-        return () unless ref $tag;
+    if (ref $tag) {
         # get the value of a structure field
         $tagInfo = $tag;
         $tag = $$tagInfo{Name};
@@ -3497,6 +3460,41 @@ sub GetValue($$;$)
             push @convTypes, 'PrintConv' unless $type eq 'ValueConv';
         }
     } else {
+        # get specific tag key if tag has a group name
+        if ($tag =~ /^(.*):(.+)/) {
+            my ($gp, $tg) = ($1, $2);
+            my ($i, $key, @keys);
+            unless (defined $$rawValue{$tg}) {
+                my ($match) = grep /^$tg$/i, keys %$rawValue;
+                $tg = $match if $match;
+            }
+            # build list of tag keys in the order of priority (no index
+            # is top priority, otherwise higher index is higher priority)
+            for ($key=$tg, $i=$$self{DUPL_TAG}{$tg} || 0; ; --$i) {
+                push @keys, $key if defined $$rawValue{$key};
+                last if $i <= 0;
+                $key = "$tg ($i)";
+            }
+            if (@keys) {
+                $key = $self->GroupMatches($gp, \@keys);
+                $tag = $key if $key;
+            }
+        } elsif (not defined $$rawValue{$tag} and $tag !~ / /) {
+            # fix case of tag name
+            unless (defined $$rawValue{$tag}) {
+                my $lc = lc $tag;
+                lc eq $lc and $tag = $_, last foreach keys %$rawValue;
+            }
+        }
+        # figure out what conversions to do
+        if ($type) {
+            return $$self{TAG_EXTRA}{$tag}{Rational} if $type eq 'Rational';
+            return $$self{TAG_EXTRA}{$tag}{BinVal} if $type eq 'Bin';
+        } else {
+            $type = $$self{OPTIONS}{PrintConv} ? 'PrintConv' : 'ValueConv';
+        }
+        $value = $$rawValue{$tag};
+        return () unless defined $value;
         $tagInfo = $$self{TAG_INFO}{$tag};
         if ($$tagInfo{Struct} and ref $value) {
             # must load XMPStruct.pl just in case (should already be loaded if
@@ -9991,7 +9989,7 @@ sub ProcessBinaryData($$$)
             $tagInfo = $self->GetTagInfo($tagTablePtr, $index);
             unless ($tagInfo) {
                 next unless defined $tagInfo;
-                # $entry = offset of value relative to directory start (or end if negative)
+                # $entry = offset of value relative to directory start (or ignore if negative)
                 my $entry = int($index) * $increment + $varSize;
                 if ($entry < 0) {
                     $entry += $size;
@@ -10017,7 +10015,7 @@ sub ProcessBinaryData($$$)
         }
         # get relative offset of this entry
         my $entry = int($index) * $increment + $varSize;
-        # allow negative indices to represent bytes from end
+        # allow negative indices to represent bytes relative to end
         if ($entry < 0) {
             $entry += $size;
             next if $entry < 0;
@@ -10147,6 +10145,8 @@ sub ProcessBinaryData($$$)
             } else {
                 $len = $more;
             }
+            my $extra = $mask ? sprintf(', mask 0x%.2x',$mask) : '';
+            $extra .= sprintf(', offset 0x%.4x',$entry) if $index != $entry;
             $self->VerboseInfo($index, $tagInfo,
                 Table  => $tagTablePtr,
                 Value  => $val,
@@ -10156,7 +10156,7 @@ sub ProcessBinaryData($$$)
                 Addr   => $entry+$dirStart+$base+$dataPos,
                 Format => $format,
                 Count  => $count,
-                Extra  => $mask ? sprintf(', mask 0x%.2x',$mask) : undef,
+                Extra  => $extra,
             );
         }
         $offAdj and $self->VPrint(2, $offAdj);

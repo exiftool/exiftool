@@ -1362,11 +1362,15 @@ well as newer tags and values added by later models.</p>
   <br>1 = 2 shots
   <br>2 = 5 shots
   <br>3 = 7 shots
-  <br><span class=n>(models storing two values)</span>
-  <br>&#39;2 1&#39; = 2 shots
-  <br>&#39;3 0&#39; = 3 shots
-  <br>&#39;5 2&#39; = 5 shots
-  <br>&#39;7 3&#39; = 7 shots</span></td></tr>
+  <br><span class=n>(models storing two values)</span></span><table class=cols><tr>
+  <td>&#39;2 0&#39; = 2 shots (2 0)
+  <br>&#39;2 1&#39; = 2 shots (2 1)
+  <br>&#39;3 0&#39; = 3 shots (3 0)
+  <br>&#39;5 0&#39; = 5 shots (5 0)</td><td>&nbsp;&nbsp;</td>
+  <td>&#39;5 2&#39; = 5 shots (5 2)
+  <br>&#39;7 0&#39; = 7 shots (7 0)
+  <br>&#39;7 3&#39; = 7 shots (7 3)</td></tr></table>
+</td></tr>
 <tr>
 <td title='0x0107 = 263'>0x0107</td>
 <td>SpotMeterLinkToAFPoint</td>
@@ -1409,8 +1413,9 @@ well as newer tags and values added by later models.</p>
 <tr class=b>
 <td title='0x010c = 268'>0x010c</td>
 <td>ShutterSpeedRange
+  <br>ShutterSpeedRange
   <br>ShutterSpeedRange</td>
-<td class=c>int32s[3]<br>int32s[4]</td>
+<td class=c>int32s[3]<br>int32s[4]<br>int32s[6]</td>
 <td><span class=s>[Value 0]
   <br>0 = Disable
   <br>1 = Enable</span></td></tr>
@@ -1495,13 +1500,19 @@ well as newer tags and values added by later models.</p>
   <br>Bit 2 = Spot
   <br>Bit 3 = Center-weighted</span></td></tr>
 <tr>
+<td title='0x0115 = 277'>0x0115</td>
+<td>SpeedFromMeteringAutoISO</td>
+<td class=c>int32s</td>
+<td><span class=s>0 = Restore Auto after metering
+  <br>1 = Retain speed after metering</span></td></tr>
+<tr class=b>
 <td title='0x0201 = 513'>0x0201</td>
 <td>LongExposureNoiseReduction</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Off
   <br>1 = Auto
   <br>2 = On</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x0202 = 514'>0x0202</td>
 <td>HighISONoiseReduction</td>
 <td class=c>int32s</td>
@@ -1513,13 +1524,13 @@ well as newer tags and values added by later models.</p>
   <br><span class=n>(other models)</span>
   <br>0 = Off
   <br>1 = On</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x0203 = 515'>0x0203</td>
 <td>HighlightTonePriority</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Disable
   <br>1 = Enable</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x0204 = 516'>0x0204</td>
 <td>AutoLightingOptimizer</td>
 <td class=c>int32s</td>
@@ -1531,37 +1542,37 @@ well as newer tags and values added by later models.</p>
   <br><span class=n>(other models)</span>
   <br>0 = Enable
   <br>1 = Disable</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x0304 = 772'>0x0304</td>
 <td>ETTLII</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Evaluative
   <br>1 = Average</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x0305 = 773'>0x0305</td>
 <td>ShutterCurtainSync</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = 1st-curtain sync
   <br>1 = 2nd-curtain sync</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x0306 = 774'>0x0306</td>
 <td>FlashFiring</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Fires
   <br>1 = Does not fire</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x0407 = 1031'>0x0407</td>
 <td>ViewInfoDuringExposure</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Disable
   <br>1 = Enable</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x0408 = 1032'>0x0408</td>
 <td>LCDIlluminationDuringBulb</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Off
   <br>1 = On</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x0409 = 1033'>0x0409</td>
 <td>InfoButtonWhenShooting</td>
 <td class=c>int32s</td>
@@ -1571,7 +1582,7 @@ well as newer tags and values added by later models.</p>
   <br><span class=n>(1D Mark IV)</span>
   <br>0 = Displays shooting functions
   <br>1 = Displays camera settings</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x040a = 1034'>0x040a</td>
 <td>ViewfinderWarnings</td>
 <td class=c>int32s</td>
@@ -1584,26 +1595,26 @@ well as newer tags and values added by later models.</p>
   <br>Bit 6 = Noise reduction
   <br>Bit 7 = HDR</td></tr></table>
 </td></tr>
-<tr class=b>
+<tr>
 <td title='0x040b = 1035'>0x040b</td>
 <td>LVShootingAreaDisplay</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Masked
   <br>1 = Outlined</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x040c = 1036'>0x040c</td>
 <td>LVShootingAreaDisplay</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Masked
   <br>1 = Outlined</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x0501 = 1281'>0x0501</td>
 <td>USMLensElectronicMF</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Enable after one-shot AF
   <br>1 = Disable after one-shot AF
   <br>2 = Disable in AF mode</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x0502 = 1282'>0x0502</td>
 <td>AIServoTrackingSensitivity</td>
 <td class=c>int32s</td>
@@ -1612,7 +1623,7 @@ well as newer tags and values added by later models.</p>
   <br>0 = Standard
   <br>1 = Medium Fast
   <br>2 = Fast</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x0503 = 1283'>0x0503</td>
 <td>AIServoImagePriority</td>
 <td class=c>int32s</td>
@@ -1620,19 +1631,19 @@ well as newer tags and values added by later models.</p>
   <br>1 = 1: AF, 2: Drive speed
   <br>2 = 1: Release, 2: Drive speed
   <br>3 = 1: Release, 2: Tracking</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x0504 = 1284'>0x0504</td>
 <td>AIServoTrackingMethod</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Main focus point priority
   <br>1 = Continuous AF track priority</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x0505 = 1285'>0x0505</td>
 <td>LensDriveNoAF</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Focus search on
   <br>1 = Focus search off</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x0506 = 1286'>0x0506</td>
 <td>LensAFStopButton</td>
 <td class=c>int32s</td>
@@ -1646,7 +1657,7 @@ well as newer tags and values added by later models.</p>
   <br>6 = Switch to registered AF point
   <br>7 = Spot AF</td></tr></table>
 </td></tr>
-<tr class=b>
+<tr>
 <td title='0x0507 = 1287'>0x0507</td>
 <td>AFMicroadjustment</td>
 <td class=c>int32s[5]</td>
@@ -1654,7 +1665,7 @@ well as newer tags and values added by later models.</p>
   <br>0 = Disable
   <br>1 = Adjust all by same amount
   <br>2 = Adjust by lens</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x0508 = 1288'>0x0508</td>
 <td>AFPointAreaExpansion</td>
 <td class=c>int32s</td>
@@ -1670,7 +1681,7 @@ well as newer tags and values added by later models.</p>
   <br>1 = Left/right AF points
   <br>2 = Surrounding AF points
   <br>3 = All 45 points area</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x0509 = 1289'>0x0509</td>
 <td>SelectableAFPoint</td>
 <td class=c>int32s</td>
@@ -1688,7 +1699,7 @@ well as newer tags and values added by later models.</p>
   <br>4 = Inner 9 Points, Multi-controller selectable
   <br>5 = Outer 9 Points, Multi-controller selectable</td></tr></table>
 </td></tr>
-<tr>
+<tr class=b>
 <td title='0x050a = 1290'>0x050a</td>
 <td>SwitchToRegisteredAFPoint</td>
 <td class=c>int32s</td>
@@ -1699,14 +1710,14 @@ well as newer tags and values added by later models.</p>
   <br><span class=n>(other models)</span>
   <br>0 = Disable
   <br>1 = Enable</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x050b = 1291'>0x050b</td>
 <td>AFPointAutoSelection</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Control-direct:disable/Main:enable
   <br>1 = Control-direct:disable/Main:disable
   <br>2 = Control-direct:enable/Main:enable</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x050c = 1292'>0x050c</td>
 <td>AFPointDisplayDuringFocus</td>
 <td class=c>int32s</td>
@@ -1720,13 +1731,13 @@ well as newer tags and values added by later models.</p>
   <br>2 = Selected (pre-AF, focused)
   <br>3 = Selected (focused)
   <br>4 = Disable display</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x050d = 1293'>0x050d</td>
 <td>AFPointBrightness</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Normal
   <br>1 = Brighter</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x050e = 1294'>0x050e</td>
 <td>AFAssistBeam</td>
 <td class=c>int32s</td>
@@ -1739,7 +1750,7 @@ well as newer tags and values added by later models.</p>
   <br>1 = Does not emit
   <br>2 = Only ext. flash emits
   <br>3 = IR AF assist beam only</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x050f = 1295'>0x050f</td>
 <td>AFPointSelectionMethod</td>
 <td class=c>int32s</td>
@@ -1750,7 +1761,7 @@ well as newer tags and values added by later models.</p>
   <br><span class=n>(60D)</span>
   <br>0 = AF point button: Activate AF Sel; Rear dial: Select AF points
   <br>1 = AF point button: Auto selection; Rear dial: Manual selection</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x0510 = 1296'>0x0510</td>
 <td>VFDisplayIllumination
   <br>SuperimposedDisplay</td>
@@ -1762,7 +1773,7 @@ well as newer tags and values added by later models.</p>
   <br><span class=n>(other models)</span>
   <br>0 = On
   <br>1 = Off</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x0511 = 1297'>0x0511</td>
 <td>AFDuringLiveView</td>
 <td class=c>int32s</td>
@@ -1773,7 +1784,7 @@ well as newer tags and values added by later models.</p>
   <br>0 = Disable
   <br>1 = Quick mode
   <br>2 = Live mode</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x0512 = 1298'>0x0512</td>
 <td>SelectAFAreaSelectMode</td>
 <td class=c>int32s</td>
@@ -1782,68 +1793,68 @@ well as newer tags and values added by later models.</p>
   <br>1 = Enable
   <br>2 = Register
   <br>3 = Select AF-modes</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x0513 = 1299'>0x0513</td>
 <td>ManualAFPointSelectPattern</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Stops at AF area edges
   <br>1 = Continuous</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x0514 = 1300'>0x0514</td>
 <td>DisplayAllAFPoints</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Enable
   <br>1 = Disable</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x0515 = 1301'>0x0515</td>
 <td>FocusDisplayAIServoAndMF</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Enable
   <br>1 = Disable</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x0516 = 1302'>0x0516</td>
 <td>OrientationLinkedAFPoint</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Same for vertical and horizontal
   <br>1 = Select different AF points</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x0517 = 1303'>0x0517</td>
 <td>MultiControllerWhileMetering</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Off
   <br>1 = AF point selection</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x0518 = 1304'>0x0518</td>
 <td>AccelerationTracking</td>
 <td class=c>int32s</td>
 <td>&nbsp;</td></tr>
-<tr class=b>
+<tr>
 <td title='0x0519 = 1305'>0x0519</td>
 <td>AIServoFirstImagePriority</td>
 <td class=c>int32s</td>
 <td><span class=s>-1 = Release priority
   <br>0 = Equal priority
   <br>1 = Focus priority</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x051a = 1306'>0x051a</td>
 <td>AIServoSecondImagePriority</td>
 <td class=c>int32s</td>
 <td><span class=s>-1 = Shooting speed priority
   <br>0 = Equal priority
   <br>1 = Focus priority</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x051b = 1307'>0x051b</td>
 <td>AFAreaSelectMethod</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = AF area selection button
   <br>1 = Main dial</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x051c = 1308'>0x051c</td>
 <td>AutoAFPointColorTracking</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = On-Shot AF only
   <br>1 = Disable</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x051d = 1309'>0x051d</td>
 <td>VFDisplayIllumination</td>
 <td class=c>int32s</td>
@@ -1854,14 +1865,14 @@ well as newer tags and values added by later models.</p>
   <br>[Value 1]
   <br>0 = Non-illuminated
   <br>1 = Illuminated</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x051e = 1310'>0x051e</td>
 <td>InitialAFPointAIServoAF</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Auto
   <br>1 = Initial AF point selected
   <br>2 = Manual AF point</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x060f = 1551'>0x060f</td>
 <td>MirrorLockup</td>
 <td class=c>int32s</td>
@@ -1869,7 +1880,7 @@ well as newer tags and values added by later models.</p>
   <br>0 = Disable
   <br>1 = Enable
   <br>2 = Enable: Down with Set</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x0610 = 1552'>0x0610</td>
 <td>ContinuousShootingSpeed
   <br>ContinuousShootingSpeed
@@ -1881,14 +1892,14 @@ well as newer tags and values added by later models.</p>
   <br>[Value 0]
   <br>0 = Disable
   <br>1 = Enable</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x0611 = 1553'>0x0611</td>
 <td>ContinuousShotLimit</td>
 <td class=c>int32s[2]</td>
 <td><span class=s>[Value 0]
   <br>0 = Disable
   <br>1 = Enable</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x0612 = 1554'>0x0612</td>
 <td>RestrictDriveModes
   <br>RestrictDriveModes</td>
@@ -1896,7 +1907,7 @@ well as newer tags and values added by later models.</p>
 <td><span class=s>[Value 0]
   <br>0 = Disable
   <br>1 = Enable</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x0701 = 1793'>0x0701</td>
 <td>Shutter-AELock
   <br>AFAndMeteringButtons
@@ -1924,13 +1935,13 @@ well as newer tags and values added by later models.</p>
   <br>2 = Metering start/Meter + AF start
   <br>3 = AE lock/Metering + AF start
   <br>4 = Metering + AF start/disable</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x0702 = 1794'>0x0702</td>
 <td>AFOnAELockButtonSwitch</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Disable
   <br>1 = Enable</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x0703 = 1795'>0x0703</td>
 <td>QuickControlDialInMeter</td>
 <td class=c>int32s</td>
@@ -1939,7 +1950,7 @@ well as newer tags and values added by later models.</p>
   <br>2 = ISO speed
   <br>3 = AF point selection swapped with Exposure comp
   <br>4 = ISO speed swapped with Exposure comp</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x0704 = 1796'>0x0704</td>
 <td>SetButtonWhenShooting</td>
 <td class=c>int32s</td>
@@ -1996,32 +2007,32 @@ well as newer tags and values added by later models.</p>
   <br>6 = Menu display
   <br>7 = Image playback</td></tr></table>
 </td></tr>
-<tr class=b>
+<tr>
 <td title='0x0705 = 1797'>0x0705</td>
 <td>ManualTv</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Tv=Main/Av=Control
   <br>1 = Tv=Control/Av=Main</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x0706 = 1798'>0x0706</td>
 <td>DialDirectionTvAv</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Normal
   <br>1 = Reversed</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x0707 = 1799'>0x0707</td>
 <td>AvSettingWithoutLens</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Disable
   <br>1 = Enable</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x0708 = 1800'>0x0708</td>
 <td>WBMediaImageSizeSetting</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Rear LCD panel
   <br>1 = LCD monitor
   <br>2 = Off (disable button)</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x0709 = 1801'>0x0709</td>
 <td>LockMicrophoneButton</td>
 <td class=c>int32s</td>
@@ -2030,13 +2041,13 @@ well as newer tags and values added by later models.</p>
   <br>1 = Record memo (protect:disable)
   <br>2 = Play memo (hold:record memo)
   <br>3 = Rating (protect/memo:disable)</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x070a = 1802'>0x070a</td>
 <td>ButtonFunctionControlOff</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Normal (enable)
   <br>1 = Disable main, Control, Multi-control</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x070b = 1803'>0x070b</td>
 <td>AssignFuncButton</td>
 <td class=c>int32s</td>
@@ -2045,24 +2056,24 @@ well as newer tags and values added by later models.</p>
   <br>2 = Exposure comp./AEB setting
   <br>3 = Image jump with main dial
   <br>4 = Live view function settings</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x070c = 1804'>0x070c</td>
 <td>CustomControls</td>
 <td class=c>int32s</td>
 <td>&nbsp;</td></tr>
-<tr class=b>
+<tr>
 <td title='0x070d = 1805'>0x070d</td>
 <td>StartMovieShooting</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Default (from LV)
   <br>1 = Quick start (FEL button)</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x070e = 1806'>0x070e</td>
 <td>FlashButtonFunction</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Raise built-in flash
   <br>1 = ISO speed</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x070f = 1807'>0x070f</td>
 <td>MultiFunctionLock</td>
 <td class=c>int32s</td>
@@ -2075,41 +2086,47 @@ well as newer tags and values added by later models.</p>
   <br>Bit 0 = Main dial
   <br>Bit 1 = Quick control dial
   <br>Bit 2 = Multi-controller</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x0710 = 1808'>0x0710</td>
 <td>TrashButtonFunction</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Normal (set center AF point)
   <br>1 = Depth-of-field preview</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x0711 = 1809'>0x0711</td>
 <td>ShutterReleaseWithoutLens</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Disable
   <br>1 = Enable</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x0712 = 1810'>0x0712</td>
 <td>ControlRingRotation</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Normal
   <br>1 = Reversed</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x0713 = 1811'>0x0713</td>
 <td>FocusRingRotation</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Normal
   <br>1 = Reversed</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x0714 = 1812'>0x0714</td>
 <td>RFLensMFFocusRingSensitivity</td>
 <td class=c>int32s</td>
 <td><span class=s>0 = Varies With Rotation Speed
   <br>1 = Linked To Rotation Angle</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x0715 = 1813'>0x0715</td>
 <td>CustomizeDials</td>
 <td class=c>int32s</td>
 <td>&nbsp;</td></tr>
+<tr class=b>
+<td title='0x0718 = 1816'>0x0718</td>
+<td>SwitchMainAndControlDial</td>
+<td class=c>int32s</td>
+<td><span class=s>0 = Disable
+  <br>1 = Enable</span></td></tr>
 <tr>
 <td title='0x080b = 2059'>0x080b</td>
 <td>FocusingScreen</td>
@@ -2214,11 +2231,33 @@ well as newer tags and values added by later models.</p>
 <td class=c>int32s</td>
 <td><span class=s>0 = Enable
   <br>1 = Disable</span></td></tr>
+<tr>
+<td title='0x0817 = 2071'>0x0817</td>
+<td>SwitchingStillMovie</td>
+<td class=c>int32s</td>
+<td><span class=s>0 = Still photo/movie recording
+  <br>1 = Silent shutter function switching
+  <br>2 = Disable</span></td></tr>
+<tr class=b>
+<td title='0x0818 = 2072'>0x0818</td>
+<td>SmartController</td>
+<td class=c>int32s[2]</td>
+<td><span class=s>[Value 0]
+  <br>0 = Enable
+  <br>1 = Disable vertical only
+  <br>2 = Disable</span></td></tr>
+<tr>
+<td title='0x0819 = 2073'>0x0819</td>
+<td>VerticalSwitchingControls</td>
+<td class=c>int32s</td>
+<td><span class=s>0 = Off
+  <br>1 = On
+  <br>2 = Disable using lock</span></td></tr>
 </table></td></tr></table></blockquote>
 
 <hr>
 (This document generated automatically by Image::ExifTool::BuildTagLookup)
-<br><i>Last revised Dec 20, 2021</i>
+<br><i>Last revised Dec 12, 2026</i>
 <p class=lf><a href='index.html'>&lt;-- ExifTool Tag Names</a></p>
 </body>
 </html>

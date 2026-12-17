@@ -310,6 +310,13 @@ sub ExtractObject($$;$)
             $raf->Read($buff, $size) == $size or return undef;
             $val = $et->Decode($buff, 'UTF16'); # (might as well support surrogates too)
         } elsif ($type == 10 or $type == 12 or $type == 13) { # array, set or dict
+            # prevent infinite recursion from self-referential containers
+            # (the dict parent-length check below does not cover arrays/sets)
+            local $$plistInfo{Depth} = ($$plistInfo{Depth} || 0) + 1;
+            if ($$plistInfo{Depth} > 100) {
+                $et->Warn('Possible deep recursion while parsing PLIST');
+                return undef;
+            }
             # the remaining types store a list of references
             my $refSize = $$plistInfo{RefSize};
             my $refProc = $$plistInfo{RefProc};

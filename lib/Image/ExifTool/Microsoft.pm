@@ -980,7 +980,7 @@ sub ReadXtraValue($$)
     for ($i=0; ;) {
         # (stored value includes size of $valLen and $valType, so subtract 6)
         my $valLen = Get32u(\$data, $valPos - 6) - 6;
-        last if $valPos + $valLen > length($data);
+        last if $valLen < 0 or $valPos + $valLen > length($data);
         my $valType = Get16u(\$data, $valPos - 2);
         my $val = substr($data, $valPos, $valLen);
         # Note: all dumb Microsoft values are little-endian inside a big-endian-format file

@@ -68,7 +68,7 @@ sub CleanFilename($);
 sub HasWildcards($);
 sub SetWindowTitle($);
 sub ProcessFiles($;$);
-sub ScanDir($$;$);
+sub ScanDir($$;$$);
 sub FindFileWindows($$);
 sub FileNotFound($);
 sub PreserveTime();
@@ -4299,11 +4299,23 @@ sub ProcessFiles($;$)
 
 #------------------------------------------------------------------------------
 # Scan directory for image files
-# Inputs: 0) ExifTool ref, 1) directory name, 2) list ref to return file names
-sub ScanDir($$;$)
+# Inputs: 0) ExifTool ref, 1) directory name, 2) list ref to return file names,
+#         3) hash ref of ancestor directory device/inode pairs (cycle check)
+sub ScanDir($$;$$)
 {
     local $_;
-    my ($et, $dir, $list) = @_;
+    my ($et, $dir, $list, $ancestors) = @_;
+    # do not recurse into a directory that is already an ancestor of itself
+    # (eg. through a symbolic link cycle)
+    my @stat = stat $dir;
+    if (@stat and $stat[1]) {
+        my $id = "$stat[0]:$stat[1]";
+        if ($ancestors and $$ancestors{$id}) {
+            Warn("Skipping directory cycle: $dir\n");
+            return;
+        }
+        $ancestors = { $ancestors ? %$ancestors : (), $id => 1 };
+    }
     my (@fileList, $done, $file, $utf8Name, $winSurrogate, $endThisDir);
     my $enc = $et->Options('CharsetFileName');
     # recode as UTF-8 if necessary
@@ -4369,7 +4381,7 @@ sub ScanDir($$;$)
             next if $file =~ /^\./ and $recurse == 1;
             # note: this doesn't work in Windows cmd (see forum17243)
             next if $ignore{$file} or ($ignore{SYMLINKS} and -l $path);
-            ScanDir($et, $path, $list);
+            ScanDir($et, $path, $list, $ancestors);
             last if $end;
             next;
         }

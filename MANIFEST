@@ -738,6 +738,7 @@ t/Lytro.t
 t/Lytro_2.out
 t/M2TS.t
 t/M2TS_2.out
+t/Malformed.t
 t/MIE.t
 t/MIE_2.out
 t/MIE_3.out

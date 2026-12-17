@@ -1528,6 +1528,7 @@ sub ProcessItemID($$$)
             my $len = Get16u($dataPt, $beefStart);
             my $beefID = Get32u($dataPt, $beefStart + 4);
             ($beefID & 0xffff0000) == 0xbeef0000 or $et->Warn('Invalid 0xbeef extension'), last;
+            $len >= 8 or $et->Warn('Invalid 0xbeef extension length'), last;
             $beefStart + $len <= $end or $et->Warn('Truncated 0xbeef extension'), last;
             AddTagToTable($tagTablePtr, $beefID, {
                 Name => sprintf('Unknown_beef%.4x', $beefID & 0xffff),

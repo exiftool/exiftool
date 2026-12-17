@@ -113,9 +113,17 @@ sub ProcessRWZ($$)
         my $len = Get32u(\$buff, 40);
         unless ($raf->Read($buff, $len) == $len and
             $end0 + ($end1 - $pos1) + ($origSize - $pos2) == $metaSize and
-            $end0 <= $pos1 and $pos1 <= $end1 and $end1 <= $pos2)
+            $end0 <= $pos1 and $pos1 <= $end1 and $end1 <= $pos2 and
+            $pos2 <= $origSize and
+            $metaSize + ($pos1 - $end0) + ($pos2 - $end1) == $origSize)
         {
             $et->Warn('Error reading image metadata');
+            return 1;
+        }
+        # the re-assembled file below is allocated in memory, including
+        # zero padding for the image-data gaps, so limit its total size
+        if ($origSize > 100000000) {
+            $et->Warn('Original file too large to extract Rawzor metadata');
             return 1;
         }
         # uncompress the metadata

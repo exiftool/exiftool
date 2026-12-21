@@ -16,7 +16,7 @@ use vars qw($VERSION);
 use Image::ExifTool qw(:DataAccess :Utils);
 use Image::ExifTool::Canon;
 
-$VERSION = '1.07';
+$VERSION = '1.08';
 
 sub ProcessRealMeta($$$);
 sub ProcessRealProperties($$$);
@@ -442,6 +442,7 @@ sub ProcessRealMeta($$$)
         $valuePos += $pos;
         $subPropPos += $pos;
         # validate what we have read so far
+        last unless $size;
         last if $pos + $size > $dirEnd;
         last if $pos + 28 + $nameLen > $dirEnd;
         last if $valuePos <  $pos + 28 + $nameLen;

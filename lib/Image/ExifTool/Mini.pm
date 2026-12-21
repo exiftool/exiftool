@@ -137,7 +137,7 @@ sub SetBits($$;$)
         my $n = $num;
         $n = 8 - $b if $n + $b > 8;     # num bits to write in this byte
         $num -= $n;                     # num bits remaining to write
-        my $mask = 0xff >> (8 - $n);    # mask for bits to use
+        my $mask = 0xff >> (8 - $n);    # mask for bits to set
         # add bits to current byte
         $byte |= (($val >> $num) & $mask) << (8 - $n - $b);
         if ($i < length($$dataPt)) {

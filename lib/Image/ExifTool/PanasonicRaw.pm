@@ -21,7 +21,7 @@ use vars qw($VERSION);
 use Image::ExifTool qw(:DataAccess :Utils);
 use Image::ExifTool::Exif;
 
-$VERSION = '1.29';
+$VERSION = '1.30';
 
 sub ProcessJpgFromRaw($$$);
 sub WriteJpgFromRaw($$$);
@@ -523,11 +523,8 @@ my %panasonicWhiteBalance = ( #forum9396
         Writable => 'int32u',
     },
     0x1106 => { #github555
-        Name => 'FocusDistance',
+        Name => 'FocusPosition',
         Writable => 'int32u',
-        Notes => 'valid only for some models',
-        RawConv => '$val || undef',
-        PrintConv => '$val == 0x7fffffff ? "inf" : ($val < 100 ? $val : $val/1000) . " m"',
     },
     0x1200 => { #forum9278
         Name => 'LensAttached',

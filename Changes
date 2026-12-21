@@ -7,6 +7,15 @@ RSS feed: https://exiftool.org/rss.xml
 Note: The most recent production release is Version 13.68. (Other versions are
 considered development releases, and are not uploaded to MetaCPAN.)
 
+Dec. 21, 2026 - Version 13.70
+
+  - Now requires Perl 5.005 (july 1998) or later (previously required 5.004)
+  - Added comprehensive write support for jbrd-JXL images, including the ability
+    to delete the jbrd box while preserving EXIF, XMP and ICC metadata (using
+    -JpegReconstructionData= on the command line)
+  - Renamed the new PanasonicRaw FocusDistance tag to FocusPosition because it
+    was only a valid distance for a few models
+
 Dec. 15, 2026 - Version 13.69
 
   - Added support for Hasselblad maker notes
@@ -16,7 +25,7 @@ Dec. 15, 2026 - Version 13.69
   - Decode some new Panasonic tags (thanks Karsten Gieselmann)
   - Decode some new CustomFunctions for Canon R-series cameras
   - Decode FocusDistance from Panasonic RW2 files for some models (github #555)
-  - Decode ShutterType for Sony 7RM6 (thanks Jos Roost, github #537)
+  - Decode ShutterType for Sony 7M5 (thanks Jos Roost, github #537)
   - Improved a language conversions for a few tags (thanks Albert Shan)
   - Enhanced -v2 output to show value offsets in binary data when they differ
     from the tag ID

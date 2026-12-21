@@ -1,7 +1,7 @@
 #------------------------------------------------------------------------------
 # File:         Jpeg2000.pm
 #
-# Description:  Read JPEG 2000 meta information
+# Description:  Read/write JPEG 2000 meta information
 #
 # Revisions:    02/11/2005 - P. Harvey Created
 #               06/22/2007 - PH Added write support (EXIF, IPTC and XMP only)
@@ -13,14 +13,13 @@
 package Image::ExifTool::Jpeg2000;
 
 use strict;
-use vars qw($VERSION);
+use vars qw($VERSION @ISA @EXPORT_OK);
 use Image::ExifTool qw(:DataAccess :Utils);
 
-$VERSION = '1.45';
+$VERSION = '1.46';
 
 sub ProcessJpeg2000Box($$$);
 sub ProcessJUMD($$$);
-sub ProcessJXLCodestream($$;$);
 
 my %resolutionUnit = (
     -3 => 'km',
@@ -36,7 +35,7 @@ my %resolutionUnit = (
 );
 
 # top-level boxes containing image data
-my %isImageData = ( jp2c=>1, jbrd=>1, jxlp=>1, jxlc=>1 );
+my %isImageData = ( jp2c=>1, jxlp=>1, jxlc=>1 );
 
 # map of where information is written in JPEG2000 image
 my %jp2Map = (
@@ -448,14 +447,17 @@ my %j2cMarker = (
 #
 # stuff seen in JPEG XL images:
 #
-  # jbrd - JPEG Bitstream Reconstruction Data (allows lossless conversion back to original JPG)
+    jbrd => {  # (allows lossless conversion back to original JPG)
+        Name => 'JPEGReconstructionData',
+        SubDirectory => { TagTable => 'Image::ExifTool::JXL::jbrd' },
+    },
     jxlc => {
         Name => 'JXLCodestream',
-        SubDirectory => { TagTable => 'Image::ExifTool::Jpeg2000::JXL' },
+        SubDirectory => { TagTable => 'Image::ExifTool::JXL::Main' },
     },
     jxlp => {
         Name => 'PartialJXLCodestream',
-        SubDirectory => { TagTable => 'Image::ExifTool::Jpeg2000::JXL' },
+        SubDirectory => { TagTable => 'Image::ExifTool::JXL::Main' },
     },
     Exif => {
         Name => 'EXIF',
@@ -761,28 +763,6 @@ my %j2cMarker = (
     'sig'   => { Name => 'JUMDSignature', PrintConv => 'unpack "H*", $val' },
 );
 
-%Image::ExifTool::Jpeg2000::JXL = (
-    GROUPS => { 1 => 'JXL', 2 => 'Image' },
-    NOTES => 'Information extracted from a JPEG XL codestream.',
-    VARS => { ID_FMT => 'none' },
-    PROCESS_PROC => \&ProcessJXLCodestream,
-    ImageWidth => { },
-    ImageHeight => { },
-    Orientation => {
-        Name => 'Orientation',
-        PrintConv => {
-            1 => 'Horizontal (normal)',
-            2 => 'Mirror horizontal',
-            3 => 'Rotate 180',
-            4 => 'Mirror vertical',
-            5 => 'Mirror horizontal and rotate 270 CW',
-            6 => 'Rotate 90 CW',
-            7 => 'Mirror horizontal and rotate 90 CW',
-            8 => 'Rotate 270 CW',
-        },
-    },
-);
-
 #------------------------------------------------------------------------------
 # Read JUMBF box to keep track of sub-document numbers
 # Inputs: 0) ExifTool ref, 1) dirInfo ref, 2) tag table ref
@@ -892,6 +872,7 @@ sub BrotliWarn($$;$)
 sub CreateNewBoxes($$)
 {
     my ($et, $outfile) = @_;
+    return 1 if $$et{jbrdInfo};   # completely different logic if jbrd box exists (grrr)
     my $addTags = $$et{AddJp2Tags};
     my $addDirs = $$et{AddJp2Dirs};
     delete $$et{AddJp2Tags};
@@ -1105,16 +1086,6 @@ sub ProcessJpeg2000Box($$$)
             if ($boxID eq 'ftbl') {
                 $et->Error("Can't yet handle fragmented JPX files");
                 return -1;
-            } elsif ($boxID eq 'jbrd') {
-                if ($$et{OPTIONS}{IgnoreMinorErrors}) {
-                    $et->Warn("Deleting 'jbrd' box");
-                    $raf->Seek($boxLen-8,1) or $et->Error('Seek error') if $raf;
-                    next;
-                } else {
-                    $$et{Has_jbrd} = 1;
-                }
-            } elsif ($boxID eq 'jxlp' and $$et{Has_jbrd} and $$et{DidEdit}) {
-                $et->Error("Editing would break byte-for-byte JPEG recovery", 1);
             } elsif ($boxID eq 'colr' and $doColour) {
                 # remove old colr boxes if necessary
                 if ($doColour == 1) { # did we successfully write the new colr box?
@@ -1197,6 +1168,10 @@ sub ProcessJpeg2000Box($$$)
             }
             $valuePtr = 0;
             $dataLen = $boxLen;
+            if ($$et{jbrdInfo} and ($boxID eq 'jxlc' or $boxID eq 'jxlp' and $buff=~/^[\x80-\xff]/)) {
+                # read/write jbrd-affected metadata now that we have everything we need
+                Image::ExifTool::JXL::Finish_jbrd($et, $dirInfo);
+            }
         } elsif ($pos + $boxLen > $dirEnd) {
             $err = '';
             last;
@@ -1274,18 +1249,27 @@ sub ProcessJpeg2000Box($$$)
                 OutFile => $outfile,
                 Base => $base + $dataPos + $subdirStart,
             );
+            my $fakeID = $boxID;
+            if ($boxID eq 'brob') {
+                # I have seen 'brob' ID's with funny cases, so standardize these
+                $fakeID = 'xml ' if $$dataPt =~ /^xml /i;
+                $fakeID = 'Exif' if $$dataPt =~ /^Exif/i;
+            }
+            # completely different logic if jbrd box exists in JXL (grrr)
+            if ($$et{jbrdInfo} and ($fakeID eq 'xml ' or $fakeID eq 'Exif')) {
+                $$et{jbrdInfo}{BoxMeta}{$fakeID} = {
+                    DataPt => $dataPt,
+                    BoxID => $boxID,
+                };
+                $et->VPrint(2,"$$et{INDENT}  (deferred processing)\n") if $verbose;
+                next;   # process later
+            }
             my $uuid = $uuid{$$tagInfo{Name}};
             # remove "UUID-" prefix to allow appropriate directories to be written as a block
             $subdirInfo{DirName} =~ s/^UUID-//;
             my $subTable = GetTagTable($$subdir{TagTable}) || $tagTablePtr;
             if ($outfile) {
                 # (special case for brob box, which may be EXIF or XMP)
-                my $fakeID = $boxID;
-                if ($boxID eq 'brob') {
-                    # I have seen 'brob' ID's with funny cases, so standardize these
-                    $fakeID = 'xml ' if $$dataPt =~ /^xml /i;
-                    $fakeID = 'Exif' if $$dataPt =~ /^Exif/i;
-                }
                 my $newdir;
                 # only edit writable UUID, Exif and jp2h boxes
                 if ($uuid or $fakeID eq 'Exif' or ($fakeID eq 'xml ' and $$et{IsJXL}) or
@@ -1297,7 +1281,6 @@ sub ProcessJpeg2000Box($$$)
                     my $oldChanged = $$et{CHANGED};
                     $newdir = $et->WriteDirectory(\%subdirInfo, $subTable, $$subdir{WriteProc});
                     undef $newdir if $$et{CHANGED} == $oldChanged;
-                    $$et{DidEdit} = 1 if defined $newdir;
                     next if defined $newdir and not length $newdir; # next if deleting the box
                     # compress JXL EXIF or XMP metadata if requested
                     if (defined $newdir and $$et{IsJXL} and defined $compress and
@@ -1330,6 +1313,10 @@ sub ProcessJpeg2000Box($$$)
                             ++$$et{CHANGED};
                         }
                     }
+                } elsif ($boxID eq 'jbrd' and $$et{jbrdInfo}) {
+                    # process jbrd now and write later
+                    $et->ProcessDirectory(\%subdirInfo, $subTable);
+                    next;
                 } elsif (defined $uuid) {
                     $et->Warn("Not editing $$tagInfo{Name} box", 1);
                 }
@@ -1362,7 +1349,7 @@ sub ProcessJpeg2000Box($$$)
                         $err = 'JPEG 2000 format error';
                         last;
                     }
-                    $et->Warn("Unrecognized $$tagInfo{Name} box");
+                    $et->Warn("Error processing $$tagInfo{Name} box");
                 }
             }
         } elsif ($$tagInfo{Format} and not $outfile) {
@@ -1379,6 +1366,10 @@ sub ProcessJpeg2000Box($$$)
             Write($outfile, $boxhdr, substr($$dataPt, $valuePtr, $boxLen)) or $err = 1;
         }
     }
+    if ($$et{jbrdInfo}) {
+        $et->Error('Internal error. jbrd not processed');
+        delete $$et{jbrdInfo};
+    }
     if (defined $err) {
         $err or $err = 'Truncated JPEG 2000 box';
         if ($outfile) {
@@ -1392,43 +1383,8 @@ sub ProcessJpeg2000Box($$$)
 }
 
 #------------------------------------------------------------------------------
-# Get bits from current position in data block (least-significant bit first)
-# Inputs: 0) Bits object (Pos,DataPt), 1) number of bits to read, 2) tag name
-# Returns: value on success and stores as tag in $$bits{Vars} if name is given,
-#          or 0 on failure and sets Error in bits object
-sub GetBits($$;$)
-{
-    my ($bits, $num, $id) = @_;
-    return 0 unless $num;
-    my $end = int(($$bits{Pos} + $num - 1) / 8); # end byte
-    if ($end >= length(${$$bits{DataPt}})) {
-        $$bits{Pos} += $num;
-        $$bits{Error} = 1;
-        return 0;
-    }
-    my $i = int($$bits{Pos} / 8);   # index to current byte in data block
-    my $b = $$bits{Pos} - $i * 8;   # position of current bit (0=lsb, 7=msb)
-    $$bits{Pos} += $num;
-    my $byte = Get8u($$bits{DataPt}, $i);
-    my ($val, $j) = (0, 0);
-    for (;;) {
-        my $n = $num;
-        $n = 8 - $b if $n + $b > 8; # limit to num bits available in this byte
-        $num -= $n;
-        my $mask = (0xff << $b) & (0xff >> (8 - $b - $n));
-        $val |= ($byte & $mask) << ($j - $b);
-        last unless $num;
-        $j += $n;
-        $byte = Get8u($$bits{DataPt}, ++$i);  # get next byte
-        $b = 0;
-    }
-    $$bits{Vars}{$id} = $val if $id;
-    return $val;
-}
-
-#------------------------------------------------------------------------------
 # Read/write Brotli-encoded metadata
-# Inputs: 0) ExifTool ref, 1) dirInfoRef, 2) tag table ref
+# Inputs: 0) ExifTool ref, 1) dirInfo ref, 2) tag table ref
 # Returns: 1 on success when reading, or new data when writing (undef if unchanged)
 # (ref https://libjxl.readthedocs.io/en/latest/api_decoder.html)
 sub ProcessBrotli($$$)
@@ -1440,7 +1396,7 @@ sub ProcessBrotli($$$)
 
     my $isWriting = $$dirInfo{IsWriting};
     my $type = substr($$dataPt, 0, 4);
-    $et->VerboseDir("Decrypted Brotli '${type}'") unless $isWriting;
+    $et->VerboseDir("Uncompressed Brotli '${type}'") unless $isWriting;
     my %knownType = ( exif => 'Exif', 'xml ' => 'xml ', jumb => 'jumb' );
     my $stdType = $knownType{lc $type};
     unless ($stdType) {
@@ -1471,7 +1427,6 @@ sub ProcessBrotli($$$)
                 $dirInfo{Compact} = 1 if $compress;  # (no need to add padding if writing compressed)
                 $dat = $et->WriteDirectory(\%dirInfo, $tagTablePtr);
                 undef $dat if $$et{CHANGED} == $oldChanged;
-                $$et{DidEdit} = 1 if defined $dat;
             } else {
                 Image::ExifTool::XMP::ProcessXMP($et, \%dirInfo, $tagTablePtr);
             }
@@ -1484,7 +1439,6 @@ sub ProcessBrotli($$$)
                 $dat = $et->WriteDirectory(\%dirInfo, $tagTablePtr, \&Image::ExifTool::WriteTIFF);
                 undef $dat if $$et{CHANGED} == $oldChanged;
                 if (defined $dat) {
-                    $$et{DidEdit} = 1;
                     # add back header word
                     $dat = "\0\0\0\0" . $dat if length $dat;
                 }
@@ -1508,64 +1462,6 @@ sub ProcessBrotli($$$)
         $et->Warn('Install IO::Uncompress::Brotli to decode Brotli-compressed metadata');
         return undef if $isWriting;
     }
-    return 1;
-}
-
-#------------------------------------------------------------------------------
-# Extract parameters from JPEG XL codestream
-# Inputs: 0) ExifTool ref, 1) dirInfo ref (with DataPt), 2) optional tag table ref
-# Returns: 1 on success
-sub ProcessJXLCodestream($$;$)
-{
-    my ($et, $dirInfo, $tagTbl) = @_;
-    my $dataPt = $$dirInfo{DataPt};
-
-    unless ($$dataPt =~ /^(\0\0\0\0)?\xff\x0a/) { # validate codestream
-        return $tagTbl ? 1 : 0; # fail if it was a JXL codestream file
-    }
-    # ignore if already extracted (ie. subsequent jxlp boxes)
-    return 1 if $$et{ProcessedJXLCodestream};
-    $$et{ProcessedJXLCodestream} = 1;
-    $et->VerboseDir('JXLCodestream');
-    # work with first 64 bytes of codestream data
-    # (and add padding if necessary to avoid unpacking past end of data)
-    my $dat;
-    if (length $$dataPt > 64) {
-        $dat = substr($$dataPt, 0, 64);
-    } elsif (length $$dataPt < 18) {
-        $dat = $$dataPt . ("\0" x 18); # (so we'll have a minimum 14 bytes to work with)
-    } else {
-        $dat = $$dataPt;
-    }
-    $dat =~ s/^\0\0\0\0//s;  # remove jxlp header word
-    my $bits = {
-        DataPt => \$dat,
-        Pos    => 16, # (start at bit 16)
-    };
-    my ($x, $y);
-    my $small = GetBits($bits, 1);
-    if ($small) {
-        $y = (GetBits($bits, 5) + 1) * 8;
-    } else {
-        $y = GetBits($bits, [9, 13, 18, 30]->[GetBits($bits, 2)]) + 1;
-    }
-    my $ratio = GetBits($bits, 3);
-    if ($ratio == 0) {
-        if ($small) {
-            $x = (GetBits($bits, 5) + 1) * 8;;
-        } else {
-            $x = GetBits($bits, [9, 13, 18, 30]->[GetBits($bits, 2)]) + 1;
-        }
-    } else {
-        my $r = [[1,1],[12,10],[4,3],[3,2],[16,9],[5,4],[2,1]]->[$ratio-1];
-        $x = int($y * $$r[0] / $$r[1]);
-    }
-    $tagTbl or $tagTbl = GetTagTable('Image::ExifTool::Jpeg2000::JXL');
-    $et->HandleTag($tagTbl, ImageWidth => $x);
-    $et->HandleTag($tagTbl, ImageHeight => $y);
-    my $orientation = 1;
-    $orientation = GetBits($bits, 3) + 1 if not GetBits($bits, 1) and GetBits($bits, 1);
-    $et->HandleTag($tagTbl, Orientation => $orientation);
     return 1;
 }
 
@@ -1624,7 +1520,11 @@ sub ProcessJP2($$)
     }
     if ($outfile) {
         Write($outfile, $hdr) or return -1;
-        if ($$et{IsJXL}) {
+        if ($$et{jbrdInfo}) { # JXL with jbrd box (grrr)
+            $et->InitWriteDirs('JPEG'); # will assemble JPEG file for writing
+            delete $$et{ADD_DIRS}{ICC_Profile}; # can't add ICC_Profile
+            $$et{AddJp2Tags} = { }; # (don't add JP2 tags in jbrd-JXL files)
+        } elsif ($$et{IsJXL}) {
             $et->InitWriteDirs(\%jxlMap);
             $$et{AddJp2Tags} = { }; # (don't add JP2 tags in JXL files)
         } else {
@@ -1656,69 +1556,13 @@ sub ProcessJP2($$)
     return $et->ProcessDirectory(\%dirInfo, $tagTablePtr);
 }
 
-#------------------------------------------------------------------------------
-# Read/write meta information in a JPEG XL image
-# Inputs: 0) ExifTool object reference, 1) dirInfo reference
-# Returns: 1 on success, 0 if this wasn't a valid JPEG XL file, -1 on write error
-sub ProcessJXL($$)
-{
-    my ($et, $dirInfo) = @_;
-    my $raf = $$dirInfo{RAF};
-    my $outfile = $$dirInfo{OutFile};
-    my ($hdr, $buff);
-
-    return 0 unless $raf->Read($hdr,12) == 12;
-    if ($hdr eq "\0\0\0\x0cJXL \x0d\x0a\x87\x0a") {
-        # JPEG XL in ISO BMFF container
-        $$et{IsJXL} = 1;
-    } elsif ($hdr =~ /^\xff\x0a/) {
-        # JPEG XL codestream
-        if ($outfile) {
-            if ($$et{OPTIONS}{IgnoreMinorErrors}) {
-                $et->Warn('Wrapped JXL codestream in ISO BMFF container');
-            } else {
-                $et->Error('Will wrap JXL codestream in ISO BMFF container for writing',1);
-                return 0;
-            }
-            $$et{IsJXL} = 2;
-            my $buff = "\0\0\0\x0cJXL \x0d\x0a\x87\x0a\0\0\0\x14ftypjxl \0\0\0\0jxl ";
-            # add metadata to empty ISO BMFF container
-            $$dirInfo{RAF} = File::RandomAccess->new(\$buff);
-        } else {
-            $et->SetFileType('JXL Codestream','image/jxl', 'jxl');
-            if ($$et{ImageDataHash} and $raf->Seek(0,0)) {
-                $et->ImageDataHash($raf, undef, 'JXL');
-            }
-            return ProcessJXLCodestream($et, { DataPt => \$hdr });
-        }
-    } else {
-        return 0;
-    }
-    $raf->Seek(0,0) or $et->Error('Seek error'), return 0;
-
-    my $success = ProcessJP2($et, $dirInfo);
-
-    if ($outfile and $success > 0 and $$et{IsJXL} == 2) {
-        # attach the JXL codestream box to the ISO BMFF file
-        $raf->Seek(0,2) or return -1;
-        my $size = $raf->Tell();
-        $raf->Seek(0,0) or return -1;
-        SetByteOrder('MM');
-        Write($outfile, Set32u($size + 8), 'jxlc') or return -1;
-        while ($raf->Read($buff, 65536)) {
-            Write($outfile, $buff) or return -1;
-        }
-    }
-    return $success;
-}
-
 1;  # end
 
 __END__
 
 =head1 NAME
 
-Image::ExifTool::Jpeg2000 - Read JPEG 2000 meta information
+Image::ExifTool::Jpeg2000 - Read/write JPEG 2000 meta information
 
 =head1 SYNOPSIS
 
@@ -1726,8 +1570,8 @@ This module is used by Image::ExifTool
 
 =head1 DESCRIPTION
 
-This module contains routines required by Image::ExifTool to read JPEG 2000
-files.
+This module contains routines required by Image::ExifTool to read and write
+JPEG 2000 files.
 
 =head1 AUTHOR
 

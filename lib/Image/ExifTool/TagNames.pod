@@ -12,7 +12,7 @@ meta information extracted from or written to a file.
 =head1 TAG TABLES
 
 The tables listed below give the names of all tags recognized by ExifTool.
-They contain a total of 34047 tags, with 21739 unique tag names.
+They contain a total of 34048 tags, with 21740 unique tag names.
 
 B<Tag ID>, B<Index#> or B<Sequence> is given in the first column of each
 table.  A B<Tag ID> is the computer-readable equivalent of a tag name, and
@@ -25526,7 +25526,7 @@ These tags are found in IFD0 of Panasonic/Leica RAW, RW2 and RWL images.
   0x1101   FocusStepCount                       no
   0x1102   FlashFired                           no
   0x1105   ZoomPosition                         no
-  0x1106   FocusDistance                        no
+  0x1106   FocusPosition                        no
   0x1200   LensAttached                         no
   0x1201   LensTypeMake                         no
   0x1202   LensTypeModel                        no
@@ -27655,6 +27655,7 @@ specification.
   'ihdr'   ImageHeader                          Jpeg2000 ImageHeader
   'inst'   InstructionSet                       no
   'jP  '   JP2Signature                         no
+  'jbrd'   JPEGReconstructionData               JXL jbrd
   'jp2c'   ContiguousCodestream                 no
            PreviewImage                         no
   'jp2h'   JP2Header                            Jpeg2000
@@ -27664,8 +27665,8 @@ specification.
   'json'   JSONData                             JSON
   'jumb'   JUMBFBox                             Jpeg2000
   'jumd'   JUMBFDescr                           Jpeg2000 JUMD
-  'jxlc'   JXLCodestream                        Jpeg2000 JXL
-  'jxlp'   PartialJXLCodestream                 Jpeg2000 JXL
+  'jxlc'   JXLCodestream                        JXL
+  'jxlp'   PartialJXLCodestream                 JXL
   'lbl '   Label                                no
   'mdat'   MediaData                            no
   'mp7b'   MPEG7Binary                          no
@@ -27746,16 +27747,6 @@ Information extracted from the JUMBF description box.
   'toggles'    JUMDToggles?                     no
   'type'       JUMDType                         no
 
-=head3 Jpeg2000 JXL Tags
-
-Information extracted from a JPEG XL codestream.
-
-  Tag Name                                      Writable
-  --------                                      --------
-  ImageHeight                                   no
-  ImageWidth                                    no
-  Orientation                                   no
-
 =head3 Jpeg2000 CaptureResolution Tags
 
   Index1   Tag Name                             Writable
@@ -27773,6 +27764,43 @@ Information extracted from a JPEG XL codestream.
       4    DisplayXResolution                   no
       8    DisplayYResolutionUnit               no
       9    DisplayXResolutionUnit               no
+
+=head2 JXL Tags
+
+Information extracted from a JPEG XL codestream.
+
+  Tag Name                                      Writable
+  --------                                      --------
+  ImageHeight                                   no
+  ImageWidth                                    no
+  Orientation                                   no
+
+=head3 JXL jbrd Tags
+
+Tags extracted from the JXL JPEG Bitstream Reconstruction Data ('jbrd' box).
+Note that the algorithm for storing metadata in a JXL file changes
+completely if the file contains a jbrd box before the main image.  With
+these files, the main EXIF and XMP are stored in the normal Exif/xml or
+compressed brob boxes only until they reach the size limit of a JPEG
+segment.  Beyond this, extended EXIF and XMP are stored in the compressed
+Brotli stream of the jbrd box, along with JPEG Comments and other APP data
+(except ICC Profiles which are stored in the JPEG XL codestream and not
+writable by ExifTool).
+
+The ExifTool support for a jbrd-JXL file is thus the same as for a JPEG
+file, and any edits made to the JXL by ExifTool will be propagated to the
+JPEG file if converted back using the djxl utility.
+
+By default the jbrd box is preserved when deleting all metadata (eg
+C<-all=>). However, the jbrd box itself may be deleted while preserving
+EXIF, XMP and ICC by deleting the Extra JPEGReconstructionData tag (eg.
+C<-JPEGReconstructionData=> on the command line). This deletes the JPEG
+reconstruction data and returns the JXL to a "normal" metadata layout rather
+than the insane jbrd-JXL structure.
+
+  Tag Name                                      Writable
+  --------                                      --------
+  JpegData                                      JPEG
 
 =head2 APP12 Tags
 
@@ -48489,6 +48517,7 @@ FileName.
   JPEGDigest                 File               no
   JPEGImageLength            File               no
   JPEGQualityEstimate        File               no
+  JPEGReconstructionData     JXL                yes!
   JUMBF                      JUMBF              no
   MIMEType                   File               no
   MakerNoteByteOrder         File               no

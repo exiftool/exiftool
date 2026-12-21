@@ -1,0 +1,70 @@
+  ExifToolVersion = 13.70
+  FileName = JXL_7_failed.jxl
+  Directory = t
+  FileSize = 792
+  FileModifyDate = 1797882900
+  FileAccessDate = 1797882900
+  FileInodeChangeDate = 1797882900
+  FilePermissions = 33188
+  FileType = JXL
+  FileTypeExtension = JXL
+  MIMEType = image/jxl
+  + [JP2 directory]
+  | FileType (SubDirectory) -->
+  | - Tag 'ftyp' (12 bytes)
+  | + [BinaryData directory, 12 bytes]
+  | | MajorBrand = jxl 
+  | | - Tag 0x0000 (4 bytes, undef[4])
+  | | MinorVersion = 
+  | | - Tag 0x0001, offset 0x0004 (4 bytes, undef[4])
+  | | CompatibleBrands = jxl 
+  | | - Tag 0x0002, offset 0x0008 (4 bytes, undef[4])
+  | PartialJXLCodestream (SubDirectory) -->
+  | - Tag 'jxlp' (156 bytes)
+  | + [JXLCodestream directory]
+  | | ImageWidth = 8
+  | | ImageHeight = 8
+  | | Orientation = 1
+  | JPEGReconstructionData (SubDirectory) -->
+  | - Tag 'jbrd' (101 bytes)
+  | + [JPEGReconstructionData directory]
+  | | JPEGReconstructionData = Exists
+  | | JPEG Markers: APP1 APP1 COM APP14 DQT SOF0 DHT 0xff SOS EOI
+  | | EXIF segment: len=59
+  | | XMP segment: len=455
+  | | ICC segment: len=385
+  | | COM segment: pos=0x0 len=15
+  | | Num quantization tables: 2
+  | | Num Huffman tables: 4
+  | | Intermarker data length: 4
+  | | Tail data length: 21
+  | | Bitstream size: 450 bits (57 bytes)
+  | | Compressed 'jbrd' payload (44 bytes):
+  | | Uncompressed 'jbrd' payload (40 bytes):
+  | | COM data: pos=0x0 len=15
+  | | Intermarker data: pos=0xf len=4
+  | | Tail data: pos=0x13 len=21
+  | BrotliEXIF (SubDirectory) -->
+  | - Tag 'brob' (49 bytes)
+  | BrotliXMP (SubDirectory) -->
+  | - Tag 'brob' (258 bytes)
+---- Reconstructed JPEG ----
++ [JPEG directory, 574 bytes]
+JPEG APP1 (56 bytes):
+  ExifByteOrder = MM
+  + [IFD0 directory with 2 entries]
+  | 0)  Artist = test artist
+  |     - Tag 0x013b (12 bytes, string[12])
+  | 1)  YCbCrPositioning = 1
+  |     - Tag 0x0213 (2 bytes, int16u[1])
+JPEG APP1 (452 bytes):
+  + [XMP directory, 423 bytes]
+  | XMPToolkit = Image::ExifTool 13.70
+  | Subject = test subject
+  | - Tag 'x:xmpmeta/rdf:RDF/rdf:Description/dc:subject/rdf:Bag/rdf:li 10'
+JPEG COM (12 bytes):
+  Comment = test comment
+JPEG SOS
+----------------------------
+  | PartialJXLCodestream (SubDirectory) -->
+  | - Tag 'jxlp' (156 bytes)

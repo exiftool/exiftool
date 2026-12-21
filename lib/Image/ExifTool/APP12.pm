@@ -212,6 +212,7 @@ sub ProcessDucky($$$)
     my $pos = $$dirInfo{DirStart};
     my $dirEnd = $pos + $$dirInfo{DirLen};
     SetByteOrder('MM');
+    $et->VerboseDir('APP12 Ducky');
     # process all data blocks in Ducky segment
     for (;;) {
         last if $pos + 4 > $dirEnd;

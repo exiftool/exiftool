@@ -15,7 +15,7 @@ use strict;
 use vars qw($VERSION);
 use Image::ExifTool qw(:DataAccess :Utils);
 
-$VERSION = '1.02';
+$VERSION = '1.03';
 
 sub ReadUInt32 {
     my $buff;
@@ -549,6 +549,8 @@ sub ReadFilesInfo {
     my $buff;
 
     my $numfiles = ReadUInt64($_[0]);
+    $et->VPrint(0, "Number of files: $numfiles\n");
+    return if $numfiles > 100000 and $et->Warn('Too many files in archive'), return;
     my @out_files = ();
     for(my $i = 0; $i < $numfiles; $i++){
         my %new_file = ();
@@ -556,7 +558,6 @@ sub ReadFilesInfo {
         push(@out_files, \%new_file);
     }
     my $numemptystreams = 0;
-    $et->VPrint(0, "Number of files: $numfiles\n");
     while(1){
         $_[0]->Read($buff, 1);
         my $prop = ord($buff);

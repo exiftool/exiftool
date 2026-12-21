@@ -448,7 +448,7 @@ The hash includes the main image data, plus JpgFromRaw/OtherImage for some
 formats, but does not include ThumbnailImage or PreviewImage.  Includes
 video and audio data for MOV/MP4.  The <a href="XMP.html#ExifTool">XMP-et:OriginalImageHash and
 XMP-et:OriginalImageHashType tags</a> provide a way to store
-the this hash value and the hash type in the file.)</span></span></td></tr>
+the this hash value and the hash type in the file)</span></span></td></tr>
 <tr>
 <td>ImageHeight</td>
 <td class=c>no</td>
@@ -485,28 +485,35 @@ the quantization tables.  For performance reasons, this tag is generated
 only if specifically requested or the API <a href="../ExifTool.html#RequestAll">RequestAll</a> option is set to 3 or
 higher)</span></span></td></tr>
 <tr class=b>
+<td>JPEGReconstructionData</td>
+<td class=c title=' ! = Unsafe'>yes!</td>
+<td class=c>JXL</td>
+<td><span class=s><span class=n>(the existence of this tag in a JXL image indicates that the file carries
+JPEG Bitstream Reconstruction Data, ie. a jbrd box.  This data may be
+deleted while preserving EXIF, XMP and ICC by deleting this tag)</span></span></td></tr>
+<tr>
 <td>JUMBF</td>
 <td class=c>no</td>
 <td class=c>JUMBF</td>
 <td><span class=s><span class=n>(the C2PA JUMBF data block, extracted only if specifically requested)</span></span></td></tr>
-<tr>
+<tr class=b>
 <td>MIMEType</td>
 <td class=c>no</td>
 <td class=c>File</td>
 <td><span class=s><span class=n>(the MIME type of the source file)</span></span></td></tr>
-<tr class=b>
+<tr>
 <td>MakerNoteByteOrder</td>
 <td class=c>no</td>
 <td class=c>File</td>
 <td><span class=s><span class=n>(byte order of maker notes.  Generated only if different from ExifByteOrder)</span>
   <br>&#39;II&#39; = Little-endian (Intel, II)
   <br>&#39;MM&#39; = Big-endian (Motorola, MM)</span></td></tr>
-<tr>
+<tr class=b>
 <td>MaxVal</td>
 <td class=c>no</td>
 <td class=c>File</td>
 <td><span class=s><span class=n>(maximum pixel value in PPM or PGM image)</span></span></td></tr>
-<tr class=b>
+<tr>
 <td>NewGUID</td>
 <td class=c>no</td>
 <td class=c>ExifTool</td>
@@ -515,73 +522,73 @@ YYYYmmdd-HHMM-SSNN-PPPP-RRRRRRRRRRRR, where Y=year, m=month, d=day, H=hour,
 M=minute, S=second, N=file sequence number in hex, P=process ID in hex, and
 R=random hex number; without dashes with the -n option.  Not generated
 unless specifically requested or the API <a href="../ExifTool.html#RequestAll">RequestAll</a> option is set)</span></span></td></tr>
-<tr>
+<tr class=b>
 <td>NewUUID</td>
 <td class=c>no</td>
 <td class=c>ExifTool</td>
 <td><span class=s><span class=n>(generates a version 4 &quot;random&quot;, variant 1 UUID as per RFC 9562, Section 5.4.
 Not generated unless specifically requested or the API <a href="../ExifTool.html#RequestAll">RequestAll</a>
 option is set)</span></span></td></tr>
-<tr class=b>
+<tr>
 <td>Now</td>
 <td class=c>no</td>
 <td class=c>ExifTool</td>
 <td><span class=s><span class=n>(the current date/time.  Useful when setting the tag values, eg.
 <code>&quot;-modifydate&lt;now&quot;</code>.  Not generated unless specifically requested or the
 API <a href="../ExifTool.html#RequestAll">RequestAll</a> option is set)</span></span></td></tr>
-<tr>
+<tr class=b>
 <td>NumPlanes</td>
 <td class=c>no</td>
 <td class=c>File</td>
 <td><span class=s><span class=n>(number of color planes)</span></span></td></tr>
-<tr class=b>
+<tr>
 <td>OtherImage</td>
 <td class=c>no</td>
 <td class=c>File</td>
 <td><span class=s><span class=n>(other JPEG-format embedded image)</span></span></td></tr>
-<tr>
+<tr class=b>
 <td>PageCount</td>
 <td class=c>no</td>
 <td class=c>File</td>
 <td><span class=s><span class=n>(the number of pages in a multi-page TIFF document)</span></span></td></tr>
-<tr class=b>
+<tr>
 <td>PreviewImage</td>
 <td class=c>yes</td>
 <td class=c>File</td>
 <td><span class=s><span class=n>(JPEG-format embedded preview image)</span></span></td></tr>
-<tr>
+<tr class=b>
 <td>PreviewJXL</td>
 <td class=c>no</td>
 <td class=c>File</td>
 <td><span class=s><span class=n>(JXL-format embedded preview image)</span></span></td></tr>
-<tr class=b>
+<tr>
 <td>PreviewPDF</td>
 <td class=c>no</td>
 <td class=c>File</td>
 <td><span class=s><span class=n>(PDF-format embedded preview image)</span></span></td></tr>
-<tr>
+<tr class=b>
 <td>PreviewPNG</td>
 <td class=c>no</td>
 <td class=c>File</td>
 <td><span class=s><span class=n>(PNG-format embedded preview image)</span></span></td></tr>
-<tr class=b>
+<tr>
 <td>PreviewTIFF</td>
 <td class=c>no</td>
 <td class=c>File</td>
 <td><span class=s><span class=n>(TIFF-format embedded preview image)</span></span></td></tr>
-<tr>
+<tr class=b>
 <td>PreviewWMF</td>
 <td class=c>no</td>
 <td class=c>File</td>
 <td><span class=s><span class=n>(WMF-format embedded preview image)</span></span></td></tr>
-<tr class=b>
+<tr>
 <td>ProcessingTime</td>
 <td class=c>no</td>
 <td class=c>ExifTool</td>
 <td><span class=s><span class=n>(the clock time in seconds taken by ExifTool to extract information from this
 file.  Not generated unless specifically requested or the API <a href="../ExifTool.html#RequestAll">RequestAll</a>
 option is set.  Requires Time::HiRes)</span></span></td></tr>
-<tr>
+<tr class=b>
 <td>ResourceForkSize</td>
 <td class=c>no</td>
 <td class=c>System</td>
@@ -590,13 +597,13 @@ tag is generated the <a href="../ExifTool.html#ExtractEmbedded">ExtractEmbedded<
 resource-fork information as a sub-document.  When writing, the resource
 fork is preserved by default, but it may be deleted with <code>-rsrc:all=</code> on
 the command line)</span></span></td></tr>
-<tr class=b>
+<tr>
 <td>SphericalVideoXML</td>
 <td class=c title=' ! = Unsafe'>yes!</td>
 <td class=c>GSpherical</td>
 <td><span class=s><span class=n>(the SphericalVideoXML block from MP4/MOV videos.  This tag is generated only
 if specifically requested)</span></span></td></tr>
-<tr>
+<tr class=b>
 <td>SymLink</td>
 <td class=c title=' ! = Unsafe'>yes!</td>
 <td class=c>-</td>
@@ -609,25 +616,25 @@ symbolic links.  Note that subsequent editing of the file via the symbolic
 link by exiftool will cause the link to be replaced by the edited file
 without changing the original unless the -overwrite_original_in_place option
 is used)</span></span></td></tr>
-<tr class=b>
+<tr>
 <td>TestName</td>
 <td class=c title=' ! = Unsafe'>yes!</td>
 <td class=c>-</td>
 <td><span class=s><span class=n>(this write-only tag may be used instead of FileName for dry-run tests of the
 file renaming feature.  Writing this tag prints the old and new file names
 to the console, but does not affect the file itself)</span></span></td></tr>
-<tr>
+<tr class=b>
 <td>ThumbnailImage</td>
 <td class=c>no</td>
 <td class=c>File</td>
 <td><span class=s><span class=n>(JPEG-format embedded thumbnail image)</span></span></td></tr>
-<tr class=b>
+<tr>
 <td>Trailer</td>
 <td class=c title=' ! = Unsafe'>yes!</td>
 <td class=c>File</td>
 <td><span class=s><span class=n>(the full JPEG trailer data block.  Extracted only if specifically requested
 or the API <a href="../ExifTool.html#RequestAll">RequestAll</a> option is set to 3 or higher)</span></span></td></tr>
-<tr>
+<tr class=b>
 <td>Validate</td>
 <td class=c>no</td>
 <td class=c>ExifTool</td>
@@ -637,7 +644,7 @@ additional validation checks when extracting metadata.  Returns the number
 of errors, warnings and minor warnings encountered.  Note that the Validate
 feature focuses mainly on validation of EXIF/TIFF metadata)</span>
   <br>&#39;0 0 0&#39; = OK</span></td></tr>
-<tr class=b>
+<tr>
 <td>Warning</td>
 <td class=c>no</td>
 <td class=c>ExifTool</td>
@@ -648,28 +655,28 @@ option.  Minor warnings with a capital &quot;M&quot; in the &quot;[Minor]&quot; 
 indicate that the processing is affected by ignoring the warning.  Multiple
 identical warnings are indicated by a count after the warning message, eg.
 &quot;[x2]&quot; if the same warning occurred twice)</span></span></td></tr>
-<tr>
+<tr class=b>
 <td>XML</td>
 <td class=c>no</td>
 <td class=c>XML</td>
 <td><span class=s><span class=n>(the XML data block, extracted for some file types)</span></span></td></tr>
-<tr class=b>
+<tr>
 <td>XMP</td>
 <td class=c title=' ! = Unsafe'>yes!</td>
 <td class=c>XMP</td>
 <td><span class=s><span class=n>(the XMP data block, but note that extended XMP in JPEG images may be split
 into multiple blocks.  This tag is generated only if specifically requested)</span></span></td></tr>
-<tr>
+<tr class=b>
 <td>XResolution</td>
 <td class=c>no</td>
 <td class=c>File</td>
 <td><span class=s><span class=n>(the horizontal pixel resolution)</span></span></td></tr>
-<tr class=b>
+<tr>
 <td>YResolution</td>
 <td class=c>no</td>
 <td class=c>File</td>
 <td><span class=s><span class=n>(the vertical pixel resolution)</span></span></td></tr>
-<tr>
+<tr class=b>
 <td>ZoneIdentifier</td>
 <td class=c title=' ! = Unsafe'>yes!</td>
 <td class=c>System</td>
@@ -681,7 +688,7 @@ stream.  Requires Win32API::File)</span></span></td></tr>
 
 <hr>
 (This document generated automatically by Image::ExifTool::BuildTagLookup)
-<br><i>Last revised Nov 18, 2026</i>
+<br><i>Last revised Dec 21, 2026</i>
 <p class=lf><a href='index.html'>&lt;-- ExifTool Tag Names</a></p>
 </body>
 </html>

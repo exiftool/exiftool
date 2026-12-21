@@ -16,7 +16,10 @@
 package Image::ExifTool;
 
 use strict;
-require 5.004;  # require 5.004 for UNIVERSAL::isa (otherwise 5.002 would do)
+# most things will work with 5.002, but
+# - 5.004 is required for UNIVERSAL::isa
+# - 5.005 is required for localization of hash elements
+require 5.005;
 require Exporter;
 use File::RandomAccess;
 use overload;
@@ -29,7 +32,7 @@ use vars qw($VERSION $RELEASE @ISA @EXPORT_OK %EXPORT_TAGS $AUTOLOAD @fileTypes
             %jpegMarker %specialTags %fileTypeLookup $testLen $exeDir
             %static_vars $advFmtSelf $configFile @configFiles $noConfig);
 
-$VERSION = '13.69';
+$VERSION = '13.70';
 $RELEASE = '';
 @ISA = qw(Exporter);
 %EXPORT_TAGS = (
@@ -888,7 +891,6 @@ my %moduleName = (
     JP2  => 'Jpeg2000',
     JPEG => '',
     JUMBF=> 'Jpeg2000',
-    JXL  => 'Jpeg2000',
     KVAR => 'Kandao',
     LFP  => 'Lytro',
     LRI  => 0,
@@ -2050,8 +2052,21 @@ my %systemTagsNotes = (
             formats, but does not include ThumbnailImage or PreviewImage.  Includes
             video and audio data for MOV/MP4.  The L<XMP-et:OriginalImageHash and
             XMP-et:OriginalImageHashType tags|XMP.html#ExifTool> provide a way to store
-            the this hash value and the hash type in the file.
+            the this hash value and the hash type in the file
         },
+    },
+    JPEGReconstructionData => {
+        Groups => { 0 => 'Jpeg2000', 1 => 'JXL', 2 => 'Image' },
+        Writable => 1,
+        Protected => 1,
+        KeepWhenDeleteAll => 1,
+        WriteCheck => '"Can only delete this tag"',
+        Notes => q{
+            the existence of this tag in a JXL image indicates that the file carries
+            JPEG Bitstream Reconstruction Data, ie. a jbrd box.  This data may be
+            deleted while preserving EXIF, XMP and ICC by deleting this tag
+        },
+        ValueConvInv => '$self->InverseFileName($val)',
     },
     Geolocate => {
         Writable => 1,
@@ -8642,7 +8657,9 @@ sub DoProcessTIFF($$;$)
         } else {
             delete $$self{EXIF_DATA}; # create from scratch;
         }
-        $self->VerboseDir('TIFF') if $$self{OPTIONS}{Verbose} and length($$self{INDENT}) > 2;
+        if ($$self{OPTIONS}{Verbose} and length($$self{INDENT}) > 2 and not $outfile) {
+            $self->VerboseDir('TIFF');
+        }
     } elsif ($outfile) {
         delete $$self{EXIF_DATA};  # create from scratch
     } else {

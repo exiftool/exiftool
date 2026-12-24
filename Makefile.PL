@@ -55,5 +55,5 @@ WriteMakefile(
     (($ExtUtils::MakeMaker::VERSION gt '6.30') ?
         (LICENSE => 'perl') : ()),    
     (($ExtUtils::MakeMaker::VERSION ge '6.47') ?
-        (MIN_PERL_VERSION => '5.004') : ()),    
+        (MIN_PERL_VERSION => '5.005') : ()),    
 );

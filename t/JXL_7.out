@@ -1,10 +1,10 @@
-  ExifToolVersion = 13.70
+  ExifToolVersion = 13.71
   FileName = JXL_7_failed.jxl
   Directory = t
   FileSize = 792
-  FileModifyDate = 1797882900
-  FileAccessDate = 1797882900
-  FileInodeChangeDate = 1797882900
+  FileModifyDate = 1797966162
+  FileAccessDate = 1797966162
+  FileInodeChangeDate = 1797966162
   FilePermissions = 33188
   FileType = JXL
   FileTypeExtension = JXL
@@ -39,8 +39,8 @@
   | | Intermarker data length: 4
   | | Tail data length: 21
   | | Bitstream size: 450 bits (57 bytes)
-  | | Compressed 'jbrd' payload (44 bytes):
-  | | Uncompressed 'jbrd' payload (40 bytes):
+  | | Compressed jbrd payload (44 bytes):
+  | | Uncompressed jbrd payload (40 bytes):
   | | COM data: pos=0x0 len=15
   | | Intermarker data: pos=0xf len=4
   | | Tail data: pos=0x13 len=21
@@ -59,7 +59,7 @@ JPEG APP1 (56 bytes):
   |     - Tag 0x0213 (2 bytes, int16u[1])
 JPEG APP1 (452 bytes):
   + [XMP directory, 423 bytes]
-  | XMPToolkit = Image::ExifTool 13.70
+  | XMPToolkit = Image::ExifTool 13.71
   | Subject = test subject
   | - Tag 'x:xmpmeta/rdf:RDF/rdf:Description/dc:subject/rdf:Bag/rdf:li 10'
 JPEG COM (12 bytes):

@@ -19,7 +19,7 @@ use Image::ExifTool qw(:DataAccess);
 use Image::ExifTool::Canon;
 use Image::ExifTool::Exif;
 
-$VERSION = '1.60';
+$VERSION = '1.61';
 
 sub ProcessCanonCustom($$$);
 sub ProcessCanonCustom2($$$);
@@ -1351,14 +1351,34 @@ my %convPFn = ( PrintConv => \&ConvertPfn, PrintConvInv => \&ConvertPfnInv );
         Name => 'UsableShootingModes',
         Condition => '$count == 1',
         Count => 1,
-        PrintConv => 'sprintf("Flags 0x%x",$val)',
+        PrintConv => { BITMASK => { #github564 (NC, decoded for R1)
+            0 => 'P',
+            1 => 'Tv',
+            2 => 'Av',
+            3 => 'M',
+            4 => 'Bulb',
+            5 => 'C1',
+            6 => 'C2',
+            7 => 'C3',
+            8 => 'Fv',
+        }},
         PrintConvInv => '$val=~/0x([\dA-F]+)/i ? hex($1) : undef',
     },{
         Name => 'UsableShootingModes',
         Count => 2,
         PrintConv => [
             \%disableEnable,
-            'sprintf("Flags 0x%x",$val)', # (M, Tv, Av, P, Bulb)
+            { BITMASK => { #github564 (R1)
+                0 => 'P',
+                1 => 'Tv',
+                2 => 'Av',
+                3 => 'M',
+                4 => 'Bulb',
+                5 => 'C1',
+                6 => 'C2',
+                7 => 'C3',
+                8 => 'Fv',
+            }},
         ],
         PrintConvInv => [
             undef,
@@ -2450,7 +2470,7 @@ my %convPFn = ( PrintConv => \&ConvertPfn, PrintConvInv => \&ConvertPfnInv );
     },
     0x070c => { # new for 7D
         Name => 'CustomControls',
-        # (too much stuff to decode)
+        # (too much stuff to decode) - see github565
     },
     0x070d => { # new for 1DmkIV
         Name => 'StartMovieShooting',

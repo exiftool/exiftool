@@ -13,6 +13,74 @@
 <p><b>Note:</b> This page gives the history of older exiftool versions.  See
 <a href="history.html">history.html</a> for the recent history.</p>
 
+<a name='v13.54'><b>Apr. 1, 2026 - Version 13.54</b></a>
+<ul>
+<li>Security update
+<li>Added a new PentaxModelID
+<li>Decode timed GPS from another DJI model
+<li>Decode more information from Apple live photo videos
+<li>Updated DICOM tags to 2026b specification
+<li>Patched to fix failed tests on Windows (was a bug in the tests)
+<li>Patched to allow spaces in Windows title strings
+</ul>
+
+<a name='v13.53'><b>Mar. 19, 2026 - Version 13.53</b></a>
+<ul>
+<li>Security update (Windows only)
+<li>Added ability to read FileCreateDate (btime) on Linux systems (requires
+    File::StatX)
+<li>Added a bunch more Sony lenses (thanks Jos Roost)
+<li>Added warnings for possibly malicious or corrupted LNK files (<a href="https://github.com/exiftool/exiftool/issues/401">github #401</a>)
+<li>Decode more information from LNK files
+<li>Decode timed GPS from Kenwood DRV-A510W MP4 videos
+<li>Fixed possible "undefined value" runtime warnings when reading torrent and
+    WPG files (thanks Raf)
+<li>Fixed issue which could result in an "uninitialized value" runtime error
+    when parsing corrupted CBOR information
+</ul>
+
+<a name='v13.52'><b>Feb. 27, 2026 - Version 13.52</b></a>
+<ul>
+<li>Added a number of new XMP tags written by Adobe software
+<li>Added UTF-16 support for a few different metadata types in which only UCS-2
+    was previously implemented (<a href="https://github.com/exiftool/exiftool/issues/396">github #396</a>)
+<li>Added a few more Canon FlashModel values and decode FlashModel for the
+    5DmkII (thanks Peter Wem, <a href="https://github.com/exiftool/exiftool/issues/390">github #390</a>)
+<li>Added a new Canon LensType (<a href="https://github.com/exiftool/exiftool/issues/395">github #395</a>)
+<li>Added some missing file attribute bits to two of the new LNK tags
+<li>Decode internal serial number for the 5DmkII (thanks Peter Wem, <a href="https://github.com/exiftool/exiftool/issues/398">github #398</a>)
+<li>Decode another OwnerName for the 5DmkII (thanks Peter Wem, <a href="https://github.com/exiftool/exiftool/issues/397">github #397</a>)
+<li>Decode some timed GPS for a couple of new DJI drones
+<li>Enable WindowsLongPath by default only if Win32::API is available
+<li>Renamed the Pentax K3III AFInfo tag to AFInfoK3III
+</ul>
+
+<a name='v13.51'><b>Feb. 19, 2026 - Version 13.51</b></a>
+<ul>
+<li>Added a new Nikon LensID (thanks Johan)
+<li>Decode more tags from Windows LNK files
+<li>Decode another LIGOGPSINFO variant (<a href="https://github.com/exiftool/exiftool/issues/394">github #394</a>)
+<li>Decode some new Canon tags (thanks Peter Wem, <a href="https://github.com/exiftool/exiftool/issues/389">github #389</a>, <a href="https://github.com/exiftool/exiftool/issues/390">#390</a>, <a href="https://github.com/exiftool/exiftool/issues/393">#393</a>)
+<li>Decode some new Nikon tags
+<li>Split decoding on Nikon BurstGroupID into separate tags
+<li>Fixed round-off error in GPSDateTime seconds for camm6 metadata in MP4
+    videos introduced in 13.45
+<li>Fixed bug generating the default-language version of
+    QuickTime:LocationInformation (<a href="https://github.com/exiftool/exiftool/issues/391">github #391</a>)
+</ul>
+
+<a name='v13.50'><b>Feb. 7, 2026 - Version 13.50</b></a> <span class=grn>(production release)</span>
+<ul>
+<li>Security update (MacOS only)
+<li>Added a few new Sony lenses (thanks Jos Roost)
+<li>Added a couple of new Canon lenses (thanks Norbert Wasser)
+<li>Decode another Samsung trailer tag
+<li>Decode BlackLevels from some Canon CRW files (<a href="https://github.com/exiftool/exiftool/issues/387">github #387</a>)
+<li>Updated Sony maker note decoding for the ILCE-7M5 (thanks Jos Roost)
+<li>Fixed -list options so reading image files beforehand doesn't add tags to
+    the output when running multiple commands using the -execute feature
+</ul>
+
 <a name='v13.49'><b>Feb. 3, 2026 - Version 13.49</b></a>
 <ul>
 <li>Decode a couple of new Samsung trailer tags
@@ -11904,7 +11972,8 @@
 
 <a name='v5.03'><b>Apr. 18, 2005 - Version 5.03</b></a>
 <ul>
-<li>ExifTool now requires Perl version 5.004 or higher (previously 5.002 was OK)
+<li>ExifTool now requires Perl version 5.004 (May 1997) or later, instead of
+    5.002 (Feb. 1996)
 <li>Restrict the size of preview images where data is referenced directly as
     the value data of an IFD entry (only affects Casio images)
 <li>Fixed problems rewriting some Casio maker notes

@@ -75,6 +75,7 @@ sub ProcessRWZ($$)
     $et->HandleTag($tagTablePtr, RawzorCreatorVersion => $creatorVers);
     $et->HandleTag($tagTablePtr, OriginalFileSize => $origSize);
     $et->HandleTag($tagTablePtr, CompressionFactor => $origSize/$rwzSize) if $rwzSize;
+    $origSize > 200000000 and $et->Warn('Original file too large to extract metadata'), return 1;
     # check version numbers
     if ($reqVers > $implementedRawzorVersion) {
         $et->Warn("Version $reqVers Rawzor images not yet supported");
@@ -113,7 +114,9 @@ sub ProcessRWZ($$)
         my $len = Get32u(\$buff, 40);
         unless ($raf->Read($buff, $len) == $len and
             $end0 + ($end1 - $pos1) + ($origSize - $pos2) == $metaSize and
-            $end0 <= $pos1 and $pos1 <= $end1 and $end1 <= $pos2)
+            $end0 <= $pos1 and $pos1 <= $end1 and $end1 <= $pos2 and
+            $pos2 <= $origSize and
+            $metaSize + ($pos1 - $end0) + ($pos2 - $end1) == $origSize)
         {
             $et->Warn('Error reading image metadata');
             return 1;

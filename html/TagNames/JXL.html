@@ -54,7 +54,7 @@ JPEG file if converted back using the djxl utility.</p>
 
 <p>By default the jbrd box is preserved when deleting all metadata (eg
 <code>-all=</code>). However, the jbrd box itself may be deleted while preserving
-EXIF, XMP and ICC by deleting the Extra JPEGReconstructionData tag (eg.
+EXIF, XMP and ICC by deleting the JPEGReconstructionData tag (eg.
 <code>-JPEGReconstructionData=</code> on the command line). This deletes the JPEG
 reconstruction data and returns the JXL to a &quot;normal&quot; metadata layout rather
 than the insane jbrd-JXL structure.</p>
@@ -64,14 +64,20 @@ than the insane jbrd-JXL structure.</p>
 <tr class=h><th>Tag Name</th>
 <th>Writable</th><th>Values / <span class=n>Notes</span></th></tr>
 <tr>
-<td>JpegData</td>
+<td>JPEGData</td>
 <td class=c>-</td>
 <td>--&gt; <a href='JPEG.html'>JPEG Tags</a></td></tr>
+<tr class=b>
+<td>JPEGReconstructionData</td>
+<td class=c title=' ! = Unsafe'>yes!</td>
+<td><span class=s><span class=n>(the existence of this tag in a JXL image indicates that the file carries
+JPEG Bitstream Reconstruction Data, ie. a jbrd box.  This data may be
+deleted while preserving EXIF, XMP and ICC by deleting this tag)</span></span></td></tr>
 </table></td></tr></table></blockquote>
 
 <hr>
 (This document generated automatically by Image::ExifTool::BuildTagLookup)
-<br><i>Last revised Dec 21, 2026</i>
+<br><i>Last revised Dec 22, 2026</i>
 <p class=lf><a href='index.html'>&lt;-- ExifTool Tag Names</a></p>
 </body>
 </html>

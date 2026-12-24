@@ -30,6 +30,6 @@ recommends:
   POSIX::strptime: '0'
   Time::HiRes: '0'
 requires:
-  perl: '5.004'
-version: '13.70'
+  perl: '5.005'
+version: '13.71'
 x_serialization_backend: 'CPAN::Meta::YAML version 0.018'

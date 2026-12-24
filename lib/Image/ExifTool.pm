@@ -32,7 +32,7 @@ use vars qw($VERSION $RELEASE @ISA @EXPORT_OK %EXPORT_TAGS $AUTOLOAD @fileTypes
             %jpegMarker %specialTags %fileTypeLookup $testLen $exeDir
             %static_vars $advFmtSelf $configFile @configFiles $noConfig);
 
-$VERSION = '13.70';
+$VERSION = '13.71';
 $RELEASE = '';
 @ISA = qw(Exporter);
 %EXPORT_TAGS = (
@@ -2054,19 +2054,6 @@ my %systemTagsNotes = (
             XMP-et:OriginalImageHashType tags|XMP.html#ExifTool> provide a way to store
             the this hash value and the hash type in the file
         },
-    },
-    JPEGReconstructionData => {
-        Groups => { 0 => 'Jpeg2000', 1 => 'JXL', 2 => 'Image' },
-        Writable => 1,
-        Protected => 1,
-        KeepWhenDeleteAll => 1,
-        WriteCheck => '"Can only delete this tag"',
-        Notes => q{
-            the existence of this tag in a JXL image indicates that the file carries
-            JPEG Bitstream Reconstruction Data, ie. a jbrd box.  This data may be
-            deleted while preserving EXIF, XMP and ICC by deleting this tag
-        },
-        ValueConvInv => '$self->InverseFileName($val)',
     },
     Geolocate => {
         Writable => 1,
@@ -7402,7 +7389,7 @@ sub ProcessJPEG($$;$)
             }
             # ignore any extra junk between segments in the Xiaomi mess
             if ($skipped and $$dirInfo{XiaomiMess} and ($nextMarker == 0 or
-                $nextMarker == -1 or $marker == 0))
+                $nextMarker == -1 or defined $marker and $marker == 0))
             {
                 $skipped = 0;
             }
@@ -9518,7 +9505,7 @@ sub HandleTag($$$$;%)
 #------------------------------------------------------------------------------
 # Add tag to hash of extracted information
 # Inputs: 0) ExifTool object reference
-#         1) reference to tagInfo hash or tag name
+#         1) reference to tagInfo hash or tag name for Extra tag
 #         2) data value (or reference to require hash if Composite)
 #         3) optional family 0 group, 4) optional family 1 group
 # Returns: tag key or undef if no value

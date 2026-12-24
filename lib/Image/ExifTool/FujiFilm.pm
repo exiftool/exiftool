@@ -31,7 +31,7 @@ use vars qw($VERSION);
 use Image::ExifTool qw(:DataAccess :Utils);
 use Image::ExifTool::Exif;
 
-$VERSION = '2.06';
+$VERSION = '2.07';
 
 sub ProcessFujiDir($$$);
 sub ProcessFaceRec($$$);
@@ -516,6 +516,15 @@ my %faceCategories = (
         PrintConv => '$val > 0 ? "+$val" : $val',
         PrintConvInv => '$val + 0',
     },
+    0x104a => { #github558
+        Name => 'SmoothSkinEffect',
+        Writable => 'int32s',
+        PrintConv => {
+            0 => 'Off',
+            32 => 'Weak',
+            64 => 'Strong',
+        },
+    },
     0x104b => { #forum10800,forum14319
         Name => 'BWMagentaGreen',
         Notes => 'positive values are green, negative values are magenta',
@@ -892,7 +901,16 @@ my %faceCategories = (
 
     0x144d => { Name => 'RollAngle',  Writable => 'rational64s' }, #forum14319
     # 0x1450 - int32u - seen 0x00002000 when Area Optimal D Range is on (github535)
-    # 0x1457 - int16u - seen 0x2000 when Area Optimal D Range is on (github535)
+    0x1457 => { #github535/570
+        Name => 'AreaOptimalDRange',
+        Writable => 'int16u',
+        PrintConv => { 0 => 'Off', 32 => 'On' },
+    },
+    0x1458 => { #github570
+        Name => 'AreaOptimalDRangeNight',
+        Writable => 'int16u',
+        PrintConv => { 0 => 'Off', 64 => 'On' },
+    },
     0x1459 => { #github534
         Name => 'IQPriorityNoiseReduction',
         Writable => 'int8u',

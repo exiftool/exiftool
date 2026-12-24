@@ -7,14 +7,34 @@ RSS feed: https://exiftool.org/rss.xml
 Note: The most recent production release is Version 13.68. (Other versions are
 considered development releases, and are not uploaded to MetaCPAN.)
 
+Dec. 23, 2026 - Version 13.71
+
+  - Added print conversion for CanonCustom UsableShootingModes (github #564)
+  - Added some new Panasonic PhotoStyle values (github #566)
+  - Added a new Canon LensID (github #567)
+  - Added a couple of new HasselbladModelID's (thanks Milos Komarcevic) 
+  - Added a few Minolta lenses (github #561)
+  - Added warning if EXIF or XMP is found after the main image in a jbrd-JXL
+    file (which is where ExifTool 13.68 and earlier would write it)
+  - Decode a couple more FujiFilm tags (github #535, #558, #570)
+  - Patched a few potential hang points (github #559)
+  - Changed formatting of timestamps for PE/COFF files with a REPRO entry
+    (github #560)
+  - Fixed a problem writing Xiaomi HEIC files that added extra junk in the
+    Exif item each time the file was written (github #572)
+  - Fixed some incorrect Validate warnings about non-standard metadata in
+    jbrd-JXL images
+  - Fixed problem parsing trailers on QuickTime files introduced in 13.69
+    (github #568)
+
 Dec. 21, 2026 - Version 13.70
 
-  - Now requires Perl 5.005 (july 1998) or later (previously required 5.004)
-  - Added comprehensive write support for jbrd-JXL images, including the ability
-    to delete the jbrd box while preserving EXIF, XMP and ICC metadata (using
-    -JpegReconstructionData= on the command line)
+  - Added comprehensive read/write support for jbrd-JXL images, including the
+    ability to delete the jbrd box while preserving EXIF, XMP and ICC metadata
+    (using -JPEGReconstructionData= on the command line)
   - Renamed the new PanasonicRaw FocusDistance tag to FocusPosition because it
     was only a valid distance for a few models
+  - Now requires Perl 5.005 (July 1998) or later, instead of 5.004 (May 1997)
 
 Dec. 15, 2026 - Version 13.69
 
@@ -66,7 +86,6 @@ Dec. 6, 2026 - Version 13.66 (production release)
 
   - Decode more MISB tags and change family 1 group names (github #478)
   - Decode a new FujiFilm tag (github #534)
-  - Attempt to fix failed test on Perl 5.45.5
   - Fixed "Undefined subroutine" warning when reading MISB GPS (github #538)
 
 Dec. 3, 2026 - Version 13.65 (production release)
@@ -11036,7 +11055,8 @@ Apr. 18, 2005 - Version 5.04
 
 Apr. 18, 2005 - Version 5.03
 
-  - ExifTool now requires Perl version 5.004 or higher (previously 5.002 was OK)
+  - ExifTool now requires Perl version 5.004 (May 1997) or later, instead of
+    5.002 (Feb. 1996)
   - Restrict the size of preview images where data is referenced directly as
     the value data of an IFD entry (only affects Casio images)
   - Fixed problems rewriting some Casio maker notes

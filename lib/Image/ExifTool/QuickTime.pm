@@ -49,7 +49,7 @@ use Image::ExifTool qw(:DataAccess :Utils);
 use Image::ExifTool::Exif;
 use Image::ExifTool::GPS;
 
-$VERSION = '3.43';
+$VERSION = '3.44';
 
 sub ProcessMOV($$;$);
 sub ProcessKeys($$$);
@@ -10081,7 +10081,6 @@ sub IdentifyTrailers($)
 {
     my $raf = shift;
     my ($trailer, $nextTrail, $buff, $type, $len);
-    return undef unless $len;
     my $pos = $raf->Tell();
     my $offset = 0; # positive offset back from end of file
     while ($raf->Seek(-40-$offset, 2) and $raf->Read($buff, 40) == 40) {
@@ -10099,6 +10098,7 @@ sub IdentifyTrailers($)
         } else {
             last;
         }
+        last unless $len;
         # 0) trailer type, 1) trailer start, 2) trailer length, 3) pointer to next trailer
         $trailer = [ $type , $raf->Tell() - $len, $len, $nextTrail ];
         $nextTrail = $trailer;

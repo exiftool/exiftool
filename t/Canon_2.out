@@ -1,10 +1,10 @@
-[ExifTool, ExifTool, ExifTool] ExifToolVersion - ExifTool Version Number: 13.51
+[ExifTool, ExifTool, ExifTool] ExifToolVersion - ExifTool Version Number: 13.71
 [File, System, Other] FileName - File Name: Canon1DmkIII.jpg
 [File, System, Other] Directory - Directory: t/images
 [File, System, Other] FileSize - File Size: 8.3 kB
 [File, System, Time] FileModifyDate - File Modification Date/Time: 2008:01:18 14:10:05-05:00
-[File, System, Time] FileAccessDate - File Access Date/Time: 2026:02:07 13:45:05-05:00
-[File, System, Time] FileInodeChangeDate - File Inode Change Date/Time: 2026:02:07 13:43:05-05:00
+[File, System, Time] FileAccessDate - File Access Date/Time: 2026:12:22 11:11:34-05:00
+[File, System, Time] FileInodeChangeDate - File Inode Change Date/Time: 2026:12:21 15:12:11-05:00
 [File, System, Other] FilePermissions - File Permissions: -rw-r--r--
 [File, File, Other] FileType - File Type: JPEG
 [File, File, Other] FileTypeExtension - File Type Extension: jpg
@@ -224,7 +224,7 @@
 [MakerNotes, CanonCustom, Camera] 262 - AEB Shot Count: 7 shots
 [MakerNotes, CanonCustom, Camera] 263 - Spot Meter Link To AF Point: Disable (use center AF point)
 [MakerNotes, CanonCustom, Camera] 264 - Safety Shift: Disable
-[MakerNotes, CanonCustom, Camera] 265 - Usable Shooting Modes: Disable; Flags 0xfc
+[MakerNotes, CanonCustom, Camera] 265 - Usable Shooting Modes: Disable; Av, M, Bulb, C1, C2, C3
 [MakerNotes, CanonCustom, Camera] 266 - Usable Metering Modes: Disable; Flags 0xf0
 [MakerNotes, CanonCustom, Camera] 267 - Exposure Mode In Manual: Specified metering mode
 [MakerNotes, CanonCustom, Camera] 268 - Shutter Speed Range: Disable; Hi 1/8192; Lo 32

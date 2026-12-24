@@ -45,11 +45,11 @@
             "Time::HiRes" : "0"
          },
          "requires" : {
-            "perl" : "5.004"
+            "perl" : "5.005"
          }
       }
    },
    "release_status" : "stable",
-   "version" : "13.70",
+   "version" : "13.71",
    "x_serialization_backend" : "JSON::PP version 4.06"
 }

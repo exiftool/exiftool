@@ -38,7 +38,7 @@ use vars qw($VERSION %leicaLensTypes);
 use Image::ExifTool qw(:DataAccess :Utils);
 use Image::ExifTool::Exif;
 
-$VERSION = '2.30';
+$VERSION = '2.31';
 
 sub ProcessLeicaLEIC($$$);
 sub WhiteBalanceConv($;$$);
@@ -1150,8 +1150,13 @@ my %shootingMode = (
             11 => 'L. Monochrome', #forum11194
             12 => 'Like709', #forum14033
             15 => 'L. Monochrome D', #forum11194
+            16 => 'Flat', #github566
             17 => 'V-Log', #forum14033
             18 => 'Cinelike D2', #forum14033
+            19 => 'Cinelike V2', #github566
+            20 => 'L. Monochrome S', #github566
+            21 => 'L. Classic Neo', #github566
+            22 => 'Leica Monochrome', #github566
         },
     },
     0x8a => { #18

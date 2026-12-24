@@ -1390,9 +1390,30 @@ well as newer tags and values added by later models.</p>
 <td>UsableShootingModes
   <br>UsableShootingModes</td>
 <td class=c>int32s<br>int32s[2]</td>
-<td><span class=s>[Value 0]
+<td><table class=cols><tr>
+  <td>Bit 0 = P
+  <br>Bit 1 = Tv
+  <br>Bit 2 = Av</td><td>&nbsp;&nbsp;</td>
+  <td>Bit 3 = M
+  <br>Bit 4 = Bulb
+  <br>Bit 5 = C1</td><td>&nbsp;&nbsp;</td>
+  <td>Bit 6 = C2
+  <br>Bit 7 = C3
+  <br>Bit 8 = Fv</td></tr></table>
+<span class=s>[Value 0]
   <br>0 = Disable
-  <br>1 = Enable</span></td></tr>
+  <br>1 = Enable
+  <br>[Value 1]</span><table class=cols><tr>
+  <td>Bit 0 = P
+  <br>Bit 1 = Tv
+  <br>Bit 2 = Av</td><td>&nbsp;&nbsp;</td>
+  <td>Bit 3 = M
+  <br>Bit 4 = Bulb
+  <br>Bit 5 = C1</td><td>&nbsp;&nbsp;</td>
+  <td>Bit 6 = C2
+  <br>Bit 7 = C3
+  <br>Bit 8 = Fv</td></tr></table>
+</td></tr>
 <tr class=b>
 <td title='0x010a = 266'>0x010a</td>
 <td>UsableMeteringModes
@@ -2257,7 +2278,7 @@ well as newer tags and values added by later models.</p>
 
 <hr>
 (This document generated automatically by Image::ExifTool::BuildTagLookup)
-<br><i>Last revised Dec 12, 2026</i>
+<br><i>Last revised Dec 22, 2026</i>
 <p class=lf><a href='index.html'>&lt;-- ExifTool Tag Names</a></p>
 </body>
 </html>

@@ -442,8 +442,7 @@ sub ProcessRealMeta($$$)
         $valuePos += $pos;
         $subPropPos += $pos;
         # validate what we have read so far
-        last unless $size;
-        last if $pos + $size > $dirEnd;
+        last if $size < 28 or $pos + $size > $dirEnd;
         last if $pos + 28 + $nameLen > $dirEnd;
         last if $valuePos <  $pos + 28 + $nameLen;
         last if $valuePos + 4 > $dirEnd;

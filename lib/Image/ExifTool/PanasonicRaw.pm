@@ -522,7 +522,7 @@ my %panasonicWhiteBalance = ( #forum9396
         Notes => 'in the range 0-255 for most cameras',
         Writable => 'int32u',
     },
-    0x1106 => { #github555
+    0x1106 => { #github555 (focus distance for some models, see discussion)
         Name => 'FocusPosition',
         Writable => 'int32u',
     },

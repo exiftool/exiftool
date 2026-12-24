@@ -11,20 +11,20 @@
 package Image::ExifTool::JXL;
 
 use strict;
-use vars qw($VERSION);
 use Image::ExifTool qw(:DataAccess :Utils);
-use Image::ExifTool::Jpeg2000;
+use Image::ExifTool::Jpeg2000 qw(BrotliCompress BrotliUncompress);
+use vars qw($VERSION @ISA @EXPORT_OK);
+require Exporter;
 
-$VERSION = '1.00';
+$VERSION = '1.01';
+@ISA = qw(Exporter);
+@EXPORT_OK = qw(GetBits SetBits GetSel4 SetSel4);
 
 sub ProcessJXLCodestream($$;$);
 sub Process_jbrd($$$);
 
 # tag names for metadata box types
 my %tagName = ( 'Exif' => 'EXIF', 'xml ' => 'XMP' );
-
-# the Extra tag that reports 'jbrd' existence and allows deletion
-my $jbrdExtraTag = $Image::ExifTool::Extra{JPEGReconstructionData};
 
 %Image::ExifTool::JXL::Main = (
     GROUPS => { 0 => 'Jpeg2000', 1 => 'JXL', 2 => 'Image' },
@@ -52,6 +52,7 @@ my $jbrdExtraTag = $Image::ExifTool::Extra{JPEGReconstructionData};
 %Image::ExifTool::JXL::jbrd = (
     PROCESS_PROC => \&Process_jbrd,
     WRITE_PROC => \&Process_jbrd,
+    GROUPS => { 0 => 'Jpeg2000', 1 => 'JXL', 2 => 'Image' },
     NOTES => q{
         Tags extracted from the JXL JPEG Bitstream Reconstruction Data ('jbrd' box).
         Note that the algorithm for storing metadata in a JXL file changes
@@ -69,15 +70,30 @@ my $jbrdExtraTag = $Image::ExifTool::Extra{JPEGReconstructionData};
 
         By default the jbrd box is preserved when deleting all metadata (eg
         C<-all=>). However, the jbrd box itself may be deleted while preserving
-        EXIF, XMP and ICC by deleting the Extra JPEGReconstructionData tag (eg.
+        EXIF, XMP and ICC by deleting the JPEGReconstructionData tag (eg.
         C<-JPEGReconstructionData=> on the command line). This deletes the JPEG
         reconstruction data and returns the JXL to a "normal" metadata layout rather
         than the insane jbrd-JXL structure.
     },
     VARS => { ID_FMT => 'none' },
     # (for documentation purposes only)
-    JpegData => { SubDirectory => { TagTable => 'Image::ExifTool::JPEG::Main' } },
+    JPEGData => { SubDirectory => { TagTable => 'Image::ExifTool::JPEG::Main' } },
+    JPEGReconstructionData => {
+        Writable => 1,
+        Protected => 1,
+        KeepWhenDeleteAll => 1,
+        WriteCheck => '"May only delete this tag"',
+        Notes => q{
+            the existence of this tag in a JXL image indicates that the file carries
+            JPEG Bitstream Reconstruction Data, ie. a jbrd box.  This data may be
+            deleted while preserving EXIF, XMP and ICC by deleting this tag
+        },
+        ValueConvInv => '$self->InverseFileName($val)',
+    },
 );
+
+# the tag that reports 'jbrd' existence and allows deletion
+my $jbrdExistsTag = $Image::ExifTool::JXL::jbrd{JPEGReconstructionData};
 
 #------------------------------------------------------------------------------
 # Get bits from current position in data block (least-significant bit first)
@@ -209,75 +225,6 @@ sub CopyBits($$;$$)
 }
 
 #------------------------------------------------------------------------------
-# Brotli compress data
-# Inputs: 0) ExifTool ref, 1) data ref, 2) data type
-# Returns: 1 on success
-# - returns uncompressed Brotli stream for jbrd box if library not available
-sub BrotliCompress($$$)
-{
-    my ($et, $dataPt, $type) = @_;
-    my ($err, $dat);
-    # handle simple case of compressing zero-length data
-    unless (length $$dataPt) {
-        $$dataPt = "\x3b";  # terminator with is_last and is_last_empty bits set
-        return 1;
-    }
-    if (not eval { require IO::Compress::Brotli }) {
-        $err = 'Install IO::Compress::Brotli to write Brotli-compressed jbrd-JXL';
-    } else {
-        eval { $dat = IO::Compress::Brotli::bro($$dataPt) };
-        not $@ and $dat and $$dataPt = $dat, return 1;
-        $err = 'Compress error. Try updating to IO::Compress::Brotli 0.004 or later';
-    }
-    $et->Warn($err);
-    return 0 unless $type eq 'jbrd'; # (other types will revert back to 'Exif' or 'xml ' box)
-    length($$dataPt) > 0x1000000 and $et->Error('Exceeded jbrd size limit'), return 0;
-
-    # build Brotli header for uncompressed data
-    my $hdr = '';
-    my $bits = { Pos => 0, DataPt => \$hdr };
-    SetBits($bits, 4, 0x0b);    # wbits
-    SetBits($bits, 1, 0);       # is_last
-    SetSel4($bits, [16,0], [20,0], [24,0], [32,0], length($$dataPt) - 1);
-    SetBits($bits, 1, 1);       # is_uncompressed
-    $$dataPt = $hdr . $$dataPt . "\x03";  # 0x03 is the end marker
-    return 1;
-}
-
-#------------------------------------------------------------------------------
-# Uncompress Brotli data
-# Inputs: 0) ExifTool ref, 1) data ref, 2) data type, 3) max uncompressed length
-# Returns: 1 on success
-sub BrotliUncompress($$$;$)
-{
-    my ($et, $dataPt, $type, $maxLen) = @_;
-    my ($err, $dat);
-    # handle trivial case of compressed zero-length data
-    length($$dataPt)==1 and (ord($$dataPt) & 0x30)==0x30 and $$dataPt = '', return 1;
-    if (not eval { require IO::Uncompress::Brotli }) {
-        $err = 'Install IO::Uncompress::Brotli to process Brotli-compressed jbrd-JXL';
-    } else {
-        $maxLen or $maxLen = 100000000;
-        eval { $dat = IO::Uncompress::Brotli::unbro($$dataPt, $maxLen) };
-        $@ or $$dataPt = $dat, return 1;
-        $err = 'Uncompress error. Try updating to IO::Uncompress::Brotli 0.004 or later';
-    }
-    for (;;) {
-        # check for uncompressed data and return it if possible
-        my $bits = { Pos => 4, DataPt => $dataPt }; # (4 to skip WBITS)
-        last if GetBits($bits, 1);  # is_last?
-        my $len = GetSel4($bits, [16,0], [20,0], [24,0], [0,-1]) + 1;
-        last unless $len > 0 and GetBits($bits, 1); # is_uncompressed
-        my $pos = int(($$bits{Pos} + 7) / 8);
-        last if $pos + $len + 1 != length $$dataPt;
-        $$dataPt = substr($$dataPt, $pos, $len);
-        return 1;
-    }
-    $$et{IsWriting} ? $et->Error($err) : $et->Warn($err);
-    return 0;
-}
-
-#------------------------------------------------------------------------------
 # Write 'Exif' and 'xml ' metadata boxes, or compressed 'brob' if specified
 # Inputs: 0) ExifTool ref, 1) output buffer ref, 2) box metadata hash ref
 # Returns: 1 on success
@@ -288,19 +235,22 @@ sub WriteMetaBoxes($$$)
     foreach $type ('Exif', 'xml ') {
         my $meta = $$boxMeta{$type} or next;
         my $pt = $$meta{DataPt} or next;
-        $$pt = "\0\0\0\0" . $$pt if $type eq 'Exif';  # add header if necessary
+        my $hdr = $type eq 'Exif' ? "\0\0\0\0" : '';
         my $compress = $$et{OPTIONS}{Compress};
         unless (defined $compress) {
             # default is to keep it compressed if it was in a brob box
             $compress = 1 if $$meta{BoxID} and $$meta{BoxID} eq 'brob';
         }
-        if ($compress and BrotliCompress($et, $pt, $type)) {
-            Write($outfile, pack('N',length($$pt)+12), 'brob', $type, $$pt) or return 0;
-            $et->VPrint(0, "  Writing Brotli-compressed $tagName{$type}\n");
-        } else {
-            Write($outfile, pack('N',length($$pt)+8), $type, $$pt) or return 0;
-            $et->VPrint(0, "  Writing $tagName{$type}\n");
+        if ($compress) {
+            my $dat = BrotliCompress($et, $hdr . $$pt, $type);
+            if (defined $dat) {
+                Write($outfile, pack('N',length($dat)+12), 'brob', $type, $dat) or return 0;
+                $et->VPrint(0, "  Writing Brotli-compressed $tagName{$type}\n");
+                next;
+            }
         }
+        Write($outfile, pack('N',length($$pt)+length($hdr)+8), $type, $hdr, $$pt) or return 0;
+        $et->VPrint(0, "  Writing $tagName{$type}\n");
     }
     return 1;
 }
@@ -389,7 +339,8 @@ sub Write_jbrd($$$)
     my $tailLen = $dataLen - $pos;
     $payload .= substr($$dataPt, $pos) if $tailLen;
     # Brotli-compress the completed payload
-    BrotliCompress($et, \$payload, 'jbrd') or return 0;
+    $payload = BrotliCompress($et, $payload, 'jbrd');
+    return 0 unless defined $payload;
 #
 # Combine all edited fields of the bitstream with the sections of the old
 # bitstream that didn't change, then add the Brotli payload and write to file
@@ -441,7 +392,7 @@ sub Finish_jbrd($$)
 # Construct a JPEG file with metadata from the 'Exif' and 'xml ' boxes
 # and the extended EXIF/XMP and COM segments from the 'jbrd' box Brotli data
 #
-    my $del_jbrd = $$et{IsWriting} && $et->GetNewValueHash($jbrdExtraTag);
+    my $del_jbrd = $$et{IsWriting} && $et->GetNewValueHash($jbrdExistsTag);
     my $jpg = "\xff\xd8";
     my $boxMeta = $$jbrd{BoxMeta} || { };
     my $del = $$et{DEL_GROUP};
@@ -456,8 +407,8 @@ sub Finish_jbrd($$)
             delete $$meta{DataPt};
             push @boxList, [ $$meta{BoxID}, $dataPt ];
             if ($$meta{BoxID} eq 'brob') {
-                my $dat = substr($$dataPt, 4);
-                BrotliUncompress($et, \$dat, $type) or last;
+                my $dat = BrotliUncompress($et, substr($$dataPt, 4), $type) or last;
+                last unless defined $dat;
                 $dataPt = \$dat;
                 if ($verbose > 2) {
                     my $n = length $dat;
@@ -537,7 +488,7 @@ sub Finish_jbrd($$)
         }
         WriteMetaBoxes($et, $outfile, $boxMeta);
         ++$$et{CHANGED};
-        delete $$et{jbrdInfo};
+        $$et{jbrdInfo} = 0;
         return 1;
     }
 #
@@ -602,14 +553,15 @@ sub Finish_jbrd($$)
         }
         $err and $et->Error('Write error');
     } elsif (length($jpg) > 21) {  # does JPEG contain any metadata?
-        delete $$et{jbrdInfo}; # (in case JPEG contains embedded Jpeg2000 information)
+        $$et{jbrdInfo} = 0; # (in case JPEG contains embedded Jpeg2000 information)
+        local $$et{PATH} = [ 'JPEG' ];
         $et->VPrint(0,"---- Reconstructed JPEG ----\n");
         $et->ProcessJPEG(\%dirInfo);
         $et->VPrint(0,"----------------------------\n");
     } else {
         $et->VPrint(0,"  | |  (no metadata for reconstructed JPEG)\n");
     }
-    delete $$et{jbrdInfo};    # process the rest of the file normally
+    $$et{jbrdInfo} = 0;    # process the rest of the file normally
     return 1;
 }
 
@@ -634,7 +586,7 @@ sub Process_jbrd($$$)
     } else {
         $verbose = $$et{OPTIONS}{Verbose};
         $et->VerboseDir('JPEGReconstructionData');
-        $et->FoundTag(JPEGReconstructionData => 'Exists');
+        $et->HandleTag($tagTbl, JPEGReconstructionData => 'Exists');
     }
     $$jbrd{GreyFlag} = GetBits($bits, 1);
     for (;;) {
@@ -737,7 +689,7 @@ sub Process_jbrd($$$)
         $isWriting ? $et->Error($str) : $et->Warn($str);
     }
     if ($verbose > 1) {
-        $et->VPrint(1, "$$et{INDENT}Compressed 'jbrd' payload ($more bytes):\n");
+        $et->VPrint(1, "$$et{INDENT}Compressed jbrd payload ($more bytes):\n");
         $et->VerboseDump($$dirInfo{DataPt}, Start => $pos, Base => $$dirInfo{Base});
     }
     $$jbrd{Segment} = \@jpgSeg;
@@ -752,11 +704,11 @@ sub Process_jbrd($$$)
     # special case: no need to uncompress if no intermarkers and deleting all metadata
     return 1 if $isWriting and $$et{DEL_GROUP}{'*'} and not $interLen;
 
-    my $dat = substr ${$$dirInfo{DataPt}}, $pos;
-    BrotliUncompress($et, \$dat, 'jbrd', $payLen) or delete($$et{jbrdInfo}), return 0;
+    my $dat = BrotliUncompress($et, substr(${$$dirInfo{DataPt}}, $pos), 'jbrd', $payLen);
+    defined $dat or $$et{jbrdInfo} = 0, return 0;
     my $len = length($dat);
     if ($verbose > 1) {
-        $et->VPrint(1, "$$et{INDENT}Uncompressed 'jbrd' payload ($len bytes):\n");
+        $et->VPrint(1, "$$et{INDENT}Uncompressed jbrd payload ($len bytes):\n");
         $et->VerboseDump(\$dat);
     }
     if ($len != $payLen) {
@@ -831,18 +783,16 @@ sub ProcessJXLCodestream($$;$)
     if ($small) {
         $y = (GetBits($bits, 5) + 1) * 8;
     } else {
-        $y = GetBits($bits, [9, 13, 18, 30]->[GetBits($bits, 2)]) + 1;
+        $y = GetSel4($bits, [9,1], [13,1], [18,1], [30,1]);
     }
     my $ratio = GetBits($bits, 3);
-    if ($ratio == 0) {
-        if ($small) {
-            $x = (GetBits($bits, 5) + 1) * 8;;
-        } else {
-            $x = GetBits($bits, [9, 13, 18, 30]->[GetBits($bits, 2)]) + 1;
-        }
-    } else {
+    if ($ratio > 0) {
         my $r = [[1,1],[12,10],[4,3],[3,2],[16,9],[5,4],[2,1]]->[$ratio-1];
         $x = int($y * $$r[0] / $$r[1]);
+    } elsif ($small) {
+        $x = (GetBits($bits, 5) + 1) * 8;;
+    } else {
+        $x = GetSel4($bits, [9,1], [13,1], [18,1], [30,1]);
     }
     $tagTbl or $tagTbl = GetTagTable('Image::ExifTool::JXL::Main');
     $et->HandleTag($tagTbl, ImageWidth => $x);
@@ -894,13 +844,12 @@ sub ProcessJXL($$)
     $raf->Seek(0,0) or $et->Error('Seek error'), return 0;
 
     # quickly scan ahead to first jxlc or main jxlp to see if jbrd box exists
-    my $beforeImage;
     for (;;) {
         my $n = $raf->Read($buff, 8);
         last unless $n == 8;
         my $boxLen = unpack('N', $buff) - 8; # length of box payload
         my $boxID = substr($buff, 4, 4);
-        $boxID eq 'jxlc' and $beforeImage = 1, last;
+        last if $boxID eq 'jxlc';
         if ($boxLen == -7) {
             $raf->Read($buff, 8) == 8 or last;
             my ($hi, $lo) = unpack('N2', $buff);
@@ -912,16 +861,11 @@ sub ProcessJXL($$)
             $$et{jbrdInfo} = { };
         } elsif ($boxID eq 'jxlp') {
             $boxLen > 1 and $raf->Read($buff, 1) or last;
-            ord($buff) & 0x80 and $beforeImage = 1, last;
+            last if ord($buff) & 0x80;
             $raf->Seek($boxLen - 1, 1) or last;
             next;
         }
         $raf->Seek($boxLen, 1) or last; # skip box data
-    }
-    # jbrd box is meaningless unless it comes before the main image
-    if ($$et{jbrdInfo} and not $beforeImage) {
-        $et->Warn('Out-of-place jbrd box is ignored');
-        delete $$et{jbrdInfo};
     }
     $raf->Seek(0,0) or $et->Error('Seek error'), return 0;
 

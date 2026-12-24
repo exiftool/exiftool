@@ -12,7 +12,7 @@ meta information extracted from or written to a file.
 =head1 TAG TABLES
 
 The tables listed below give the names of all tags recognized by ExifTool.
-They contain a total of 34048 tags, with 21740 unique tag names.
+They contain a total of 34054 tags, with 21744 unique tag names.
 
 B<Tag ID>, B<Index#> or B<Sequence> is given in the first column of each
 table.  A B<Tag ID> is the computer-readable equivalent of a tag name, and
@@ -12229,6 +12229,7 @@ Tags extracted from FLIR Public image Format (FPF) files.
   0x1047   GrainEffectRoughness                 int32s
   0x1048   ColorChromeEffect                    int32s
   0x1049   BWAdjustment                         int8s
+  0x104a   SmoothSkinEffect                     int32s
   0x104b   BWMagentaGreen                       int8s
   0x104c   GrainEffectSize                      int16u
   0x104d   CropMode                             int16u
@@ -12278,6 +12279,8 @@ Tags extracted from FLIR Public image Format (FPF) files.
   0x144b   WBGreen                              int16u
   0x144c   WBBlue                               int16u
   0x144d   RollAngle                            rational64s
+  0x1457   AreaOptimalDRange                    int16u
+  0x1458   AreaOptimalDRangeNight               int16u
   0x1459   IQPriorityNoiseReduction             int8u
   0x3803   VideoRecordingMode                   int32u
   0x3804   PeripheralLighting                   int16u
@@ -27793,14 +27796,15 @@ JPEG file if converted back using the djxl utility.
 
 By default the jbrd box is preserved when deleting all metadata (eg
 C<-all=>). However, the jbrd box itself may be deleted while preserving
-EXIF, XMP and ICC by deleting the Extra JPEGReconstructionData tag (eg.
+EXIF, XMP and ICC by deleting the JPEGReconstructionData tag (eg.
 C<-JPEGReconstructionData=> on the command line). This deletes the JPEG
 reconstruction data and returns the JXL to a "normal" metadata layout rather
 than the insane jbrd-JXL structure.
 
   Tag Name                                      Writable
   --------                                      --------
-  JpegData                                      JPEG
+  JPEGData                                      JPEG
+  JPEGReconstructionData                        yes!
 
 =head2 APP12 Tags
 
@@ -47198,6 +47202,7 @@ DLL libraries.
   ------   --------                             --------
       0    MachineType                          no
       2    TimeStamp                            no
+           TimeStampRepro                       no
       9    ImageFileCharacteristics             no
      10    PEType                               no
      11    LinkerVersion                        no
@@ -48517,7 +48522,6 @@ FileName.
   JPEGDigest                 File               no
   JPEGImageLength            File               no
   JPEGQualityEstimate        File               no
-  JPEGReconstructionData     JXL                yes!
   JUMBF                      JUMBF              no
   MIMEType                   File               no
   MakerNoteByteOrder         File               no

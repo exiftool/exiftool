@@ -6299,12 +6299,12 @@ sub WriteJPEG($$;)
             last;   # all done parsing file
 
         } elsif ($marker==0xd9 and ($isEXV or $$dirInfo{XiaomiMess})) {
-            # write EXV EOI (any trailer will be lost)
+            # write EOI
             Write($outfile, "\xff\xd9") or $err = 1;
+            next if $$dirInfo{XiaomiMess};  # stupid Xiaomi may write APP segements after EOI
+            # done writing EXV (any trailer will be lost)
             $rtnVal = 1;
-            last unless $$dirInfo{XiaomiMess};
-            $segData = '';
-
+            last;
         } elsif ($marker==0x00 or $marker==0x01 or ($marker>=0xd0 and $marker<=0xd7)) {
             $verbose and $marker and print $out "JPEG $markerName:\n";
             # handle stand-alone markers 0x00, 0x01 and 0xd0-0xd7 (NULL, TEM, RST0-RST7)

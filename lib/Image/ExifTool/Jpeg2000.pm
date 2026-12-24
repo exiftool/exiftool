@@ -13,13 +13,19 @@
 package Image::ExifTool::Jpeg2000;
 
 use strict;
-use vars qw($VERSION @ISA @EXPORT_OK);
 use Image::ExifTool qw(:DataAccess :Utils);
+use vars qw($VERSION @ISA @EXPORT_OK);
+require Exporter;
 
-$VERSION = '1.46';
+$VERSION = '1.47';
+@ISA = qw(Exporter);
+@EXPORT_OK = qw(BrotliCompress BrotliUncompress);
 
 sub ProcessJpeg2000Box($$$);
 sub ProcessJUMD($$$);
+
+# tag names for EXIF/XMP metadata box types
+my %exifXmpName = ( 'Exif' => 'EXIF', 'xml ' => 'XMP' );
 
 my %resolutionUnit = (
     -3 => 'km',
@@ -854,14 +860,72 @@ sub ProcessJUMD($$$)
 }
 
 #------------------------------------------------------------------------------
-# Warn about error in Brotli compression/decompression
-# Inputs: 0) ExifTool ref, 1) box type, 2) true for decoding (Uncompress)
-sub BrotliWarn($$;$)
+# Brotli compress data
+# Inputs: 0) ExifTool ref, 1) data ref, 2) data type
+# Returns: Compressed data on success, or undef on failure
+# - returns uncompressed Brotli stream for jbrd box if library not available
+sub BrotliCompress($$$)
 {
-    my ($et, $type, $uncompress) = @_;
-    my ($enc, $mod) = $uncompress ? qw(decoding Uncompress) : qw(encoding Compress);
-    $et->Warn("Error $enc '${type}' brob box");
-    $et->Warn("Try updating to IO::${mod}::Brotli 0.004 or later");
+    my ($et, $data, $type) = @_;
+    my ($err, $buff);
+    # handle simple case of compressing zero-length data
+    return "\x3b" unless length $data;
+    if (not eval { require IO::Compress::Brotli }) {
+        $err = 'Install IO::Compress::Brotli to write Brotli-compressed metadata';
+    } else {
+        eval { $buff = IO::Compress::Brotli::bro($data) };
+        not $@ and $buff and return $buff;
+        $err = 'Compress error. Try updating to IO::Compress::Brotli 0.004 or later';
+    }
+    $et->Warn($err);
+    return undef unless $type eq 'jbrd'; # (other types will revert back to 'Exif' or 'xml ' box)
+    length($data) > 0x1000000 and $et->Error('Exceeded jbrd size limit'), return undef;
+
+    # fallback: return as uncompressed data with Brotli header
+    my $hdr = '';
+    my $bits = { Pos => 0, DataPt => \$hdr };
+    require Image::ExifTool::JXL;
+    Image::ExifTool::JXL->import(qw(SetBits SetSel4));
+    SetBits($bits, 4, 0x0b);  # wbits
+    SetBits($bits, 1, 0);     # is_last
+    SetSel4($bits, [16,1], [20,1], [24,1], [32,0], length($data));
+    SetBits($bits, 1, 1);     # is_uncompressed
+    return $hdr . $data . "\x03";   # 0x03 is the end marker
+}
+
+#------------------------------------------------------------------------------
+# Uncompress Brotli data
+# Inputs: 0) ExifTool ref, 1) data ref, 2) data type, 3) max uncompressed length
+# Returns: compressed data on success, or undef on failure
+sub BrotliUncompress($$$;$)
+{
+    my ($et, $data, $type, $maxLen) = @_;
+    my ($err, $buff);
+    return undef unless length $data;
+    # handle trivial case of compressed zero-length data
+    length($data)==1 and (ord($data) & 0x30)==0x30 and return '';
+    if (not eval { require IO::Uncompress::Brotli }) {
+        $err = 'Install IO::Uncompress::Brotli to process Brotli-compressed metadata';
+    } else {
+        $maxLen or $maxLen = 100000000;
+        eval { $buff = IO::Uncompress::Brotli::unbro($data, $maxLen) };
+        $@ or return $buff;
+        $err = 'Uncompress error. Try updating to IO::Uncompress::Brotli 0.004 or later';
+    }
+    for (;;) {
+        # fallback: check for uncompressed data and return it if possible
+        require Image::ExifTool::JXL;
+        Image::ExifTool::JXL->import(qw(GetBits GetSel4));
+        my $bits = { Pos => 4, DataPt => \$data };  # (4 to skip WBITS)
+        last if GetBits($bits, 1);                  # is_last?
+        my $len = GetSel4($bits, [16,1], [20,1], [24,1], [0,-1]);
+        last unless $len > 0 and GetBits($bits, 1); # is_uncompressed
+        my $pos = int(($$bits{Pos} + 7) / 8);
+        last if $pos + $len + 1 != length $data;
+        return substr($data, $pos, $len);
+    }
+    $$et{IsWriting} ? $et->Error($err) : $et->Warn($err);
+    return undef;
 }
 
 #------------------------------------------------------------------------------
@@ -897,8 +961,9 @@ sub CreateNewBoxes($$)
     # add UUID boxes (and/or JXL Exif/XML boxes)
     foreach $dirName (sort keys %$addDirs) {
         # handle JPEG XL XMP and EXIF
-        if ($dirName eq 'xml ' or $dirName eq 'Exif') {
-            my ($tag, $dir) = $dirName eq 'xml ' ? ('xml ', 'XMP') : ('Exif', 'EXIF');
+        if ($exifXmpName{$dirName}) {
+            my $tag = $dirName;
+            my $dir = $exifXmpName{$tag};
             my $tagInfo = $Image::ExifTool::Jpeg2000::Main{$tag};
             $tagInfo = $$tagInfo[1] if ref $tagInfo eq 'ARRAY'; # (hack for stupid JXL XMP)
             my $subdir = $$tagInfo{SubDirectory};
@@ -915,20 +980,13 @@ sub CreateNewBoxes($$)
                 # not sure why, but EXIF box is padded with leading 0's in my sample
                 my $pad = $dirName eq 'Exif' ? "\0\0\0\0" : '';
                 if ($$et{IsJXL} and $compress) {
+                    my $dat = BrotliCompress($et, $pad . $newdir, $tag);
                     # create as Brotli-compressed metadata
-                    if (eval { require IO::Compress::Brotli }) {
-                        my $compressed;
-                        eval { $compressed = IO::Compress::Brotli::bro($pad . $newdir) };
-                        if ($@ or not $compressed) {
-                            BrotliWarn($et, $dirName);
-                        } else {
-                            $et->VPrint(0, "  Writing Brotli-compressed $dir\n");
-                            $newdir = $compressed;
-                            $pad = $tag;
-                            $tag = 'brob';
-                        }
-                    } else {
-                        $et->Warn('Install IO::Compress::Brotli to create Brotli-compressed metadata');
+                    if (defined $dat) {
+                        $et->VPrint(0, "  Writing Brotli-compressed $dir\n");
+                        $newdir = $dat;
+                        $pad = $tag;
+                        $tag = 'brob';
                     }
                 }
                 my $boxhdr = pack('N', length($newdir) + length($pad) + 8) . $tag;
@@ -1255,14 +1313,21 @@ sub ProcessJpeg2000Box($$$)
                 $fakeID = 'xml ' if $$dataPt =~ /^xml /i;
                 $fakeID = 'Exif' if $$dataPt =~ /^Exif/i;
             }
-            # completely different logic if jbrd box exists in JXL (grrr)
-            if ($$et{jbrdInfo} and ($fakeID eq 'xml ' or $fakeID eq 'Exif')) {
-                $$et{jbrdInfo}{BoxMeta}{$fakeID} = {
-                    DataPt => $dataPt,
-                    BoxID => $boxID,
-                };
-                $et->VPrint(2,"$$et{INDENT}  (deferred processing)\n") if $verbose;
-                next;   # process later
+            if (defined $$et{jbrdInfo} and $exifXmpName{$fakeID}) {
+                if ($$et{jbrdInfo}) {
+                    # completely different logic if jbrd box exists in JXL (grrr)
+                    $$et{jbrdInfo}{BoxMeta}{$fakeID} = {
+                        DataPt => $dataPt,
+                        BoxID => $boxID,
+                    };
+                    $et->VPrint(2,"$$et{INDENT}  (deferred processing)\n") if $verbose;
+                    next;   # process later
+                }
+                unless ($$et{TAGS_FROM_FILE} or $$et{DEL_GROUP}{'*'} or
+                    $$et{DEL_GROUP}{$exifXmpName{$fakeID}})
+                {
+                    $et->Warn("Out-of-place $exifXmpName{$fakeID} box may result in duplicate metadata");
+                }
             }
             my $uuid = $uuid{$$tagInfo{Name}};
             # remove "UUID-" prefix to allow appropriate directories to be written as a block
@@ -1283,26 +1348,17 @@ sub ProcessJpeg2000Box($$$)
                     undef $newdir if $$et{CHANGED} == $oldChanged;
                     next if defined $newdir and not length $newdir; # next if deleting the box
                     # compress JXL EXIF or XMP metadata if requested
-                    if (defined $newdir and $$et{IsJXL} and defined $compress and
-                        ($fakeID eq 'Exif' or $fakeID eq 'xml '))
-                    {
+                    if (defined $newdir and $$et{IsJXL} and defined $compress and $exifXmpName{$fakeID}) {
                         if ($compress and $boxID ne 'brob') {
+                            my $pad = $boxID eq 'Exif' ? "\0\0\0\0" : '';
                             # rewrite as a Brotli-compressed 'brob' box
-                            if (eval { require IO::Compress::Brotli }) {
-                                my $pad = $boxID eq 'Exif' ? "\0\0\0\0" : '';
-                                my $compressed;
-                                eval { $compressed = IO::Compress::Brotli::bro($pad . $newdir) };
-                                if ($@ or not $compressed) {
-                                    BrotliWarn($et, $boxID);
-                                } else {
-                                    $et->VPrint(0, "  Writing Brotli-compressed $boxID\n");
-                                    $newdir = $boxID . $compressed;
-                                    $boxID = 'brob';
-                                    $subdirStart = $valuePtr = 0;
-                                    ++$$et{CHANGED};
-                                }
-                            } else {
-                                $et->Warn('Install IO::Compress::Brotli to write Brotli-compressed metadata');
+                            my $dat = BrotliCompress($et, $pad . $newdir, $boxID);
+                            if (defined $dat) {
+                                $et->VPrint(0, "  Writing Brotli-compressed $boxID\n");
+                                $newdir = $boxID . $dat;
+                                $boxID = 'brob';
+                                $subdirStart = $valuePtr = 0;
+                                ++$$et{CHANGED};
                             }
                         } elsif (not $compress and $boxID eq 'brob') {
                             # (in this case, ProcessBrotli has returned uncompressed data,
@@ -1325,7 +1381,7 @@ sub ProcessJpeg2000Box($$$)
                 if ($boxID eq 'brob') {
                     # (can't make tag Name 'XMP' or 'Exif' for Brotli-compressed tags because it
                     #  would break the logic in WriteDirectory(), so we do a lookup here instead)
-                    delete $$et{AddJp2Dirs}{{'xml '=>'XMP','Exif'=>'EXIF'}->{$fakeID}};
+                    delete $$et{AddJp2Dirs}{$exifXmpName{$fakeID}};
                 } else {
                     delete $$et{AddJp2Dirs}{$$tagInfo{Name}};   # (eg. 'EXIF' or 'XMP')
                 }
@@ -1367,8 +1423,8 @@ sub ProcessJpeg2000Box($$$)
         }
     }
     if ($$et{jbrdInfo}) {
-        $et->Error('Internal error. jbrd not processed');
-        delete $$et{jbrdInfo};
+        $et->Error('JXL structural problem? jbrd not processed');
+        $$et{jbrdInfo} = 0;
     }
     if (defined $err) {
         $err or $err = 'Truncated JPEG 2000 box';
@@ -1407,60 +1463,53 @@ sub ProcessBrotli($$$)
         $et->Warn("Incorrect case for Brotli '${type}' data (should be '${stdType}')");
         $type = $stdType;
     }
-    if (eval { require IO::Uncompress::Brotli }) {
-        if ($isWriting and not eval { require IO::Compress::Brotli }) {
-            $et->Warn('Install IO::Compress::Brotli to write Brotli-compressed metadata');
-            return undef;
-        }
-        my $compress = $et->Options('Compress');
-        my $verbose = $isWriting ? 0 : $et->Options('Verbose');
-        my $dat = substr($$dataPt, 4);
-        eval { $dat = IO::Uncompress::Brotli::unbro($dat, 100000000) };
-        $@ and BrotliWarn($et, $type, 1), return 1;
-        $verbose > 2 and $et->VerboseDump(\$dat, Prefix => $$et{INDENT} . '  ');
-        my %dirInfo = ( DataPt => \$dat );
-        my $oldChanged = $$et{CHANGED};
-        if ($type eq 'xml ') {
-            $dirInfo{DirName} = 'XMP'; # (necessary for block read/write)
-            require Image::ExifTool::XMP;
-            if ($isWriting) {
-                $dirInfo{Compact} = 1 if $compress;  # (no need to add padding if writing compressed)
-                $dat = $et->WriteDirectory(\%dirInfo, $tagTablePtr);
-                undef $dat if $$et{CHANGED} == $oldChanged;
-            } else {
-                Image::ExifTool::XMP::ProcessXMP($et, \%dirInfo, $tagTablePtr);
-            }
-        } elsif ($type eq 'Exif') {
-            $dirInfo{DirName} = 'EXIF'; # (necessary for block read/write)
-            $dirInfo{DirStart} = 4 + (length($dat) > 4 ? unpack("N", $dat) : 0);
-            if ($dirInfo{DirStart} > length $dat) {
-                $et->Warn("Corrupted Brotli '${type}' data");
-            } elsif ($isWriting) {
-                $dat = $et->WriteDirectory(\%dirInfo, $tagTablePtr, \&Image::ExifTool::WriteTIFF);
-                undef $dat if $$et{CHANGED} == $oldChanged;
-                if (defined $dat) {
-                    # add back header word
-                    $dat = "\0\0\0\0" . $dat if length $dat;
-                }
-            } else {
-                $et->ProcessTIFF(\%dirInfo, $tagTablePtr);
-            }
-        } elsif ($type eq 'jumb') {
-            return undef if $isWriting; # (can't yet write JUMBF)
-            Image::ExifTool::Jpeg2000::ProcessJUMB($et, \%dirInfo, $tagTablePtr); # (untested)
-        }
-        if ($isWriting) {
-            return undef unless defined $dat;
-            # rewrite as uncompressed if Compress option is set to 0 (or '')
-            return $dat if defined $compress and not $compress;
-            eval { $dat = IO::Compress::Brotli::bro($dat) };
-            $@ and BrotliWarn($et, $type), return undef;
-            $et->VPrint(0, "  Writing Brotli-compressed $type\n");
-            return $type . $dat;
-        }
-    } else {
-        $et->Warn('Install IO::Uncompress::Brotli to decode Brotli-compressed metadata');
+    my $dat = BrotliUncompress($et, substr($$dataPt, 4), $type);
+    unless (defined $dat) {
         return undef if $isWriting;
+        return 0;
+    }
+    my $compress = $et->Options('Compress');
+    my $verbose = $isWriting ? 0 : $et->Options('Verbose');
+    $verbose > 2 and $et->VerboseDump(\$dat, Prefix => $$et{INDENT} . '  ');
+    my %dirInfo = ( DataPt => \$dat );
+    my $oldChanged = $$et{CHANGED};
+    if ($type eq 'xml ') {
+        $dirInfo{DirName} = 'XMP'; # (necessary for block read/write)
+        require Image::ExifTool::XMP;
+        if ($isWriting) {
+            $dirInfo{Compact} = 1 if $compress;  # (no need to add padding if writing compressed)
+            $dat = $et->WriteDirectory(\%dirInfo, $tagTablePtr);
+            undef $dat if $$et{CHANGED} == $oldChanged;
+        } else {
+            Image::ExifTool::XMP::ProcessXMP($et, \%dirInfo, $tagTablePtr);
+        }
+    } elsif ($type eq 'Exif') {
+        $dirInfo{DirName} = 'EXIF'; # (necessary for block read/write)
+        $dirInfo{DirStart} = 4 + (length($dat) > 4 ? unpack("N", $dat) : 0);
+        if ($dirInfo{DirStart} > length $dat) {
+            $et->Warn("Corrupted Brotli '${type}' data");
+        } elsif ($isWriting) {
+            $dat = $et->WriteDirectory(\%dirInfo, $tagTablePtr, \&Image::ExifTool::WriteTIFF);
+            undef $dat if $$et{CHANGED} == $oldChanged;
+            if (defined $dat) {
+                # add back header word
+                $dat = "\0\0\0\0" . $dat if length $dat;
+            }
+        } else {
+            $et->ProcessTIFF(\%dirInfo, $tagTablePtr);
+        }
+    } elsif ($type eq 'jumb') {
+        return undef if $isWriting; # (can't yet write JUMBF)
+        Image::ExifTool::Jpeg2000::ProcessJUMB($et, \%dirInfo, $tagTablePtr); # (untested)
+    }
+    if ($isWriting) {
+        return undef unless defined $dat;
+        # rewrite as uncompressed if Compress option is set to 0 (or '')
+        return $dat if defined $compress and not $compress;
+        my $buff = BrotliCompress($et, $dat, $type);
+        defined $buff or return undef;
+        $et->VPrint(0, "  Writing Brotli-compressed $type\n");
+        return $type . $buff;
     }
     return 1;
 }

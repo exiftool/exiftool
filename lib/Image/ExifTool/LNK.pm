@@ -1526,6 +1526,7 @@ sub ProcessItemID($$$)
                 last;
             }
             my $len = Get16u($dataPt, $beefStart);
+            $len >= 8 or $et->Warn('Bad 0xbeef extension length)'), last;
             my $beefID = Get32u($dataPt, $beefStart + 4);
             ($beefID & 0xffff0000) == 0xbeef0000 or $et->Warn('Invalid 0xbeef extension'), last;
             $beefStart + $len <= $end or $et->Warn('Truncated 0xbeef extension'), last;

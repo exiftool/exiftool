@@ -22,7 +22,7 @@ use strict;
 use vars qw($VERSION);
 use Image::ExifTool qw(:DataAccess :Utils);
 
-$VERSION = '1.26';
+$VERSION = '1.27';
 
 sub ProcessPEResources($$);
 sub ProcessPEVersion($$);
@@ -237,7 +237,14 @@ my %int32uTime = (
             0xec20 => 'Dotnet 0xEC20'
         },
     },
-    2 => { Name => 'TimeStamp', %int32uTime },
+    2 => [{
+        Name => 'TimeStamp',
+        Condition => 'not $$self{ImageTypeRepro}',
+        %int32uTime,
+    },{
+        Name => 'TimeStampRepro',
+        PrintConv => 'sprintf("0x%.8x",$val)',
+    }],
     9 => {
         Name => 'ImageFileCharacteristics',
         # ref https://docs.microsoft.com/en-us/windows/desktop/api/winnt/ns-winnt-image_file_header
@@ -333,11 +340,15 @@ my %int32uTime = (
     GROUPS => { 2 => 'Other' },
     PROCESS_PROC => \&Image::ExifTool::ProcessBinaryData,
     NOTES => 'CodeView RSDS debug information found in some Windows EXE files.',
-    0  => {
+    0  => [{
         Name => 'PDBModifyDate',
+        Condition => 'not $$self{ImageTypeRepro}',
         Notes => 'Taken from debug directory entry pointing to RSDS record.',
         %int32uTime,
-    },
+    },{
+        Name => 'PDBModifyDate',
+        PrintConv => 'sprintf("0x%.8x",$val)',
+    }],
     20 => { Name => 'PDBAge',       Format => 'int32u' },
     24 => { Name => 'PDBFileName',  Format => 'string' },
 );
@@ -347,11 +358,15 @@ my %int32uTime = (
     GROUPS => { 2 => 'Other' },
     PROCESS_PROC => \&Image::ExifTool::ProcessBinaryData,
     NOTES => 'CodeView NB10 debug information found in some Windows EXE files.',
-    0  => {
+    0  => [{
         Name => 'PDBModifyDate',
+        Condition => 'not $$self{ImageTypeRepro}',
         Notes => 'Taken from debug directory entry pointing to NB10 record.',
         %int32uTime,
-    },
+    },{
+        Name => 'PDBModifyDate',
+        PrintConv => 'sprintf("0x%.8x",$val)',
+    }],
     8  => { Name => 'PDBCreateDate',%int32uTime },
     12 => { Name => 'PDBAge',       Format => 'int32u' },
     16 => { Name => 'PDBFileName',  Format => 'string' },
@@ -1341,6 +1356,14 @@ sub ProcessEXE($$)
                     my $off = GetFileOffset($addr, $dirInfo{Sections});
                     return 1 unless $off and $raf->Seek($off,0) and
                         $raf->Read($buff,$len) == $len;
+                    # pain in the ass: timestamps aren't valid if a REPRO entry (type 16)
+                    # exists, so in this case return them as hex values not in the Time group
+                    for ($pos=0; $pos+28<=$len; $pos+=28) {
+                        next unless Get32u(\$buff,$pos+12) == 16;
+                        $$et{ImageTypeRepro} = 1;
+                        $$et{TAG_INFO}{TimeStamp} = $Image::ExifTool::EXE::Main{2}[1];
+                        last;
+                    }
                     for ($pos=0; $pos+28<=$len; $pos+=28) {
                         my $type = Get32u(\$buff,$pos+12);
                         next unless $type == 2 or $type == 4; # (CodeView debug data)

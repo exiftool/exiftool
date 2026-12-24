@@ -310,6 +310,8 @@ sub ExtractObject($$;$)
             $raf->Read($buff, $size) == $size or return undef;
             $val = $et->Decode($buff, 'UTF16'); # (might as well support surrogates too)
         } elsif ($type == 10 or $type == 12 or $type == 13) { # array, set or dict
+            local $$plistInfo{Depth} = ($$plistInfo{Depth} || 0) + 1;
+            $$plistInfo{Depth} > 100 and $et->Warn('Deep recursion in PLIST'), return undef;
             # the remaining types store a list of references
             my $refSize = $$plistInfo{RefSize};
             my $refProc = $$plistInfo{RefProc};

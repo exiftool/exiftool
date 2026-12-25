@@ -540,7 +540,7 @@ sub LoadTrackLog($$;$)
                                 my $t = $begin + ($time - $begin) * ($i / scalar(@saveFix));
                                 my %f;
                                 @f{'lon','lat','alt'} = @{$saveFix[$i]};
-                                $t += 0.001 if not $i and $$points{$t}; # (avoid dupicates)
+                                $t += 0.001 if not $i and $$points{$t}; # (avoid duplicates)
                                 $f{span} = $timeSpan;
                                 $$points{$t} = \%f;
                                 push @fixTimes, $t;

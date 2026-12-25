@@ -1121,7 +1121,7 @@ OPTIONS
          representing multiple tags, and matching tags when the "All" group
          is specified are joined according the -sep option setting when
          interpolated in the string. (Note that when "All" is used as a
-         group name, dupicate tags are included regardless of the Duplicates
+         group name, duplicate tags are included regardless of the Duplicates
          option setting.) When "All" is used as a tag name, a value of 1 is
          returned if any tag exists in the specified group, or 0 otherwise
          (unless the "All" group is also specified, in which case the values

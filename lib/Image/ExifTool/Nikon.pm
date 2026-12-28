@@ -2227,6 +2227,13 @@ my %base64coord = (
         Flags => [ 'Binary', 'Protected' ],
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::LensColorInfo' },
     },
+    0x004d => { #40
+        Name => 'ErrorHistory',
+        Writable => 'undef',
+        Permanent => 0,
+        Flags => [ 'Binary', 'Protected' ],
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::ErrorHistory' },
+    },
     0x004e => { #28
         Name => 'NikonSettings',
         Writable => 'undef',
@@ -12780,6 +12787,91 @@ my %nikonFocalConversions = (
     },
 );
 
+# attributes for the entries in ErrorHistory (all zero if there was no error) (ref 40)
+my %errorCode = (
+    RawConv => '$val || undef',
+    PrintHex => 1,
+    PrintConv => {
+        0x06 => 'Previous Shutter Error (0x06)',
+        0x07 => 'Shutter Position Error at Startup (0x07)',
+        0x09 => 'Lens Error (0x09)',
+        0x22 => 'Lens Error (0x22)',
+        0x23 => 'Lens Communication Error (0x23)',
+        0x30 => 'Shutter Position Error (0x30)',
+        0x31 => 'Shutter Movement Timeout (0x31)',
+        0x32 => 'Shutter Position Error (0x32)',
+        0x33 => 'Shutter Movement Timeout (0x33)',
+        0x39 => 'Shutter Timing Error (0x39)',
+        0x3c => 'Shutter Timing Error (0x3c)',
+        # (code depends on the movement and the position where the motor stopped)
+        (map { $_ => sprintf('Shutter Motor Timeout (0x%.2x)', $_) } 0x51 .. 0x5a),
+        0xa1 => 'Image Sensor Timeout (0xa1)',
+        0xa2 => 'Image Sensor Timeout (0xa2)',
+        (map { $_ => sprintf('Image Sensor Data Error (0x%.2x)', $_) } 0xa3 .. 0xa6),
+        0xa7 => 'Image Sensor Parameter Version Error (0xa7)',
+        0xc1 => 'Shutter Response Timeout (0xc1)',
+        0xc3 => 'Shutter Response Timeout (0xc3)',
+        0xc5 => 'Shutter Response Timeout (0xc5)',
+    },
+);
+my %errorVoltage = ( # (0 if not available, eg. for an error at startup)
+    Format => 'int16u',
+    RawConv => '$val || undef',
+    ValueConv => '$val / 1000',
+    ValueConvInv => 'int($val * 1000 + 0.5)',
+    PrintConv => 'sprintf("%.2f V", $val)',
+    PrintConvInv => '$val =~ s/\s*V$//; $val',
+);
+my %errorTime = ( # (seconds since 2000-01-01)
+    Format => 'int32u',
+    Groups => { 2 => 'Time' },
+    RawConv => '$val || undef',
+    ValueConv => 'ConvertUnixTime($val + 946684800)',
+    ValueConvInv => 'GetUnixTime($val) - 946684800',
+    PrintConv => '$self->ConvertDateTime($val)',
+    PrintConvInv => '$self->InverseDateTime($val)',
+);
+my %errorCount = (
+    Format => 'int32u',
+    RawConv => '$val || undef',
+);
+
+# history of the last 5 camera errors, most recent first (ref 40)
+%Image::ExifTool::Nikon::ErrorHistory = (
+    %binaryDataAttrs,
+    GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
+    NOTES => 'The last 5 errors logged by the camera, with the most recent first.',
+    0 => {
+        Name => 'ErrorHistoryVersion',
+        Format => 'string[4]',
+        Writable => 0,
+    },
+    # 0x08 - string[4]: "0100"
+    # 0x0c - int32u: 9=Z8, 12=Z6III
+    # 0x10 - string[4]: firmware version
+    # 0x14 - int32u: 5 (number of entries)
+    0x18 => { Name => 'ErrorCode1', %errorCode },
+    0x1a => { Name => 'ErrorBatteryVoltage1', %errorVoltage },
+    0x1c => { Name => 'ErrorTime1', %errorTime },
+    0x20 => { Name => 'ErrorShutterCount1', %errorCount },
+    0x24 => { Name => 'ErrorCode2', %errorCode },
+    0x26 => { Name => 'ErrorBatteryVoltage2', %errorVoltage },
+    0x28 => { Name => 'ErrorTime2', %errorTime },
+    0x2c => { Name => 'ErrorShutterCount2', %errorCount },
+    0x30 => { Name => 'ErrorCode3', %errorCode },
+    0x32 => { Name => 'ErrorBatteryVoltage3', %errorVoltage },
+    0x34 => { Name => 'ErrorTime3', %errorTime },
+    0x38 => { Name => 'ErrorShutterCount3', %errorCount },
+    0x3c => { Name => 'ErrorCode4', %errorCode },
+    0x3e => { Name => 'ErrorBatteryVoltage4', %errorVoltage },
+    0x40 => { Name => 'ErrorTime4', %errorTime },
+    0x44 => { Name => 'ErrorShutterCount4', %errorCount },
+    0x48 => { Name => 'ErrorCode5', %errorCode },
+    0x4a => { Name => 'ErrorBatteryVoltage5', %errorVoltage },
+    0x4c => { Name => 'ErrorTime5', %errorTime },
+    0x50 => { Name => 'ErrorShutterCount5', %errorCount },
+);
+
 # diffraction compensation (ref 40)
 %Image::ExifTool::Nikon::DiffractionInfo = (
     %binaryDataAttrs,
@@ -13882,7 +13974,10 @@ my %nikonFocalConversions = (
         Name => 'LensColorInfo',
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::LensColorInfo' },
     },
-    # 0x200004d - undef[84]: "0100\0\0\0\0x020100\0\0\0\x010100\0\0\0\x05\0\0\..."
+    0x200004d => { #40
+        Name => 'ErrorHistory',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::ErrorHistory' },
+    },
     0x200004e => {
         Name => 'NikonSettings',
         SubDirectory => { TagTable => 'Image::ExifTool::NikonSettings::Main' },

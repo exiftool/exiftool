@@ -7637,6 +7637,7 @@ my %userDefined = (
 # MP4 audio sample description box (ref 5/AtomicParsley 0.9.4 parsley.cpp)
 %Image::ExifTool::QuickTime::AudioSampleDesc = (
     PROCESS_PROC => \&ProcessHybrid,
+    DATAMEMBER => [ 16 ],
     VARS => { ID_LABEL => 'ID/Index' },
     GROUPS => { 2 => 'Audio' },
     NOTES => q{
@@ -7657,6 +7658,12 @@ my %userDefined = (
         # https://github.com/yannickcr/brooser/blob/master/php/librairies/getid3/module.audio-video.quicktime.php
     },
   # 14 - int16u DataReferenceIndex
+    16 => {
+        Name => 'AudioSampleDescVersion',
+        Format => 'int16u',
+        Hidden => 1,
+        RawConv => '$$self{AudioSampleDescVersion} = $val; undef',
+    },
     20 => { #PH
         Name => 'AudioVendorID',
         Condition => '$$self{AudioFormat} ne "mp4s"',
@@ -7665,9 +7672,39 @@ my %userDefined = (
         PrintConv => \%vendorID,
         SeparateTable => 'VendorID',
     },
-    24 => { Name => 'AudioChannels',        Format => 'int16u' },
-    26 => { Name => 'AudioBitsPerSample',   Format => 'int16u' },
-    32 => { Name => 'AudioSampleRate',      Format => 'fixed32u' },
+    # (these 3 have fixed values of 3, 16 and 1 in a version 2 sound description)
+    24 => {
+        Name => 'AudioChannels',
+        Condition => '$$self{AudioSampleDescVersion} != 2',
+        Format => 'int16u',
+    },
+    26 => {
+        Name => 'AudioBitsPerSample',
+        Condition => '$$self{AudioSampleDescVersion} != 2',
+        Format => 'int16u',
+    },
+    32 => {
+        Name => 'AudioSampleRate',
+        Condition => '$$self{AudioSampleDescVersion} != 2',
+        Format => 'fixed32u',
+    },
+    # version 2 sound description (eg. lpcm audio in Nikon Z6III videos)
+    40 => {
+        Name => 'AudioSampleRate',
+        Condition => '$$self{AudioSampleDescVersion} == 2',
+        Format => 'double',
+    },
+    48 => {
+        Name => 'AudioChannels',
+        Condition => '$$self{AudioSampleDescVersion} == 2',
+        Format => 'int32u',
+    },
+    56 => {
+        Name => 'AudioBitsPerSample',
+        Condition => '$$self{AudioSampleDescVersion} == 2',
+        Format => 'int32u',
+        RawConv => '$val || undef', # (0 for compressed audio)
+    },
 #
 # Observed offsets for child atoms of various AudioFormat types:
 #

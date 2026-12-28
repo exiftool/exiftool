@@ -1736,6 +1736,7 @@ my %nefCompression = (   #28 relocated to MakerNotes_0x51 at offset x'0a (Z9)
     10 => 'Packed 14 bits', #28 (4 pixels in 7 bytes, eg. D6 uncompressed 14 bit)
     13 => 'High Efficiency', #28
     14 => 'High Efficiency*', #28
+    15 => 'N-RAW', # (in N-RAW video frames)
 );
 
 my %noYes = ( 0 => 'No' , 1 => 'Yes', );
@@ -12993,7 +12994,7 @@ my %nikonFocalConversions = (
         Binary => 1,
         RawConv => 'length $val ? $val : undef',
     },
-    NCM2 => { #PH (guess - have only seen 0 bytes)
+    NCM2 => { #PH (1920x1080, or 0 bytes if PreviewImage isn't larger than this)
         Name => 'PreviewImage2',
         Groups => { 2 => 'Preview' },
         Format => 'undef',

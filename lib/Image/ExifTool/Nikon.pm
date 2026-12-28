@@ -12891,7 +12891,7 @@ my %nikonFocalConversions = (
         PrintConv => '$self->ConvertDateTime($val)',
     },
     0x12 => {
-        Name => 'DateTimeOriginal', #(guess, but time is 1 sec before tag 0x11)
+        Name => 'DateTimeOriginal', #(1 sec before tag 0x11 for some models, same for Z6III)
         Description => 'Date/Time Original',
         Groups => { 2 => 'Time' },
         PrintConv => '$self->ConvertDateTime($val)',
@@ -12908,13 +12908,28 @@ my %nikonFocalConversions = (
         Groups => { 2 => 'Video' },
         PrintConv => 'int($val * 1000 + 0.5) / 1000',
     },
-    # 0x17 - rational62u: same value as FrameRate
+    0x17 => { # (same as FrameRate unless played back at a different rate)
+        Name => 'CaptureFrameRate',
+        Groups => { 2 => 'Video' },
+        PrintConv => 'int($val * 1000 + 0.5) / 1000',
+    },
     # 0x18 - int16u: 1, 2
     0x19 => {
         Name => 'TimeZone',
         Groups => { 2 => 'Time' },
     },
-    # 0x21 - int16u: 1, 2
+    0x21 => { # (Z6III)
+        Name => 'VideoCodec',
+        Groups => { 2 => 'Video' },
+        PrintConv => {
+            # 1 - seen in older models
+            2 => 'H.264',
+            3 => 'H.265',
+            17 => 'ProRes 422',
+            33 => 'ProRes RAW',
+            49 => 'N-RAW',
+        },
+    },
     0x22 => {
         Name => 'FrameWidth',
         Groups => { 2 => 'Video' },
@@ -12923,8 +12938,37 @@ my %nikonFocalConversions = (
         Name => 'FrameHeight',
         Groups => { 2 => 'Video' },
     },
-    # 0x24 - int16u: 1, 2
-    # 0x31 - int16u: 0, 1, 2
+    0x24 => { # (only distinguishes quality settings for N-RAW)
+        Name => 'VideoQuality',
+        Groups => { 2 => 'Video' },
+        PrintConv => {
+            0 => 'n/a', # (ProRes)
+            1 => 'High',
+            2 => 'Normal',
+        },
+    },
+    0x25 => { # (Z6III)
+        Name => 'VideoBitDepth',
+        Groups => { 2 => 'Video' },
+    },
+    0x26 => { # (Z6III)
+        Name => 'ToneMode',
+        Groups => { 2 => 'Video' },
+        PrintConv => {
+            1 => 'SDR',
+            2 => 'N-Log',
+            3 => 'HLG',
+        },
+    },
+    0x31 => {
+        Name => 'AudioCodec',
+        Groups => { 2 => 'Audio' },
+        PrintConv => {
+            0 => 'None',
+            1 => 'Linear PCM',
+            2 => 'AAC',
+        },
+    },
     0x32 => { #(guess)
         Name => 'AudioChannels',
         Groups => { 2 => 'Audio' },
@@ -12937,8 +12981,8 @@ my %nikonFocalConversions = (
         Name => 'AudioSampleRate',
         Groups => { 2 => 'Audio' },
     },
-    # 0x101 - int16u[4]: "160 120 1280 720", "160 120 3840 2160"
-    # 0x102 - int16u[8]: "640 360 0 0 0 0 0 0", "640 360 1920 1080 0 0 0 0"
+    # 0x101 - int16u[4]: width/height of ThumbnailImage and PreviewImage: "160 120 1280 720", "160 120 3840 2160"
+    # 0x102 - int16u[8]: width/height of PreviewImage1 and PreviewImage2: "640 360 0 0 0 0 0 0", "640 360 1920 1080 0 0 0 0"
     0x1001 => { #forum18025
         Name => 'Rating',
         Notes => '0 to 5 stars',
@@ -12954,7 +12998,46 @@ my %nikonFocalConversions = (
         Name => 'ElectronicVR',
         PrintConv => \%offOn,
     },
-    # 0x1014 - int16u: 1
+    # 0x1014 - int16u: 1 (17 or 18 for time-lapse movies?)
+    0x1015 => { # (non-zero only in the MP4 proxy of a RAW video)
+        Name => 'ProxyMasterInfo',
+        Groups => { 2 => 'Video' },
+        Notes => q{
+            6 values: 1=proxy, and the VideoCodec, VideoQuality, VideoBitDepth, width and
+            height of the RAW video
+        },
+        RawConv => '$val =~ /^0 0 / ? undef : $val',
+    },
+    # 0x1016 - int16u: 0 (extended oversampling?)
+    0x1017 => { # (N-RAW only)
+        Name => 'ColorTemperature',
+        RawConv => '$val || undef',
+    },
+    # 0x1018 - undef[180]: N-RAW white balance table, 10 x { int16u Kelvin, rational64u red, rational64u blue }
+    # 0x1019 - int16u: 0
+    0x101a => { # (Z6III)
+        Name => 'MovieAFSpeed',
+        PrintConv => '$val > 0 ? "+$val" : $val',
+    },
+    0x101b => { # (Z6III)
+        Name => 'MovieAFSpeedApply',
+        PrintConv => {
+            1 => 'Always',
+            2 => 'Only During Recording',
+        },
+    },
+    0x101c => { # (Z6III)
+        Name => 'MovieAFTrackingSensitivity',
+        PrintConv => {
+            1 => '1 (High)',
+            2 => '2',
+            3 => '3',
+            4 => '4 (Normal)',
+            5 => '5',
+            6 => '6',
+            7 => '7 (Low)',
+        },
+    },
     # 0x1021 - int32u[32]: all zeros
 #
 # 0x110**** tags correspond to 0x**** tags in Exif::Main
@@ -12982,6 +13065,7 @@ my %nikonFocalConversions = (
           # 9 => 'Bulb', # (non-standard Canon value)
         },
     },
+    0x1108832 => 'RecommendedExposureIndex',
     0x1109204 => {
         Name => 'ExposureCompensation',
         PrintConv => 'Image::ExifTool::Exif::PrintFraction($val)',

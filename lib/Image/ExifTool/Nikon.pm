@@ -3868,11 +3868,13 @@ my %base64coord = (
 %Image::ExifTool::Nikon::PictureControl3 = (
     %binaryDataAttrs,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
+    DATAMEMBER => [ 0 ],
     # NOTE: Must set ByteOrder in SubDirectory if any multi-byte integer tags added
     0 => {
         Name => 'PictureControlVersion',
         Format => 'undef[4]',
         Writable => 0,
+        RawConv => '$$self{PictureControlVersion} = $val',
     },
     8 => {
         Name => 'PictureControlName',
@@ -3888,16 +3890,35 @@ my %base64coord = (
         PrintConv => \&FormatString,
         PrintConvInv => 'uc($val)',
     },
-    54 => { # (NC)
+    52 => { # (Z6III/Z8)
         Name => 'PictureControlAdjust',
+        Condition => '$$self{PictureControlVersion} ge "0310"',
+        PrintConv => {
+            0 => 'Default Settings',
+            2 => 'Full Control',
+        },
+    },
+    53 => { # (Z6III/Z8)
+        Name => 'PictureControlQuickAdjust',
+        Condition => '$$self{PictureControlVersion} ge "0310"',
+        DelValue => 0xff,
+        ValueConv => '$val - 0x80',
+        ValueConvInv => '$val + 0x80',
+        PrintConv => 'Image::ExifTool::Nikon::PrintPC($val)',
+        PrintConvInv => 'Image::ExifTool::Nikon::PrintPCInv($val)',
+    },
+    54 => { # (NC) (always 1 for version 0310)
+        Name => 'PictureControlAdjust',
+        Condition => '$$self{PictureControlVersion} lt "0310"',
         PrintConv => {
             0 => 'Default Settings',
             1 => 'Quick Adjust',
             2 => 'Full Control',
         },
     },
-    55 => { # (NC)
+    55 => { # (NC) (effect level of Creative Picture Controls for version 0310?)
         Name => 'PictureControlQuickAdjust',
+        Condition => '$$self{PictureControlVersion} lt "0310"',
         DelValue => 0xff,
         ValueConv => '$val - 0x80',
         ValueConvInv => '$val + 0x80',
@@ -5013,7 +5034,7 @@ my %base64coord = (
 %Image::ExifTool::Nikon::AFInfo2V0400 = (
     %binaryDataAttrs,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
-    DATAMEMBER => [ 0, 4, 5, 7, 66, 68 ],
+    DATAMEMBER => [ 0, 4, 5, 7, 62, 66, 68 ],
     NOTES => q{
         AF information for Nikon cameras with the Expeed 7 processor: The Zf, Z6_3,
         Z8, Z9, Z50_2 and Z5_2.
@@ -5056,6 +5077,7 @@ my %base64coord = (
         Name => 'AFPointsUsed', # Z8 and Z9 (AFInfo2Version 0400)
         Condition => '$$self{Model} =~ /^NIKON (Z 8|Z 9)\b/i and ($$self{AFAreaModeUsed} == 197 or $$self{AFAreaModeUsed} == 207)',
         Format => 'undef[51]',
+        RawConv => '$$self{FILE_TYPE} ne "MOV" || $val =~ /[^\0]/ ? $val : undef',
         Notes => 'either AFPointsUsed or AFAreaX/YPosition will be set, but not both',
         ValueConv => 'join(" ", unpack("H2"x51, $val))',
         ValueConvInv => '$val=~tr/ //d; pack("H*",$val)',
@@ -5065,6 +5087,7 @@ my %base64coord = (
         Name => 'AFPointsUsed', # Z6iii & Zf (AFInfo2Version 0401) and Z5ii (AFInfo2Version 0402)
         Condition => '$$self{Model} =~ /^NIKON (Z6_3|Z f|Z5_2|ZR)\b/i and ($$self{AFAreaModeUsed} == 197 or $$self{AFAreaModeUsed} == 207)',
         Format => 'undef[38]',
+        RawConv => '$$self{FILE_TYPE} ne "MOV" || $val =~ /[^\0]/ ? $val : undef',
         ValueConv => 'join(" ", unpack("H2"x38, $val))',
         ValueConvInv => '$val=~tr/ //d; pack("H*",$val)',
         PrintConv => sub { PrintAFPoints(shift, \@afPoints299) },
@@ -5073,6 +5096,7 @@ my %base64coord = (
         Name => 'AFPointsUsed', # Z50ii (AFInfo2Version 0402)
         Condition => '$$self{Model} =~ /^NIKON Z50_2\b/i and ($$self{AFAreaModeUsed} == 197 or $$self{AFAreaModeUsed} == 207)',
         Format => 'undef[29]',
+        RawConv => '$$self{FILE_TYPE} ne "MOV" || $val =~ /[^\0]/ ? $val : undef',
         ValueConv => 'join(" ", unpack("H2"x29, $val))',
         ValueConvInv => '$val=~tr/ //d; pack("H*",$val)',
         PrintConv => sub { PrintAFPoints(shift, \@afPoints231) },
@@ -5081,7 +5105,7 @@ my %base64coord = (
     0x3e => {
         Name => 'AFImageWidth',
         Format => 'int16u',
-        RawConv => '$val ? $val : undef',
+        RawConv => '($$self{AFImageWidth} = $val) ? $val : undef',
     },
     0x40 => {
         Name => 'AFImageHeight',
@@ -5149,6 +5173,7 @@ my %base64coord = (
     },
     0x4a => {
         Name => 'FocusResult',
+        Condition => '$$self{FILE_TYPE} ne "MOV" || $$self{AFImageWidth}', # (AF information is blank in Z6III videos)
         # in Manual Foucs mode, reflects the state of viewfinder focus indicator.
         # In AF-C or AF-S, reflects the result of the last AF operation.
         PrintConv => { 0=> "Out of Focus", 1=>"Focus"},
@@ -6008,7 +6033,7 @@ my %nikonFocalConversions = (
     0x4c => { #28
         Name => 'FocusDistanceRangeWidth',     #reflects the number of discrete absolute lens positions that are mapped to the reported FocusDistance.  Will be 1 near CFD reflecting very narrow focus distance bands (i.e., quite accurate).  Near Infinity will be something like 32.  Note: 0 at infinity.
         Format => 'int8u',
-        Condition => '$$self{LensID} and $$self{LensID} != 0 and $$self{FocusMode} ne "Manual"',
+        Condition => '$$self{LensID} and $$self{LensID} != 0 and $$self{FocusMode} !~ /^manual/i',
         RawConv => '$$self{FocusDistanceRangeWidth} = $val',
         Unknown => 1,
     },
@@ -6025,7 +6050,7 @@ my %nikonFocalConversions = (
     },
     0x56 => { #28   #not valid for focus mode M
         Name => 'LensDriveEnd',     # byte contains: 1 at CFD/MOD; 2 at Infinity; 0 otherwise
-        Condition => '$$self{LensID} and $$self{LensID} != 0 and $$self{FocusMode} ne "Manual"',   #valid for Z-mount lenses in focus modes other than M
+        Condition => '$$self{LensID} and $$self{LensID} != 0 and $$self{FocusMode} !~ /^manual/i',   #valid for Z-mount lenses in focus modes other than M
         Format => 'int8u',
         RawConv => 'unless (defined $$self{FocusDistanceRangeWidth} and not $$self{FocusDistanceRangeWidth}) { if ($val == 0 ) {$$self{LensDriveEnd} = "No"} else { $$self{LensDriveEnd} = "CFD"} } else{ $$self{LensDriveEnd} = "Inf"}',
         Unknown => 1,
@@ -12139,6 +12164,7 @@ my %nikonFocalConversions = (
         },
         {
             Name => 'FlashGroupACompensation',
+            Condition => '$$self{FlashGroupAControlMode} > 0',
             Format => 'int8s',
             ValueConv => '-($val-2)/6',
             ValueConvInv => '-6 * $val + 2',
@@ -12157,6 +12183,7 @@ my %nikonFocalConversions = (
         },
         {
             Name => 'FlashGroupBCompensation',
+            Condition => '$$self{FlashGroupBControlMode} > 0',
             Format => 'int8s',
             ValueConv => '-($val-2)/6',
             ValueConvInv => '-6 * $val + 2',
@@ -12175,6 +12202,7 @@ my %nikonFocalConversions = (
         },
         {
             Name => 'FlashGroupCCompensation',
+            Condition => '$$self{FlashGroupCControlMode} > 0',
             Format => 'int8s',
             ValueConv => '-($val-2)/6',
             ValueConvInv => '-6 * $val + 2',
@@ -12235,6 +12263,7 @@ my %nikonFocalConversions = (
         PrintConv => {
             0 => 'Off',
             1 => 'Multiple Exposure',
+            2 => 'Image Overlay',
             3 => 'HDR',
         },
     },
@@ -13270,7 +13299,7 @@ my %nikonFocalConversions = (
         videos from some Nikon cameras.
     },
     0x01 => 'Make',
-    0x02 => 'Model',
+    0x02 => { Name => 'Model', RawConv => '$$self{Model} = $val' },
     0x03 => 'Software',
     0x11 => {
         Name => 'CreateDate', #(guess, but matches QuickTime CreateDate)
@@ -13581,7 +13610,7 @@ my %nikonFocalConversions = (
         PrintConv => '$_=$val;s/^(\d{2})/$1\./;s/^0//;$_',
     },
     0x2000005 => 'WhiteBalance',
-    0x2000007 => { Name => 'FocusMode',    Writable => 'string' }, #34
+    0x2000007 => { Name => 'FocusMode',    Writable => 'string', RawConv => '$$self{FocusMode} = $val' }, #34
     0x200000b => 'WhiteBalanceFineTune',
     0x200001b => {
         Name => 'CropHiSpeed',

@@ -2199,7 +2199,20 @@ my %base64coord = (
         Flags => [ 'Binary', 'Protected' ],
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::MakerNotes0x51' },
     },
-    #0x0053 #28 possibly a secondary DistortionControl block (in addition to DistortInfo)?  Certainly offset 0x04 within block contains tag AutoDistortionControl for Z72 and D6  (1=>On; 2=> Off)
+    0x0053 => { # (long form of DistortionInfo in NEFInfo, but also in JPEG images)
+        Name => 'DistortionInfo2',
+        Writable => 'undef',
+        Permanent => 0,
+        Flags => [ 'Binary', 'Protected' ],
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::DistortionInfo2' },
+    },
+    0x0054 => { # (same as in NEFInfo, but scaled to the JPEG size in JPEG images)
+        Name => 'OpticalCenterShift',
+        Writable => 'undef',
+        Permanent => 0,
+        Flags => [ 'Binary', 'Protected' ],
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::OpticalCenterShift' },
+    },
     0x0056 => { #28 (Z9)
         Name => 'MakerNotes0x56',
         Writable => 'undef',
@@ -2208,7 +2221,21 @@ my %base64coord = (
         Flags => [ 'Binary', 'Protected' ],
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::MakerNotes0x56' },
     },
+    0x0058 => {
+        Name => 'HEInfo',
+        Writable => 'undef',
+        Permanent => 0,
+        Flags => [ 'Binary', 'Protected' ],
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::HEInfo' },
+    },
     #0x005e #28 possibly DiffractionCompensation block?  Certainly offset 0x04 within block contains tag DiffractionCompensation
+    0x0061 => { # (Z6III)
+        Name => 'AFCustomInfo',
+        Writable => 'undef',
+        Permanent => 0,
+        Flags => [ 'Binary', 'Protected' ],
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::AFCustomInfo' },
+    },
     0x0080 => { Name => 'ImageAdjustment',  Writable => 'string' },
     0x0081 => { Name => 'ToneComp',         Writable => 'string' }, #2
     0x0082 => { Name => 'AuxiliaryLens',    Writable => 'string' },
@@ -9042,7 +9069,6 @@ my %nikonFocalConversions = (
         PrintConv => q{
             return 'Off' if $val == 0 ;
             my $i = sprintf("Frame %.0f of %.0f",$val, $$self{FocusShiftNumberShots}); # something like Frame 1 of 100"
-            if ($$self{PixelShiftActive} and $$self{PixelShiftActive} eq 1) {$i = sprintf("Frame %.0f",$val);}   #for the Z8 fw3 with PixelShift Enabled, the frame count is correct, but the frame total needs to be multiplied by the number of PixelShift frames (which I cannot find)
             return "On: $i"
         },
     },
@@ -9082,7 +9108,6 @@ my %nikonFocalConversions = (
         PrintConv => q{
             return 'Off' if $val == 0 ;
             my $i = sprintf("Frame %.0f of %.0f",$val, $$self{FocusShiftNumberShots}); # something like Frame 1 of 100"
-            if ($$self{PixelShiftActive} and $$self{PixelShiftActive} eq 1) {$i = sprintf("Frame %.0f",$val);}   #for the Z8 fw3 with PixelShift Enabled, the frame count is correct, but the frame total needs to be multiplied by the number of PixelShift frames (which I cannot find)
             return "On: $i"
         },
         Hook => '$varSize += 2 if $$self{Model} =~ /^NIKON Z 8/ and $$self{FirmwareVersion} and $$self{FirmwareVersion} ge "03.00"',  # 2 bytes were added with Z8 firmware 3.0 support for pixel shift when focus stacking
@@ -12300,7 +12325,7 @@ my %nikonFocalConversions = (
 %Image::ExifTool::Nikon::MakerNotes0x56 = (
     %binaryDataAttrs,
     GROUPS => { 0 => 'MakerNotes' },
-    DATAMEMBER => [ 4, 12 ],
+    DATAMEMBER => [ 4 ],
     0 => {
         Name => 'FirmwareVersion56',
         Format => 'string[4]',
@@ -12319,7 +12344,7 @@ my %nikonFocalConversions = (
         Name => 'BurstStartSlotNumber',
         Format => 'int32u',
         Condition => '$$self{BurstFlag}',
-        Mask => 0x20000000,
+        Mask => 0x60000000,
         ValueConv => '$val + 1',
         ValueConvInv => '$val - 1',
     },
@@ -12355,9 +12380,8 @@ my %nikonFocalConversions = (
         Format => 'int32u',
         Condition => '$$self{BurstFlag}',
     },
-    12 => {
-        Name => 'PixelShiftActive',    # 1 => Pixel shift enabled (either directly or thru Focus Shift Shooting with Z8 fw 3.0)
-        RawConv => '$$self{PixelShiftActive} = $val',
+    12 => { # (set whenever BurstShotNumber is non-zero, so not specific to pixel shift)
+        Name => 'BurstInfoValid',
         PrintConv => { 0 => 'No', 1 => 'Yes' },
         #Hidden => 1
     },
@@ -12390,7 +12414,120 @@ my %nikonFocalConversions = (
         Name => 'OpticalCenterShift',  # Z-series optical center shift (IBIS sensor position)
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::OpticalCenterShift' },
     },
-    # 0x09 - undef[36]
+    # 0x09 - undef[36]: same as MakerNotes WB_RBLevels
+    # 0x0a - undef[14]: same as MakerNotes BlackLevel
+    # 0x0b - undef[14]: same as MakerNotes CropArea
+    # 0x0d - undef[8]: same as MakerNotes NEFCompression
+    # 0x0e - undef[46,624]: same as MakerNotes NEFLinearizationTable
+    # 0x0f - undef[14]: same as MakerNotes HEInfo
+    # 0x10 - undef[8]: same as MakerNotes ColorTemperatureAuto
+    0x12 => {
+        Name => 'CameraToXYZInfo',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::CameraToXYZInfo' },
+    },
+    # 0x13 - undef[186]: white balance table, 10 x { int16u Kelvin, rational32u red, rational32u blue }
+    # (all blocks end with a little-endian CRC-16/CCITT-FALSE)
+);
+
+# color matrix for D65 illuminant, constant for each model
+%Image::ExifTool::Nikon::CameraToXYZInfo = (
+    %binaryDataAttrs,
+    GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
+    0 => {
+        Name => 'CameraToXYZVersion',
+        Format => 'string[4]',
+    },
+    4 => {
+        Name => 'CameraToXYZMatrix',
+        Format => 'rational64s[9]',
+    },
+);
+
+# long form of DistortionInfo, with 2 additional sets of coefficients
+%Image::ExifTool::Nikon::DistortionInfo2 = (
+    %binaryDataAttrs,
+    GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
+    0 => {
+        Name => 'DistortionCorrectionVersion',
+        Format => 'string[4]',
+    },
+    # 0x04 - int8u: same as DistortionCorrection in DistortionInfo
+    # 0x05 - int8u: 3 (number of coefficient sets?)
+    0x14 => {
+        Name => 'RadialDistortionCoefficient1',
+        Format => 'rational64s',
+        PrintConv => 'sprintf("%.5f",$val)',
+    },
+    0x1c => {
+        Name => 'RadialDistortionCoefficient2',
+        Format => 'rational64s',
+        PrintConv => 'sprintf("%.5f",$val)',
+    },
+    0x24 => {
+        Name => 'RadialDistortionCoefficient3',
+        Format => 'rational64s',
+        PrintConv => 'sprintf("%.5f",$val)',
+    },
+    # 0x40, 0x48, 0x50 - rational64s: second set of coefficients
+    # 0x6c, 0x74, 0x7c - rational64s: third set of coefficients
+    0x98 => {
+        Name => 'RadialDistortionCoefficient4',
+        Format => 'rational64s',
+        PrintConv => 'sprintf("%.5f",$val)',
+    },
+);
+
+# High Efficiency NEF information
+%Image::ExifTool::Nikon::HEInfo = (
+    %binaryDataAttrs,
+    GROUPS => { 0 => 'MakerNotes', 2 => 'Image' },
+    0 => {
+        Name => 'HEInfoVersion',
+        Format => 'string[4]',
+    },
+    4 => {
+        Name => 'HEStripByteCount', # (0 if not HE or HE*)
+        Format => 'int32u',
+    },
+    8 => {
+        Name => 'HighEfficiency', # (HE or HE*)
+        PrintConv => { 0 => 'No', 1 => 'Yes' },
+    },
+);
+
+# AF custom settings (Z6III)
+%Image::ExifTool::Nikon::AFCustomInfo = (
+    %binaryDataAttrs,
+    GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
+    0 => {
+        Name => 'AFCustomInfoVersion',
+        Format => 'string[4]',
+    },
+    4 => {
+        Name => 'AF-SPrioritySelection',
+        PrintConv => {
+            1 => 'Release',
+            2 => 'Focus',
+        },
+    },
+    5 => {
+        Name => 'AF-CPrioritySelection',
+        PrintConv => {
+            1 => 'Release',
+            2 => 'Focus',
+            4 => 'Release + Focus',
+        },
+    },
+    6 => {
+        Name => 'BlockShotAFResponse',
+        PrintConv => {
+            1 => '1 (Quick)',
+            2 => '2',
+            3 => '3 (Normal)',
+            4 => '4',
+            5 => '5 (Delayed)',
+        },
+    },
 );
 
 # Z-series distortion correction information (ref 28)

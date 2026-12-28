@@ -50,6 +50,7 @@
 #              37) Tom Lachecki, private communication
 #              38) https://github.com/exiftool/exiftool/pull/40 (and forum10893)
 #              39) Stefan Grube private communication (Z9)
+#              40) J. Chang (https://github.com/RdWing/z63patch) (Z6III)
 #              IB) Iliah Borg private communication (LibRaw)
 #              JD) Jens Duttke private communication
 #              NJ) Niels Kristian Bech Jensen private communication
@@ -2191,14 +2192,14 @@ my %base64coord = (
         Writable => 'rational64s',
         Count => 2,
     },
-    0x0040 => {
+    0x0040 => { #40
         Name => 'FirmwareInfo',
         Writable => 'undef',
         Permanent => 0,
         Flags => [ 'Binary', 'Protected' ],
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::FirmwareInfo' },
     },
-    0x0042 => {
+    0x0042 => { #40
         Name => 'MeteringInfo',
         Writable => 'undef',
         Permanent => 0,
@@ -2219,7 +2220,7 @@ my %base64coord = (
         Writable => 'int16u',
         Count => 4,
     },
-    0x0047 => {
+    0x0047 => { #40
         Name => 'LensColorInfo',
         Writable => 'undef',
         Permanent => 0,
@@ -2245,21 +2246,21 @@ my %base64coord = (
         Flags => [ 'Binary', 'Protected' ],
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::MakerNotes0x51' },
     },
-    0x0053 => { # (long form of DistortionInfo in NEFInfo, but also in JPEG images)
+    0x0053 => { #28/40 (long form of DistortionInfo in NEFInfo, but also in JPEG images)
         Name => 'DistortionInfo2',
         Writable => 'undef',
         Permanent => 0,
         Flags => [ 'Binary', 'Protected' ],
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::DistortionInfo2' },
     },
-    0x0054 => { # (same as in NEFInfo, but scaled to the JPEG size in JPEG images)
+    0x0054 => { #40 (same as in NEFInfo, but scaled to the JPEG size in JPEG images)
         Name => 'OpticalCenterShift',
         Writable => 'undef',
         Permanent => 0,
         Flags => [ 'Binary', 'Protected' ],
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::OpticalCenterShift' },
     },
-    0x0055 => {
+    0x0055 => { #40
         Name => 'DiffractionInfo',
         Writable => 'undef',
         Permanent => 0,
@@ -2274,42 +2275,43 @@ my %base64coord = (
         Flags => [ 'Binary', 'Protected' ],
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::MakerNotes0x56' },
     },
-    0x0057 => {
+    0x0057 => { #40
         Name => 'SkinSofteningInfo',
         Writable => 'undef',
         Permanent => 0,
         Flags => [ 'Binary', 'Protected' ],
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::SkinSofteningInfo' },
     },
-    0x0058 => {
+    0x0058 => { #40
         Name => 'HEInfo',
         Writable => 'undef',
         Permanent => 0,
         Flags => [ 'Binary', 'Protected' ],
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::HEInfo' },
     },
-    0x005a => {
+    0x005a => { #40
         Name => 'PortraitImpressionInfo',
         Writable => 'undef',
         Permanent => 0,
         Flags => [ 'Binary', 'Protected' ],
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::PortraitImpressionInfo' },
     },
-    0x005d => {
+    0x005d => { #40
         Name => 'FlickerInfo',
         Writable => 'undef',
         Permanent => 0,
         Flags => [ 'Binary', 'Protected' ],
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::FlickerInfo' },
     },
-    0x0060 => {
+    #0x005e #28 possibly DiffractionCompensation block?  Certainly offset 0x04 within block contains tag DiffractionCompensation
+    0x0060 => { #40
         Name => 'SubjectDetectionInfo',
         Writable => 'undef',
         Permanent => 0,
         Flags => [ 'Binary', 'Protected' ],
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::SubjectDetectionInfo' },
     },
-    0x0061 => { # (Z6III)
+    0x0061 => { #40 (Z6III)
         Name => 'AFCustomInfo',
         Writable => 'undef',
         Permanent => 0,
@@ -3279,7 +3281,7 @@ my %base64coord = (
         Name => 'SilentPhotography',
         PrintConv => \%offOn,
     },
-    0x00c0 => {
+    0x00c0 => { #40
         Name => 'NativeISOInfo',
         Writable => 'undef',
         Permanent => 0,
@@ -3914,7 +3916,7 @@ my %base64coord = (
         PrintConv => \&FormatString,
         PrintConvInv => 'uc($val)',
     },
-    52 => { # (Z6III/Z8)
+    52 => { #40 (Z6III/Z8)
         Name => 'PictureControlAdjust',
         Condition => '$$self{PictureControlVersion} ge "0310"',
         PrintConv => {
@@ -3922,7 +3924,7 @@ my %base64coord = (
             2 => 'Full Control',
         },
     },
-    53 => { # (Z6III/Z8)
+    53 => { #40 (Z6III/Z8)
         Name => 'PictureControlQuickAdjust',
         Condition => '$$self{PictureControlVersion} ge "0310"',
         DelValue => 0xff,
@@ -8860,6 +8862,7 @@ my %nikonFocalConversions = (
     },
 );
 
+# recording statistics in Z6III videos (ref 40)
 %Image::ExifTool::Nikon::RecordingInfoZ6III = (
     %binaryDataAttrs,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Video' },
@@ -12663,7 +12666,7 @@ my %nikonFocalConversions = (
     # 0x0e - undef[46,624]: same as MakerNotes NEFLinearizationTable
     # 0x0f - undef[14]: same as MakerNotes HEInfo
     # 0x10 - undef[8]: same as MakerNotes ColorTemperatureAuto
-    0x12 => {
+    0x12 => { #40
         Name => 'CameraToXYZInfo',
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::CameraToXYZInfo' },
     },
@@ -12671,7 +12674,7 @@ my %nikonFocalConversions = (
     # (all blocks end with a little-endian CRC-16/CCITT-FALSE)
 );
 
-# color matrix for D65 illuminant, constant for each model
+# color matrix for D65 illuminant, constant for each model (ref 40)
 %Image::ExifTool::Nikon::CameraToXYZInfo = (
     %binaryDataAttrs,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
@@ -12685,7 +12688,7 @@ my %nikonFocalConversions = (
     },
 );
 
-# long form of DistortionInfo, with 2 additional sets of coefficients
+# long form of DistortionInfo, with 2 additional sets of coefficients (ref 28/40)
 %Image::ExifTool::Nikon::DistortionInfo2 = (
     %binaryDataAttrs,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
@@ -12719,7 +12722,7 @@ my %nikonFocalConversions = (
     },
 );
 
-# firmware version information (photos only)
+# firmware version information (photos only, ref 40)
 %Image::ExifTool::Nikon::FirmwareInfo = (
     %binaryDataAttrs,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
@@ -12736,7 +12739,7 @@ my %nikonFocalConversions = (
     },
 );
 
-# metering information
+# metering information (ref 40)
 %Image::ExifTool::Nikon::MeteringInfo = (
     %binaryDataAttrs,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
@@ -12756,7 +12759,7 @@ my %nikonFocalConversions = (
     },
 );
 
-# color correction for the spectral transmission of the lens
+# color correction for the spectral transmission of the lens (ref 40)
 %Image::ExifTool::Nikon::LensColorInfo = (
     %binaryDataAttrs,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
@@ -12777,7 +12780,7 @@ my %nikonFocalConversions = (
     },
 );
 
-# diffraction compensation
+# diffraction compensation (ref 40)
 %Image::ExifTool::Nikon::DiffractionInfo = (
     %binaryDataAttrs,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
@@ -12792,7 +12795,7 @@ my %nikonFocalConversions = (
     },
 );
 
-# skin softening
+# skin softening (ref 40)
 %Image::ExifTool::Nikon::SkinSofteningInfo = (
     %binaryDataAttrs,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
@@ -12813,7 +12816,7 @@ my %nikonFocalConversions = (
     # 5 - int8u: 1 if a face was found?
 );
 
-# portrait impression balance
+# portrait impression balance (ref 40)
 %Image::ExifTool::Nikon::PortraitImpressionInfo = (
     %binaryDataAttrs,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
@@ -12846,7 +12849,7 @@ my %nikonFocalConversions = (
     },
 );
 
-# flicker reduction
+# flicker reduction (ref 40)
 %Image::ExifTool::Nikon::FlickerInfo = (
     %binaryDataAttrs,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
@@ -12861,7 +12864,7 @@ my %nikonFocalConversions = (
     },
 );
 
-# subject detection (Z6III firmware 2.0)
+# subject detection (Z6III firmware 2.0, ref 40)
 %Image::ExifTool::Nikon::SubjectDetectionInfo = (
     %binaryDataAttrs,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
@@ -12884,7 +12887,7 @@ my %nikonFocalConversions = (
     },
 );
 
-# native ISO range for the current tone mode
+# native ISO range for the current tone mode (ref 40)
 %Image::ExifTool::Nikon::NativeISOInfo = (
     %binaryDataAttrs,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
@@ -12906,7 +12909,7 @@ my %nikonFocalConversions = (
     },
 );
 
-# High Efficiency NEF information
+# High Efficiency NEF information (ref 40)
 %Image::ExifTool::Nikon::HEInfo = (
     %binaryDataAttrs,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Image' },
@@ -12924,7 +12927,7 @@ my %nikonFocalConversions = (
     },
 );
 
-# AF custom settings (Z6III)
+# AF custom settings (Z6III, ref 40)
 %Image::ExifTool::Nikon::AFCustomInfo = (
     %binaryDataAttrs,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
@@ -13422,7 +13425,7 @@ my %nikonFocalConversions = (
         Binary => 1,
         RawConv => 'length $val ? $val : undef',
     },
-    NCM2 => { #PH (1920x1080, or 0 bytes if PreviewImage isn't larger than this)
+    NCM2 => { #PH/40 (1920x1080, or 0 bytes if PreviewImage isn't larger than this)
         Name => 'PreviewImage2',
         Groups => { 2 => 'Preview' },
         Format => 'undef',
@@ -13474,7 +13477,7 @@ my %nikonFocalConversions = (
         Groups => { 2 => 'Video' },
         PrintConv => 'int($val * 1000 + 0.5) / 1000',
     },
-    0x17 => { # (same as FrameRate unless played back at a different rate)
+    0x17 => { #40 (same as FrameRate unless played back at a different rate)
         Name => 'CaptureFrameRate',
         Groups => { 2 => 'Video' },
         PrintConv => 'int($val * 1000 + 0.5) / 1000',
@@ -13484,7 +13487,7 @@ my %nikonFocalConversions = (
         Name => 'TimeZone',
         Groups => { 2 => 'Time' },
     },
-    0x21 => { # (Z6III)
+    0x21 => { #40 (Z6III)
         Name => 'VideoCodec',
         Groups => { 2 => 'Video' },
         PrintConv => {
@@ -13504,7 +13507,7 @@ my %nikonFocalConversions = (
         Name => 'FrameHeight',
         Groups => { 2 => 'Video' },
     },
-    0x24 => { # (only distinguishes quality settings for N-RAW)
+    0x24 => { #40 (only distinguishes quality settings for N-RAW)
         Name => 'VideoQuality',
         Groups => { 2 => 'Video' },
         PrintConv => {
@@ -13513,11 +13516,11 @@ my %nikonFocalConversions = (
             2 => 'Normal',
         },
     },
-    0x25 => { # (Z6III)
+    0x25 => { #40 (Z6III)
         Name => 'VideoBitDepth',
         Groups => { 2 => 'Video' },
     },
-    0x26 => { # (Z6III)
+    0x26 => { #40 (Z6III)
         Name => 'ToneMode',
         Groups => { 2 => 'Video' },
         PrintConv => {
@@ -13526,7 +13529,7 @@ my %nikonFocalConversions = (
             3 => 'HLG',
         },
     },
-    0x31 => {
+    0x31 => { #40
         Name => 'AudioCodec',
         Groups => { 2 => 'Audio' },
         PrintConv => {
@@ -13565,7 +13568,7 @@ my %nikonFocalConversions = (
         PrintConv => \%offOn,
     },
     # 0x1014 - int16u: 1 (17 or 18 for time-lapse movies?)
-    0x1015 => { # (non-zero only in the MP4 proxy of a RAW video)
+    0x1015 => { #40 (non-zero only in the MP4 proxy of a RAW video)
         Name => 'ProxyMasterInfo',
         Groups => { 2 => 'Video' },
         Notes => q{
@@ -13575,24 +13578,24 @@ my %nikonFocalConversions = (
         RawConv => '$val =~ /^0 0 / ? undef : $val',
     },
     # 0x1016 - int16u: 0 (extended oversampling?)
-    0x1017 => { # (N-RAW only)
+    0x1017 => { #40 (N-RAW only)
         Name => 'ColorTemperature',
         RawConv => '$val || undef',
     },
     # 0x1018 - undef[180]: N-RAW white balance table, 10 x { int16u Kelvin, rational64u red, rational64u blue }
     # 0x1019 - int16u: 0
-    0x101a => { # (Z6III)
+    0x101a => { #40 (Z6III)
         Name => 'MovieAFSpeed',
         PrintConv => '$val > 0 ? "+$val" : $val',
     },
-    0x101b => { # (Z6III)
+    0x101b => { #40 (Z6III)
         Name => 'MovieAFSpeedApply',
         PrintConv => {
             1 => 'Always',
             2 => 'Only During Recording',
         },
     },
-    0x101c => { # (Z6III)
+    0x101c => { #40 (Z6III)
         Name => 'MovieAFTrackingSensitivity',
         PrintConv => {
             1 => '1 (High)',
@@ -13631,7 +13634,7 @@ my %nikonFocalConversions = (
           # 9 => 'Bulb', # (non-standard Canon value)
         },
     },
-    0x1108832 => 'RecommendedExposureIndex',
+    0x1108832 => 'RecommendedExposureIndex', #40
     0x1109204 => {
         Name => 'ExposureCompensation',
         PrintConv => 'Image::ExifTool::Exif::PrintFraction($val)',
@@ -13768,7 +13771,7 @@ my %nikonFocalConversions = (
         Count => 7,
         PrintConv => \%cropHiSpeed,
     },
-    0x200001c => {
+    0x200001c => { #28/40
         Name => 'ExposureTuning',
         ValueConv => 'my ($a,$b,$c)=unpack("c3",$val); $c ? $a*($b/$c) : 0',
         PrintConv => 'Image::ExifTool::Exif::PrintFraction($val)',
@@ -13851,7 +13854,7 @@ my %nikonFocalConversions = (
             5 => 'High',
         },
     },
-    0x200002b => {
+    0x200002b => { #PH/40
         Name => 'DistortInfo',
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::DistortInfo' },
     },
@@ -13870,37 +13873,37 @@ my %nikonFocalConversions = (
     },
     0x200003f => 'WhiteBalanceFineTune',
     # 0x200003f - rational64s[2]: "0 0"
-    # 0x2000043 - undef[12]: all zeros
-    # 0x200004d - undef[84]: "0100\0\0\0\0x020100\0\0\0\x010100\0\0\0\x05\0\0\..."
-    0x2000042 => {
+    0x2000042 => { #40
         Name => 'MeteringInfo',
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::MeteringInfo' },
     },
-    0x2000047 => {
+    # 0x2000043 - undef[12]: all zeros
+    0x2000047 => { #40
         Name => 'LensColorInfo',
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::LensColorInfo' },
     },
+    # 0x200004d - undef[84]: "0100\0\0\0\0x020100\0\0\0\x010100\0\0\0\x05\0\0\..."
     0x200004e => {
         Name => 'NikonSettings',
         SubDirectory => { TagTable => 'Image::ExifTool::NikonSettings::Main' },
     },
-    0x2000055 => {
+    0x2000055 => { #40
         Name => 'DiffractionInfo',
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::DiffractionInfo' },
     },
-    0x2000057 => {
+    0x2000057 => { #40
         Name => 'SkinSofteningInfo',
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::SkinSofteningInfo' },
     },
-    0x200005a => {
+    0x200005a => { #40
         Name => 'PortraitImpressionInfo',
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::PortraitImpressionInfo' },
     },
-    0x200005d => {
+    0x200005d => { #40
         Name => 'FlickerInfo',
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::FlickerInfo' },
     },
-    0x2000060 => {
+    0x2000060 => { #40
         Name => 'SubjectDetectionInfo',
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::SubjectDetectionInfo' },
     },
@@ -13943,12 +13946,12 @@ my %nikonFocalConversions = (
             18 => 'LED Light', #G.F. (movie LED light)
         },
     },
-    0x200008b => {
+    0x200008b => { #8/40
         Name => 'LensFStops',
         ValueConv => 'my ($a,$b,$c)=unpack("C3",$val); $c ? $a*($b/$c) : 0',
         PrintConv => 'sprintf("%.2f", $val)',
     },
-    0x2000091 => {
+    0x2000091 => { #28/40
         Name => 'ShotInfoZ6III',
         Condition => '$$valPt =~ /^0809/',
         SubDirectory => {
@@ -14094,7 +14097,7 @@ my %nikonFocalConversions = (
             6 => 'High',
         },
     },
-    0x20000b6 => {
+    0x20000b6 => { #PH/40
         Name => 'PowerUpTime',
         Groups => { 2 => 'Time' },
         Notes => 'date/time when camera was last powered up',
@@ -14131,16 +14134,16 @@ my %nikonFocalConversions = (
         Condition => '$$valPt =~ /^040[012]/',
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::AFInfo2V0400' },
     }],
+    0x20000b9 => { #28/40
+        Name => 'AFTune',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::AFTune' },
+    },
     # 0x20000c0 - undef[8]:
     #    34 01 0c 00 90 01 0c 00
     #    34 01 0c 00 9c 01 0c 00
     #    3c 01 0c 00 9c 01 0c 00
     #    3c 01 0c 00 a8 01 0c 00
-    0x20000b9 => {
-        Name => 'AFTune',
-        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::AFTune' },
-    },
-    0x20000c0 => {
+    0x20000c0 => { #40
         Name => 'NativeISOInfo',
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::NativeISOInfo' },
     },

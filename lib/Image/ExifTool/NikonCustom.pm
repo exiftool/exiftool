@@ -7,6 +7,7 @@
 #
 # References:   1) Warren Hatch private communication (D3 and Z9 with SB-800 and SB-900)
 #               2) Anonymous contribution 2011/05/25 (D700, D7000)
+#               3) J. Chang (https://github.com/RdWing/z63patch) (Z6III)
 #              JD) Jens Duttke private communication
 #------------------------------------------------------------------------------
 
@@ -9978,7 +9979,7 @@ my %noYes = ( 0 => 'No', 1 => 'Yes' );
         ValueConv => '($val eq -1 ?  \'No Limit\' : $val ) ',
     },
     69 => { Name => 'SyncReleaseMode',                PrintConv => { 0 => 'No Sync', 1 => 'Sync' }, Unknown => 1 }, # CSd4
-    71 => { Name => 'ExposureDelayTime', Format => 'int16u', PrintConv => '$val ? $val/1000 . " s" : "Off"', Unknown => 1 },
+    71 => { Name => 'ExposureDelayTime', Format => 'int16u', PrintConv => '$val ? $val/1000 . " s" : "Off"', Unknown => 1 }, #3
     75 => { Name => 'LimitSelectableImageAreaDX',     PrintConv => \%limitNolimit, Unknown => 1 }, # CSd6-1
     76 => { Name => 'LimitSelectableImageArea1To1',   PrintConv => \%limitNolimit, Unknown => 1 }, # CSd6-2
     77 => { Name => 'LimitSelectableImageArea16To9',  PrintConv => \%limitNolimit, Unknown => 1 }, # CSd6-3
@@ -10206,9 +10207,9 @@ my %noYes = ( 0 => 'No', 1 => 'Yes' );
     },
     597 => { Name => 'MovieApertureLock',     PrintConv => \%offOn,  Unknown => 1 }, # CSg4-b
     603 => { Name => 'FlickAdvanceDirection', PrintConv => {  0 => 'Left to Right', 1 => 'Right to Left' },  Unknown => 1 }, # CSf11-c
-    623 => { Name => 'PreReleaseBurstLength', PrintConv => { 0 => 'None', 1 => '0.3 s', 2 => '0.5 s', 3 => '1 s' }, Unknown => 1 },
-    625 => { Name => 'PostReleaseBurstLength', PrintConv => { 0 => '1 s', 1 => '2 s', 2 => '3 s', 3 => 'Max' }, Unknown => 1 },
-    721 => { Name => '3DTrackingFocusPointColor', PrintConv => { 0 => 'White', 1 => 'Red' }, Unknown => 1 },
+    623 => { Name => 'PreReleaseBurstLength', PrintConv => { 0 => 'None', 1 => '0.3 s', 2 => '0.5 s', 3 => '1 s' }, Unknown => 1 }, #3
+    625 => { Name => 'PostReleaseBurstLength', PrintConv => { 0 => '1 s', 1 => '2 s', 2 => '3 s', 3 => 'Max' }, Unknown => 1 }, #3
+    721 => { Name => '3DTrackingFocusPointColor', PrintConv => { 0 => 'White', 1 => 'Red' }, Unknown => 1 }, #3
 );
 
 # Z6III custom settings (ref 1)   #base at offset27 + 1167 (firmware 2.0.0)

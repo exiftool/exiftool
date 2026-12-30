@@ -21,7 +21,7 @@ use Image::ExifTool qw(:DataAccess :Utils);
 use Image::ExifTool::XMP;
 use Image::ExifTool::GPS;
 
-$VERSION = '1.17';
+$VERSION = '1.18';
 
 sub ExtractObject($$;$);
 sub Get24u($$);
@@ -200,7 +200,7 @@ sub FoundTag($$$$;$)
     return 0 unless @$keys; # can't store value if no associated key
 
     my $tag = join '/', @$keys;     # generate tag ID from 'key' values
-    my $tagInfo = $$tagTablePtr{$tag};
+    my $tagInfo = $Image::ExifTool::specialTags{$tag} ? undef : $$tagTablePtr{$tag};
     unless ($tagInfo) {
         $et->VPrint(0, $$et{INDENT}, "[adding $tag]\n") if $verbose;
         # generate tag name from ID
@@ -263,6 +263,10 @@ sub ExtractObject($$;$)
     my $raf = $$plistInfo{RAF};
     my ($buff, $val);
 
+    if (++$$plistInfo{NumObjects} > 1000000) {
+        $et->Warn('Too many objects in PLIST');
+        return undef;
+    }
     $raf->Read($buff, 1) == 1 or return undef;
     my $type = ord($buff) >> 4;
     my $size = ord($buff) & 0x0f;
@@ -441,6 +445,7 @@ sub ProcessBinaryPLIST($$;$)
         RefProc => $refProc,
         Table => \@table,
         TagTablePtr => $tagTablePtr,
+        NumObjects => 0,
     );
     # position file pointer at the top object, and extract it
     $raf->Seek($table[$topObj], 0) or return 0;

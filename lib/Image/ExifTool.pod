@@ -1178,6 +1178,14 @@ the date/time to be reformatted according to PNG 1.2 recommendation
 value when reading (but note that Windows may not recognize PNG date/time
 values in standard format).
 
+=item StrictWrite
+
+Flag to raise an error to avoid writing a file with a significant problem in
+one of the metadata sections, even if the file itself may be OK and other
+metadata could be written.  Any Warning with "[error]" in the message
+becomes an Error instead (which was the pre-13.60 behaviour).  Default is
+undef.
+    
 =item StrictXMP
 
 Flag to avoid editing XMP in non-standard locations of JPEG, PSD and
@@ -1838,6 +1846,10 @@ information.
 The type of value being set.  Valid values are PrintConv, ValueConv or Raw.
 Default is PrintConv if the L</PrintConv> Option is set, otherwise
 ValueConv.
+
+=item WrProtect
+
+Flag to prevent write-only tags from being set.  Default is 0.
 
 =back
 

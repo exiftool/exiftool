@@ -7,6 +7,7 @@
 #
 # References:   1) Warren Hatch private communication (D3 and Z9 with SB-800 and SB-900)
 #               2) Anonymous contribution 2011/05/25 (D700, D7000)
+#               3) J. Chang (https://github.com/RdWing/z63patch) (Z6III)
 #              JD) Jens Duttke private communication
 #------------------------------------------------------------------------------
 
@@ -15,7 +16,7 @@ package Image::ExifTool::NikonCustom;
 use strict;
 use vars qw($VERSION @ISA @EXPORT_OK %buttonsZ8 %buttonsZ9);
 
-$VERSION = '1.30';
+$VERSION = '1.31';
 
 @ISA = qw(Exporter);
 @EXPORT_OK = qw(%buttonsZ8 %buttonsZ9);
@@ -9849,7 +9850,7 @@ my %noYes = ( 0 => 'No', 1 => 'Yes' );
     FIRST_ENTRY => 0,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
     NOTES => 'Custom settings for the Z6III.',
-    DATAMEMBER => [ 189 ],
+    DATAMEMBER => [ 189, 523 ],
     3 => { # CSa1
         Name => 'AF-CPrioritySelection',
         PrintConv => {
@@ -9978,6 +9979,7 @@ my %noYes = ( 0 => 'No', 1 => 'Yes' );
         ValueConv => '($val eq -1 ?  \'No Limit\' : $val ) ',
     },
     69 => { Name => 'SyncReleaseMode',                PrintConv => { 0 => 'No Sync', 1 => 'Sync' }, Unknown => 1 }, # CSd4
+    71 => { Name => 'ExposureDelayTime', Format => 'int16u', PrintConv => '$val ? $val/1000 . " s" : "Off"', Unknown => 1 }, #3
     75 => { Name => 'LimitSelectableImageAreaDX',     PrintConv => \%limitNolimit, Unknown => 1 }, # CSd6-1
     76 => { Name => 'LimitSelectableImageArea1To1',   PrintConv => \%limitNolimit, Unknown => 1 }, # CSd6-2
     77 => { Name => 'LimitSelectableImageArea16To9',  PrintConv => \%limitNolimit, Unknown => 1 }, # CSd6-3
@@ -10119,8 +10121,12 @@ my %noYes = ( 0 => 'No', 1 => 'Yes' );
     },
     241 => { Name => 'LCDIllumination',           PrintConv => \%offOn, Unknown => 1 }, # CSd13
     242 => { Name => 'ExtendedShutterSpeeds',     PrintConv => \%offOn }, # CSd7
+    243 => { Name => 'SubjectMotion',             PrintConv => {0 => 'Erratic', 1 => 'Steady'} },  # CSa3-b
     245 => { Name => 'FocusPointPersistence',     PrintConv => {0 => 'Auto', 1 => 'Off'} }, # CSa7
+    247 => { Name => 'AutoFocusModeRestrictions', PrintConv => \%focusModeRestrictionsZ9, Unknown => 1},  # CSa9
+    251 => { Name => 'CHModeShootingSpeed',       ValueConv => '$val + 1', ValueConvInv => '$val - 1', PrintConv => '"$val fps"', PrintConvInv => '$val=~s/\s*fps//i; $val' }, # CSd1a
     257 => { Name => 'FlashBurstPriority',        PrintConv => { 0 => 'Frame Rate',1 => 'Exposure'}, Unknown => 1 },  # CSe8
+    265 => { Name => 'Func3Button',                   %buttonsZ9}, # CSf2-c
     319 => { Name => 'LimitAF-AreaModeSelDynamic_S',       PrintConv => \%limitNolimit, Unknown => 1 }, # CSa8
     320 => { Name => 'LimitAF-AreaModeSelDynamic_M',       PrintConv => \%limitNolimit, Unknown => 1 }, # CSa8
     321 => { Name => 'LimitAF-AreaModeSelDynamic_L',       PrintConv => \%limitNolimit, Unknown => 1 }, # CSa8
@@ -10128,6 +10134,7 @@ my %noYes = ( 0 => 'No', 1 => 'Yes' );
     325 => { Name => 'PlaybackFlickUp',     PrintConv => \%flicksZ9, Unknown => 1}, # CSf14-a
     329 => { Name => 'PlaybackFlickDown',   PrintConv => \%flicksZ9, Unknown => 1}, # CSf14-b
     333 => { Name => 'ISOStepSize',         PrintConv => \%thirdHalfFull },     # CSb1
+    339 => { Name => 'ReverseFocusRing',    PrintConv => { 0 => 'Not Reversed', 1 => 'Reversed' } }, # CSf8
     340 => { Name => 'TouchFn',             PrintConv => \%offOn, Unknown => 1}, # CSf4a
     341 => { Name => 'TouchFnRole',         %buttonsZ6III , Unknown => 1}, # CSf4b
     345 => { Name => 'TouchFnAreaWide',     PrintConv => \%touchFnAreaZ6III, Unknown => 1}, # CSf4c-1
@@ -10138,8 +10145,71 @@ my %noYes = ( 0 => 'No', 1 => 'Yes' );
     415 => { Name => 'Func1ButtonPlaybackMode',        %buttonsZ6III , Unknown => 1}, # CSf3-a
     417 => { Name => 'Func2ButtonPlaybackMode',        %buttonsZ6III , Unknown => 1}, # CSf3-b
     431 => { Name => 'MovieRecordButtonPlaybackMode',  %buttonsZ6III , Unknown => 1}, # CSf3-m
+    447 => { Name => 'WBButtonPlaybackMode',           %buttonsZ9},  # CSf2
+    453 => { Name => 'CommandDialPlaybackMode',        PrintConv => \%dialsZ9,   Unknown => 1}, # CSf3-k
+    455 => { Name => 'CommandDialVideoPlaybackMode',   PrintConv => \%dialsVideoZ9,   Unknown => 1}, # CSf3-b
+    457 => { Name => 'SubCommandDialPlaybackMode',     PrintConv => \%dialsZ9,   Unknown => 1}, # CSf3-l
+    459 => { Name => 'SubCommandDialVideoPlaybackMode',PrintConv => \%dialsVideoZ9,   Unknown => 1}, # CSf3-b
+    461 => { Name => 'FocusPointLock',                 PrintConv => \%offOn,     Unknown => 1}, # CSf4-c
     463 => { Name => 'ControlRingResponse',            PrintConv => { 0 => 'High', 1 => 'Low' } }, # CSf11
+    523 => { # CSg9-a
+        Name => 'ZebraPatternToneRange',
+        Unknown => 1,
+        RawConv => '$$self{ZebraPatternToneRange} = $val',
+        PrintConv => {
+            0 => 'Off',
+            1 => 'Highlights',
+            2 => 'Midtones',
+        },
+    },
+    525 => { Name => 'MovieZebraPattern',              Condition => '$$self{ZebraPatternToneRange} and $$self{ZebraPatternToneRange} != 0', PrintConv => {0 => 'Pattern 1', 1 => 'Pattern 2'}, Unknown => 1}, # CSg12-b
+    527 => { Name => 'MovieHighlightDisplayThreshold', Condition => '$$self{ZebraPatternToneRange} and $$self{ZebraPatternToneRange} == 1', Unknown => 1 }, # CSg12-c   120-25  when highlights are the selected tone range
+    529 => { Name => 'MovieMidtoneDisplayValue',       Condition => '$$self{ZebraPatternToneRange} and $$self{ZebraPatternToneRange} == 2', Unknown => 1 }, # CSg12-d1     when midtones are the selected tone range
+    531 => { Name => 'MovieMidtoneDisplayRange',       Condition => '$$self{ZebraPatternToneRange} and $$self{ZebraPatternToneRange} == 2', PrintConv => '"+/-$val"', Unknown => 1 }, # CSg12-d1     when midtones are the selected tone range
+    535 => { Name => 'MovieEVFGrid',          PrintConv => \%evfGridsZ9, Unknown => 1 }, # CSg11
+    543 => { Name => 'MovieShutterSpeedLock', PrintConv => \%offOn,     Unknown => 1}, # CSg4-a
+    544 => { Name => 'MovieFocusPointLock',   PrintConv => \%offOn,     Unknown => 1}, # CSf4-c
+    557 => { Name => 'MatrixMetering',        PrintConv => { 0 => 'Face Detection Off', 1 => 'Face Detection On' }, Unknown => 1 }, # CSb4
+    558 => { Name => 'AF-CFocusDisplay',      PrintConv => \%offOn }, # CSa11c
     559 => { Name => 'FocusPeakingDisplay', PrintConv => \%offOn, Unknown => 1}, # CSa12a
+    561 => { # CSb7
+        Name => 'KeepExposure',
+        PrintConv => {
+            0 => 'Off',
+            1 => 'Shutter Speed',
+            2 => 'ISO',
+        },
+    },
+    581 => { Name => 'StarlightView',   PrintConv => \%offOn, Unknown => 1 }, # CSd9
+    583 => { # CSd10-a
+        Name => 'EVFWarmDisplayMode',
+        Unknown => 1,
+        PrintConv => {
+            0 => 'Off',
+            1 => 'Mode 1',
+            2 => 'Mode 2',
+        },
+    },
+    585 => {  # CSd10-b      values in range -3 to +3
+        Name => 'EVFWarmDisplayBrightness',
+        Format => 'int8s',
+        Unknown => 1,
+    },
+    587 => { #CSd13
+        Name => 'EVFReleaseIndicator',
+        Unknown => 1,
+        PrintConv => {
+            0 => 'Off',
+            1 => 'Type A (Dark)',
+            2 => 'Type B (Border)',
+            3 => 'Type C (Sides)',
+        },
+    },
+    597 => { Name => 'MovieApertureLock',     PrintConv => \%offOn,  Unknown => 1 }, # CSg4-b
+    603 => { Name => 'FlickAdvanceDirection', PrintConv => {  0 => 'Left to Right', 1 => 'Right to Left' },  Unknown => 1 }, # CSf11-c
+    623 => { Name => 'PreReleaseBurstLength', PrintConv => { 0 => 'None', 1 => '0.3 s', 2 => '0.5 s', 3 => '1 s' }, Unknown => 1 }, #3
+    625 => { Name => 'PostReleaseBurstLength', PrintConv => { 0 => '1 s', 1 => '2 s', 2 => '3 s', 3 => 'Max' }, Unknown => 1 }, #3
+    721 => { Name => 'TrackingFocusPointColor', PrintConv => { 0 => 'White', 1 => 'Red' }, Unknown => 1 }, #3 (3D tracking)
 );
 
 # Z6III custom settings (ref 1)   #base at offset27 + 1167 (firmware 2.0.0)

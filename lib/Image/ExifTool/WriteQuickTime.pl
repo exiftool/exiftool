@@ -119,9 +119,7 @@ my %emptyMeta = (
 );
 
 # starting word for Keys tags which use a full tag ID
-my %fullKeysID = (
-    com => 1,   xiaomi => 1,    samsung => 1,
-);
+my %fullKeysID = ( com => 1 );
 
 # lookup for CTBO ID number based on uuid for Canon CR3 files
 my %ctboID = (

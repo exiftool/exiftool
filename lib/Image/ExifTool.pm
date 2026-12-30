@@ -32,7 +32,7 @@ use vars qw($VERSION $RELEASE @ISA @EXPORT_OK %EXPORT_TAGS $AUTOLOAD @fileTypes
             %jpegMarker %specialTags %fileTypeLookup $testLen $exeDir
             %static_vars $advFmtSelf $configFile @configFiles $noConfig);
 
-$VERSION = '13.71';
+$VERSION = '13.72';
 $RELEASE = '';
 @ISA = qw(Exporter);
 %EXPORT_TAGS = (
@@ -159,10 +159,10 @@ sub ReadValue($$$;$$$);
     Real::Audio Real::Metafile Red RIFF AIFF ASF TNEF WTV DICOM Garmin::FIT
     FITS XISF MIE JSON HTML XMP::SVG Palm Palm::MOBI Palm::EXTH Torrent EXE
     EXE::PEVersion EXE::PEString EXE::DebugRSDS EXE::DebugNB10 EXE::Misc
-    EXE::MachO EXE::PEF EXE::ELF EXE::AR EXE::CHM LNK LNK::INI PCAP Font VCard
-    Text VCard::VCalendar VCard::VNote RSRC Rawzor ZIP ZIP::GZIP ZIP::RAR
-    ZIP::RAR5 RTF OOXML iWork ISO FLIR::AFF FLIR::FPF MacOS MacOS::MDItem
-    FlashPix::DocTable
+    EXE::MachO EXE::PEF EXE::ELF EXE::UAPI8 EXE::AR EXE::CHM LNK LNK::INI PCAP
+    Font VCard Text VCard::VCalendar VCard::VNote RSRC Rawzor ZIP ZIP::GZIP
+    ZIP::RAR ZIP::RAR5 RTF OOXML iWork ISO FLIR::AFF FLIR::FPF MacOS
+    MacOS::MDItem FlashPix::DocTable
 );
 
 # alphabetical list of current Lang modules
@@ -1202,6 +1202,7 @@ my @availableOptions = (
     [ 'Sort',             'Input','order to sort found tags (Input, File, Tag, Descr, Group#)' ],
     [ 'Sort2',            'File', 'secondary sort order for tags in a group (File, Tag, Descr)' ],
     [ 'StrictDate',       undef,  'flag to return undef for invalid date conversions' ],
+    [ 'StrictWrite',      undef,  'set to issue an error for "[error]" warnings' ],
     [ 'StrictXMP',        1,  'flag to avoid editing XMP in non-standard locations' ],
     [ 'Struct',           undef,  'return structures as hash references' ],
     [ 'StructFormat',     undef,  'format for structure serialization when reading/writing' ],
@@ -5655,8 +5656,10 @@ sub Warn($$;$)
 sub Error($$;$)
 {
     my ($self, $str, $ignorable) = @_;
-    if ($$self{DemoteErrors}) {
-        $self->Warn("[error] $str") and ++$$self{DemoteErrors};
+    if ($$self{DemoteErrors} and not $$self{OPTIONS}{StrictWrite}) {
+        $self->Warn("[error] $str");
+        ++$$self{DemoteErrors};
+        $$self{ErrorWasDemoted} = 1;
         return 1;
     } elsif ($ignorable) {
         $$self{OPTIONS}{IgnoreMinorErrors} and $self->Warn($str), return 0;
@@ -6476,6 +6479,8 @@ sub MakeDescription($;$)
     my $desc = ucfirst($tag);
     # translate underlines to spaces
     $desc =~ tr/_/ /;
+    # capitalize first words
+    $desc =~ s/ ([a-z])/ \U$1/g;
     # remove hex TagID from name (to avoid inserting spaces in the number)
     $desc =~ s/ (0x[\da-f]+)$//i and $tagID = $1 unless defined $tagID;
     # put a space between lower/UPPER case and lower/number combinations

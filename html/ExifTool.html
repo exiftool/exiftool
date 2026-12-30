@@ -1055,6 +1055,11 @@ effect as a value of 0 for options with numerical values.</p>
     <tr><td align=right><b>0</b>&nbsp;=</td><td>Return bad date/time values unchanged</td></tr>
     <tr><td align=right><b>1</b>&nbsp;=</td><td>Return undef if date/time value can't be converted</td></tr>
     </table></td><td align=center>undef</td></tr>
+<tr id="StrictWrite"><td>StrictWrite</td><td>Flag to raise an error to avoid
+    writing a file with a significant problem in one of the metadata sections, even
+    if the file itself may be OK and other metadata could be written.  Any Warning
+    with "[error]" in the message becomes an Error instead (which was the
+    pre-13.60 behaviour).</td><td align=center>0 or 1</td><td align=center>undef</td></tr>
 <tr id="StrictXMP"><td>StrictXMP</td><td>Flag to avoid editing XMP in non-standard locations of JPEG, PSD and
     TIFF-based files.</td><td align=center>0 or 1</td><td align=center>1</td></tr>
 <tr id="Struct"><td>Struct</td><td>Flag to return XMP structures as HASH references
@@ -1538,7 +1543,7 @@ errors are printed to STDERR.
 <tr><th colspan=4 bgcolor='#dddddd'>SetNewValue Options</th></tr>
 <tr><th>Option</th><th>Description</th><th width='30%'>Values</th><th>Default</th></tr>
 <tr><td>AddValue</td><td>Add value to existing list <b>in a file</b> rather than
-    overwriting the existing values</td>
+    overwriting the existing values.</td>
     <td><table class="clear top">
     <tr><td align=center><b>0</b>&nbsp;=</td><td>Overwrite existing value(s)</td></tr>
     <tr><td align=center><b>1</b>&nbsp;=</td><td>Add to existing list, or warn for non-list tags</td></tr>
@@ -1560,13 +1565,13 @@ errors are printed to STDERR.
 <tr><td>Group</td><td>Specifies group name where tag should be written.  This
     option is superseded by any group specified in the tag name. If not
     specified, tag is written to highest priority group as specified by
-    <a href="#SetNewGroups">SetNewGroups</a>.  Case is not significant</td>
+    <a href="#SetNewGroups">SetNewGroups</a>.  Case is not significant.</td>
     <td align=center>One or more family 0, 1 or 2 groups with optional leading
     family number, separated by colons</td><td align=center>undef</td></tr>
-<tr><td>NoFlat</td><td>Treat flattened tags as 'unsafe'</td><td align=center>0 or 1</td><td align=center>0</td></tr>
+<tr><td>NoFlat</td><td>Treat flattened tags as 'unsafe'.</td><td align=center>0 or 1</td><td align=center>0</td></tr>
 <tr><td>NoShortcut</td><td>Disables default behaviour of looking up tag in
     shortcuts if not found otherwise.</td><td align=center>0 or 1</td><td align=center>0</td></tr>
-<tr><td>Protected</td><td>Allow unsafe and protected tags to be written</td>
+<tr><td>Protected</td><td>Allow unsafe and protected tags to be written.</td>
     <td>Bitmask of tag protection levels to write:
     <table class="clear top">
     <tr><td align=center><b>0x01</b>&nbsp;=</td>
@@ -1598,9 +1603,11 @@ errors are printed to STDERR.
     <tr><td align=right><b>1</b>&nbsp;=</td><td>Positive shift</td></tr>
     <tr><td align=right><b>-1</b>&nbsp;=</td><td>Negative shift</td></tr>
     </table></td><td align=center>undef</td></tr>
-<tr><td>Type</td><td>The type of value being set</td>
+<tr><td>Type</td><td>The type of value being set.</td>
     <td>PrintConv, ValueConv or Raw (default depends on <a href="#PrintConv">PrintConv</a> Option)</td>
     <td align=center>PrintConv or ValueConv</td></tr>
+<tr><td>WrProtect</td><td>Flag to prevent write-only tags from being set.</td>
+    <td align=center>0 or 1</td><td align=center>0</td></tr>
 </table></blockquote>
 <p><b>Examples:</b></p>
 <blockquote><table class='box'><tr><td><pre>

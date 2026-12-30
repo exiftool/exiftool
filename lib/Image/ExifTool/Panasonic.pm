@@ -1250,6 +1250,7 @@ my %shootingMode = (
             3 => 'Focus Bracketing', #forum11194
         },
     },
+  # 0x9a - see github582
     0x9d => { #18
         Name => 'InternalNDFilter',
         Writable => 'rational64u'

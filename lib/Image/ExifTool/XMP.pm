@@ -3570,7 +3570,7 @@ sub FoundXMP($$$$;$)
 
     # translate namespace if necessary
     $ns = $stdXlatNS{$ns} if $stdXlatNS{$ns};
-    my $info = $$tagTablePtr{$ns};
+    my $info = $Image::ExifTool::specialTags{$ns} ? undef : $$tagTablePtr{$ns};
     my ($table, $added, $xns, $tagID);
     if ($info) {
         $table = $$info{SubDirectory}{TagTable} or warn "Missing TagTable for $tag!\n";
@@ -3726,6 +3726,8 @@ NoLoop:
         $$tagInfo{Namespace} = $xns if $xns;
         if ($$et{curURI}{$ns} and $$et{curURI}{$ns} =~ m{^http://ns.exiftool.(?:ca|org)/(.*?)/(.*?)/}) {
             my %grps = ( 0 => $1, 1 => $2 );
+            # (protect against garbage in group names)
+            foreach (values %grps) { tr/-_0-9A-Za-z//dc; length or $_ = 'XMP' }
             # apply a little magic to recover original group names
             # from this exiftool-written RDF/XML file
             if ($grps{1} eq 'System') {

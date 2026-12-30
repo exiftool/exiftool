@@ -107,13 +107,13 @@ find a solution to this issue.</i></p>
 <p><i class=red><b>(To reduce load on the exiftool.org server,
 the download links now point to <a href="https://sourceforge.net/projects/exiftool/">SourceForge</a>)</b></i></p>
 
-<p><b>--&gt; <a href="http://sourceforge.net/projects/exiftool/files/checksums-13.71.txt/download">Click here for the checksums of all distribution
+<p><b>--&gt; <a href="http://sourceforge.net/projects/exiftool/files/checksums-13.72.txt/download">Click here for the checksums of all distribution
 packages</a>.</b></p>
 
 <blockquote><table class='dl lg'><tr><td><b>
-<a href="https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.71.tar.gz/download">
-Download        Version 13.71</a> (8.1 MB) -
-<a href="history.html">Dec. 23, 2026</a></b></td></tr></table></blockquote>
+<a href="https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.72.tar.gz/download">
+Download        Version 13.72</a> (8.1 MB) -
+<a href="history.html">Dec. 30, 2026</a></b></td></tr></table></blockquote>
 
 <p><b>ExifTool is a platform-independent <a href="ExifTool.html">Perl
 library</a> plus a <a href="exiftool_pod.html">command-line application</a> for
@@ -168,11 +168,11 @@ only, and do not include the HTML documentation or other files of the full
 distribution above.)</i></p>
 
 <blockquote><table class='dl lg'><tr><td rowspan=2><b><a name="alone">Windows</a></b></td><td><b>
-32-bit: <a href="https://sourceforge.net/projects/exiftool/files/exiftool-13.71_32.zip/download">
-         exiftool-13.71_32.zip</a> (11.5 MB)</b></td></tr>
+32-bit: <a href="https://sourceforge.net/projects/exiftool/files/exiftool-13.72_32.zip/download">
+         exiftool-13.72_32.zip</a> (11.5 MB)</b></td></tr>
 <tr><td><b>64-bit:
-<a href="https://sourceforge.net/projects/exiftool/files/exiftool-13.71_64.zip/download">
-         exiftool-13.71_64.zip</a> (11.3 MB)</b></td></tr>
+<a href="https://sourceforge.net/projects/exiftool/files/exiftool-13.72_64.zip/download">
+         exiftool-13.72_64.zip</a> (11.3 MB)</b></td></tr>
          </table></blockquote>
 
 <p><b>The Windows executable</b> archives include Perl. Just download and un-zip
@@ -183,13 +183,13 @@ Note that if you move the .exe to another folder, you <b>must also move
 the "<code>exiftool_files</code>" folder</b> to the same location.</p>
 
 <p><i>(The Windows packages are based on work by Oliver Betz, and use his
-launcher.  <a href="https://oliverbetz.de/pages/Artikel/ExifTool-for-Windows">Oliver
+launcher.  <a href="https://github.com/obetz/ExifTool_Installer/">Oliver
 also provides self-installing versions of these executables</a>.)</i></p>
 
 <blockquote><table class='dl lg'><tr><td><b>
 MacOS Package:
-<a href="https://sourceforge.net/projects/exiftool/files/ExifTool-13.71.pkg/download">
-         ExifTool-13.71.pkg</a> (5.8 MB)</b></td></tr></table></blockquote>
+<a href="https://sourceforge.net/projects/exiftool/files/ExifTool-13.72.pkg/download">
+         ExifTool-13.72.pkg</a> (6.0 MB)</b></td></tr></table></blockquote>
 
 <p><b>The MacOS package</b> installs the ExifTool command-line application and
 libraries in /usr/local/bin. After installing, type "<code>exiftool</code>" in a
@@ -650,7 +650,7 @@ TIFF-format and QuickTime-format files.</span></blockquote>
 
 <h2><a name="system">System Requirements</a></h2>
 
-<p>Requires Perl 5.004 or later.  No other libraries or software required, but
+<p>Requires Perl 5.005 or later.  No other libraries or software required, but
 some optional Perl modules may be added to enable certain ExifTool features (for
 details, see the DEPENDENCIES section of the README file included in the full
 distribution).</p>
@@ -1494,7 +1494,7 @@ binary data.  The simple script above does not handle this case.</p>
 
 <p><b><a name="related_win">Windows</a></b></p>
 <ul>
-<li><a href="https://oliverbetz.de/pages/Artikel/ExifTool-for-Windows">Alternate ExifTool Windows Installer and Portable Package</a> by Oliver Betz</li>
+<li><a href="https://github.com/obetz/ExifTool_Installer/">Alternate ExifTool Windows Installer and Portable Package</a> by Oliver Betz</li>
 <li><a href="http://wxutils.com/wxeti.php">wxETI</a>: A wxWidgets-based Windows interface for Exiftool</li>
 <li><a href="https://exiftool.org/gui/">ExifTool GUI for Windows</a>: [unsupported] GUI for viewing meta information with some editing features</li>
 <li><a href="https://github.com/FrankBijnen/ExifToolGui/releases/">ExifTool GUI v6 for Windows</a>: Updated version of ExifTool GUI (<a href="https://github.com/FrankBijnen/ExifToolGui/">source</a>, <a href="https://htmlpreview.github.io/?https://github.com/FrankBijnen/ExifToolGui/blob/main/Docs/ExifToolGUI_V6.md">documentation</a>)</li>
@@ -1598,6 +1598,8 @@ three droplets to extract information [exiftool must be installed] (thanks to Ro
 <li><a href="https://blog.mapillary.com/update/2023/09/07/Mapillary-Desktop-Uploader-4.0.html">Mapillary Desktop Uploader</a>: Upload street-level imagery to an open platform database</li>
 <li><a href="https:/Digikam.org/">Digikam</a>: Open-source digital photo management</li>
 <li><a href="https://github.com/jabberjabberjabber/ImageIndexer">LLMII</a>: Locally Label Metadata and Index Images using AI</li>
+<li><a href="https://arabybot.com/tools/whatsapp-photo-dates?lang=en">WhatsApp dates</a>: ExifTool config file that gives WhatsApp photos, videos and voice notes their date back</li>
+<li><a href="https://arabyhost.com/en/tools/photo-privacy-checker/">webphotos</a>: ExifTool config file that finds and cleans website photos which tell too much</li>
 </ul>
 
 <p><b><a name="related_web">Web Browser</a></b></p>

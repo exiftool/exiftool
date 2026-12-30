@@ -35,7 +35,7 @@ use Image::ExifTool::Sony;
 use Image::ExifTool::Validate;
 use Image::ExifTool::MacOS;
 
-$VERSION = '3.72';
+$VERSION = '3.73';
 @ISA = qw(Exporter);
 
 sub NumbersFirst($$);
@@ -1701,7 +1701,7 @@ sub WriteTagLookup($$)
 #
     my $tag;
     # verify that certain critical tag names aren't duplicated
-    foreach $tag (qw{filename directory}) {
+    foreach $tag (qw{filename directory hardlink symlink}) {
         next unless $$tagLookup{$tag};
         my $n = scalar keys %{$$tagLookup{$tag}};
         warn "Warning: $n writable '${tag}' tags!\n" if $n > 1;

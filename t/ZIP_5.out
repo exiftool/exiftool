@@ -1,10 +1,10 @@
-[ExifTool, ExifTool, ExifTool] ExifToolVersion - ExifTool Version Number: 12.42
+[ExifTool, ExifTool, ExifTool] ExifToolVersion - ExifTool Version Number: 13.72
 [File, System, Other] FileName - File Name: CaptureOne.eip
 [File, System, Other] Directory - Directory: t/images
 [File, System, Other] FileSize - File Size: 5.4 kB
 [File, System, Time] FileModifyDate - File Modification Date/Time: 2009:11:04 08:41:15-05:00
-[File, System, Time] FileAccessDate - File Access Date/Time: 2022:06:01 14:16:59-04:00
-[File, System, Time] FileInodeChangeDate - File Inode Change Date/Time: 2021:10:31 20:34:50-04:00
+[File, System, Time] FileAccessDate - File Access Date/Time: 2009:11:04 08:41:15-05:00
+[File, System, Time] FileInodeChangeDate - File Inode Change Date/Time: 2026:12:23 21:51:10-05:00
 [File, System, Other] FilePermissions - File Permissions: -rw-r--r--
 [File, File, Other] FileType - File Type: EIP
 [File, File, Other] FileTypeExtension - File Type Extension: eip
@@ -83,7 +83,7 @@
 [XML, XML, Image] Version - Version: 13
 [XML, XML, Image] UUID - UUID: 43C0DD50-C6FE-4880-A275-7EA545CE1347
 [XML, XML, Image] Basic_Rating - Basic Rating: 3
-[XML, XML, Image] Color_tag_index - Color tag index: 4
+[XML, XML, Image] Color_tag_index - Color Tag Index: 4
 [XML, XML, Image] USMAmount - USM Amount: 140
 [XML, XML, Image] LensGeoAbr - Lens Geo Abr: 0.0,0.0000;26929.9,-2103.9001;53859.8,-16831.2012|0.0|0
 [XML, XML, Image] Rotation - Rotation: 0

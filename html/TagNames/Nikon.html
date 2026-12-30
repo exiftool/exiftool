@@ -299,6 +299,16 @@ causes the other information to be re-encrypted with the new key)</span></span><
 <td class=c>rational64s[2]</td>
 <td>&nbsp;</td></tr>
 <tr>
+<td title='0x0040 = 64'>0x0040</td>
+<td>FirmwareInfo</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#FirmwareInfo'>Nikon FirmwareInfo Tags</a></td></tr>
+<tr class=b>
+<td title='0x0042 = 66'>0x0042</td>
+<td>MeteringInfo</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#MeteringInfo'>Nikon MeteringInfo Tags</a></td></tr>
+<tr>
 <td title='0x0044 = 68'>0x0044</td>
 <td>JPGCompression</td>
 <td class=c>yes</td>
@@ -309,6 +319,16 @@ causes the other information to be re-encrypted with the new key)</span></span><
 <td>CropArea</td>
 <td class=c>int16u[4]</td>
 <td><span class=s><span class=n>(left, top, width, height)</span></span></td></tr>
+<tr>
+<td title='0x0047 = 71'>0x0047</td>
+<td>LensColorInfo</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#LensColorInfo'>Nikon LensColorInfo Tags</a></td></tr>
+<tr class=b>
+<td title='0x004d = 77'>0x004d</td>
+<td>ErrorHistory</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#ErrorHistory'>Nikon ErrorHistory Tags</a></td></tr>
 <tr>
 <td title='0x004e = 78'>0x004e</td>
 <td>NikonSettings</td>
@@ -327,27 +347,72 @@ causes the other information to be re-encrypted with the new key)</span></span><
  ^ = Deletable'>undef!^</td>
 <td>--&gt; <a href='Nikon.html#MakerNotes0x51'>Nikon MakerNotes0x51 Tags</a></td></tr>
 <tr class=b>
+<td title='0x0053 = 83'>0x0053</td>
+<td>DistortionInfo2</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#DistortionInfo2'>Nikon DistortionInfo2 Tags</a></td></tr>
+<tr>
+<td title='0x0054 = 84'>0x0054</td>
+<td>OpticalCenterShift</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#OpticalCenterShift'>Nikon OpticalCenterShift Tags</a></td></tr>
+<tr class=b>
+<td title='0x0055 = 85'>0x0055</td>
+<td>DiffractionInfo</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#DiffractionInfo'>Nikon DiffractionInfo Tags</a></td></tr>
+<tr>
 <td title='0x0056 = 86'>0x0056</td>
 <td>MakerNotes0x56</td>
 <td class=c title=' ! = Unsafe
  ^ = Deletable'>undef!^</td>
 <td>--&gt; <a href='Nikon.html#MakerNotes0x56'>Nikon MakerNotes0x56 Tags</a></td></tr>
+<tr class=b>
+<td title='0x0057 = 87'>0x0057</td>
+<td>SkinSofteningInfo</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#SkinSofteningInfo'>Nikon SkinSofteningInfo Tags</a></td></tr>
 <tr>
+<td title='0x0058 = 88'>0x0058</td>
+<td>HEInfo</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#HEInfo'>Nikon HEInfo Tags</a></td></tr>
+<tr class=b>
+<td title='0x005a = 90'>0x005a</td>
+<td>PortraitImpressionInfo</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#PortraitImpressionInfo'>Nikon PortraitImpressionInfo Tags</a></td></tr>
+<tr>
+<td title='0x005d = 93'>0x005d</td>
+<td>FlickerInfo</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#FlickerInfo'>Nikon FlickerInfo Tags</a></td></tr>
+<tr class=b>
+<td title='0x0060 = 96'>0x0060</td>
+<td>SubjectDetectionInfo</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#SubjectDetectionInfo'>Nikon SubjectDetectionInfo Tags</a></td></tr>
+<tr>
+<td title='0x0061 = 97'>0x0061</td>
+<td>AFCustomInfo</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#AFCustomInfo'>Nikon AFCustomInfo Tags</a></td></tr>
+<tr class=b>
 <td title='0x0080 = 128'>0x0080</td>
 <td>ImageAdjustment</td>
 <td class=c>string</td>
 <td>&nbsp;</td></tr>
-<tr class=b>
+<tr>
 <td title='0x0081 = 129'>0x0081</td>
 <td>ToneComp</td>
 <td class=c>string</td>
 <td>&nbsp;</td></tr>
-<tr>
+<tr class=b>
 <td title='0x0082 = 130'>0x0082</td>
 <td>AuxiliaryLens</td>
 <td class=c>string</td>
 <td>&nbsp;</td></tr>
-<tr class=b>
+<tr>
 <td title='0x0083 = 131'>0x0083</td>
 <td>LensType</td>
 <td class=c>int8u</td>
@@ -359,22 +424,22 @@ causes the other information to be re-encrypted with the new key)</span></span><
   <br>Bit 5 = FT-1
   <br>Bit 6 = E
   <br>Bit 7 = AF-P</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x0084 = 132'>0x0084</td>
 <td>Lens</td>
 <td class=c>rational64u[4]</td>
 <td>&nbsp;</td></tr>
-<tr class=b>
+<tr>
 <td title='0x0085 = 133'>0x0085</td>
 <td>ManualFocusDistance</td>
 <td class=c>rational64u</td>
 <td>&nbsp;</td></tr>
-<tr>
+<tr class=b>
 <td title='0x0086 = 134'>0x0086</td>
 <td>DigitalZoom</td>
 <td class=c>rational64u</td>
 <td>&nbsp;</td></tr>
-<tr class=b>
+<tr>
 <td title='0x0087 = 135'>0x0087</td>
 <td>FlashMode</td>
 <td class=c>int8u</td>
@@ -387,13 +452,13 @@ causes the other information to be re-encrypted with the new key)</span></span><
   <br>9 = Fired, TTL Mode
   <br>18 = LED Light</td></tr></table>
 </td></tr>
-<tr>
+<tr class=b>
 <td title='0x0088 = 136'>0x0088</td>
 <td>AFInfo</td>
 <td class=c>-</td>
 <td>--&gt; <a href='Nikon.html#AFInfo'>Nikon AFInfo Tags</a>
   <br>--&gt; <a href='Nikon.html#AFInfo'>Nikon AFInfo Tags</a></td></tr>
-<tr class=b>
+<tr>
 <td title='0x0089 = 137'>0x0089</td>
 <td>ShootingMode</td>
 <td class=c title=' ~ = Writable only with -n'>int16u~</td>
@@ -408,32 +473,32 @@ causes the other information to be re-encrypted with the new key)</span></span><
   <br>Bit 7 = IR Control
   <br>Bit 8 = D-Lighting Bracketing
   <br>Bit 11 = Pre-capture</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x008b = 139'>0x008b</td>
 <td>LensFStops</td>
 <td class=c>undef[4]</td>
 <td>&nbsp;</td></tr>
-<tr class=b>
+<tr>
 <td title='0x008c = 140'>0x008c</td>
 <td>ContrastCurve</td>
 <td class=c title=' ! = Unsafe'>undef!</td>
 <td>&nbsp;</td></tr>
-<tr>
+<tr class=b>
 <td title='0x008d = 141'>0x008d</td>
 <td>ColorHue</td>
 <td class=c>string</td>
 <td>&nbsp;</td></tr>
-<tr class=b>
+<tr>
 <td title='0x008f = 143'>0x008f</td>
 <td>SceneMode</td>
 <td class=c>string</td>
 <td>&nbsp;</td></tr>
-<tr>
+<tr class=b>
 <td title='0x0090 = 144'>0x0090</td>
 <td>LightSource</td>
 <td class=c>string</td>
 <td>&nbsp;</td></tr>
-<tr class=b>
+<tr>
 <td title='0x0091 = 145'>0x0091</td>
 <td>ShotInfoD40
   <br>ShotInfoD80
@@ -498,32 +563,32 @@ causes the other information to be re-encrypted with the new key)</span></span><
   <br>--&gt; <a href='Nikon.html#ShotInfoZ9'>Nikon ShotInfoZ9 Tags</a>
   <br>--&gt; <a href='Nikon.html#ShotInfo'>Nikon ShotInfo Tags</a>
   <br>--&gt; <a href='Nikon.html#ShotInfo'>Nikon ShotInfo Tags</a></td></tr>
-<tr>
+<tr class=b>
 <td title='0x0092 = 146'>0x0092</td>
 <td>HueAdjustment</td>
 <td class=c>int16s</td>
 <td>&nbsp;</td></tr>
-<tr class=b>
+<tr>
 <td title='0x0093 = 147'>0x0093</td>
 <td>NEFCompression</td>
 <td class=c>int16u</td>
 <td>--&gt; <a href='Nikon.html#NEFCompression'>Nikon NEFCompression Values</a></td></tr>
-<tr>
+<tr class=b>
 <td title='0x0094 = 148'>0x0094</td>
 <td>SaturationAdj</td>
 <td class=c>int16s</td>
 <td>&nbsp;</td></tr>
-<tr class=b>
+<tr>
 <td title='0x0095 = 149'>0x0095</td>
 <td>NoiseReduction</td>
 <td class=c>string</td>
 <td>&nbsp;</td></tr>
-<tr>
+<tr class=b>
 <td title='0x0096 = 150'>0x0096</td>
 <td>NEFLinearizationTable</td>
 <td class=c title=' ! = Unsafe'>undef!</td>
 <td>&nbsp;</td></tr>
-<tr class=b>
+<tr>
 <td title='0x0097 = 151'>0x0097</td>
 <td>ColorBalance0100
   <br>ColorBalance0102
@@ -552,7 +617,7 @@ causes the other information to be re-encrypted with the new key)</span></span><
   <br>--&gt; <a href='Nikon.html#ColorBalanceUnknown'>Nikon ColorBalanceUnknown Tags</a>
   <br>--&gt; <a href='Nikon.html#ColorBalanceUnknown2'>Nikon ColorBalanceUnknown2 Tags</a>
   <br>--&gt; <a href='Nikon.html#ColorBalanceUnknown'>Nikon ColorBalanceUnknown Tags</a></td></tr>
-<tr>
+<tr class=b>
 <td title='0x0098 = 152'>0x0098</td>
 <td>LensData0100
   <br>LensData0101
@@ -573,22 +638,22 @@ causes the other information to be re-encrypted with the new key)</span></span><
   <br>--&gt; <a href='Nikon.html#LensData0403'>Nikon LensData0403 Tags</a>
   <br>--&gt; <a href='Nikon.html#LensData0800'>Nikon LensData0800 Tags</a>
   <br>--&gt; <a href='Nikon.html#LensDataUnknown'>Nikon LensDataUnknown Tags</a></td></tr>
-<tr class=b>
+<tr>
 <td title='0x0099 = 153'>0x0099</td>
 <td>RawImageCenter</td>
 <td class=c>int16u[2]</td>
 <td>&nbsp;</td></tr>
-<tr>
+<tr class=b>
 <td title='0x009a = 154'>0x009a</td>
 <td>SensorPixelSize</td>
 <td class=c>rational64u[2]</td>
 <td>&nbsp;</td></tr>
-<tr class=b>
+<tr>
 <td title='0x009c = 156'>0x009c</td>
 <td>SceneAssist</td>
 <td class=c>string</td>
 <td>&nbsp;</td></tr>
-<tr>
+<tr class=b>
 <td title='0x009d = 157'>0x009d</td>
 <td>DateStampMode</td>
 <td class=c>int16u</td>
@@ -597,7 +662,7 @@ causes the other information to be re-encrypted with the new key)</span></span><
   <br>1 = Date &amp; Time
   <br>2 = Date
   <br>3 = Date Counter</span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x009e = 158'>0x009e</td>
 <td>RetouchHistory</td>
 <td class=c>int16u[10]</td>
@@ -646,27 +711,27 @@ causes the other information to be re-encrypted with the new key)</span></span><
   <br>53 = High Key
   <br>54 = Low Key</td></tr></table>
 </td></tr>
-<tr>
+<tr class=b>
 <td title='0x00a0 = 160'>0x00a0</td>
 <td>SerialNumber</td>
 <td class=c>string</td>
 <td>&nbsp;</td></tr>
-<tr class=b>
+<tr>
 <td title='0x00a2 = 162'>0x00a2</td>
 <td>ImageDataSize</td>
 <td class=c>int32u</td>
 <td>&nbsp;</td></tr>
-<tr>
+<tr class=b>
 <td title='0x00a5 = 165'>0x00a5</td>
 <td>ImageCount</td>
 <td class=c>int32u</td>
 <td>&nbsp;</td></tr>
-<tr class=b>
+<tr>
 <td title='0x00a6 = 166'>0x00a6</td>
 <td>DeletedImageCount</td>
 <td class=c>int32u</td>
 <td>&nbsp;</td></tr>
-<tr>
+<tr class=b>
 <td title='0x00a7 = 167'>0x00a7</td>
 <td>ShutterCount</td>
 <td class=c title=' ! = Unsafe'>int32u!</td>
@@ -674,7 +739,7 @@ causes the other information to be re-encrypted with the new key)</span></span><
 this feature.  This value is used as a key to decrypt other information, and
 writing this tag causes the other information to be re-encrypted with the
 new key)</span></span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x00a8 = 168'>0x00a8</td>
 <td>FlashInfo0100
   <br>FlashInfo0102
@@ -691,32 +756,32 @@ new key)</span></span></td></tr>
   <br>--&gt; <a href='Nikon.html#FlashInfo0107'>Nikon FlashInfo0107 Tags</a>
   <br>--&gt; <a href='Nikon.html#FlashInfo0300'>Nikon FlashInfo0300 Tags</a>
   <br>--&gt; <a href='Nikon.html#FlashInfoUnknown'>Nikon FlashInfoUnknown Tags</a></td></tr>
-<tr>
+<tr class=b>
 <td title='0x00a9 = 169'>0x00a9</td>
 <td>ImageOptimization</td>
 <td class=c>string</td>
 <td>&nbsp;</td></tr>
-<tr class=b>
+<tr>
 <td title='0x00aa = 170'>0x00aa</td>
 <td>Saturation</td>
 <td class=c>string</td>
 <td>&nbsp;</td></tr>
-<tr>
+<tr class=b>
 <td title='0x00ab = 171'>0x00ab</td>
 <td>VariProgram</td>
 <td class=c>string</td>
 <td>&nbsp;</td></tr>
-<tr class=b>
+<tr>
 <td title='0x00ac = 172'>0x00ac</td>
 <td>ImageStabilization</td>
 <td class=c>string</td>
 <td>&nbsp;</td></tr>
-<tr>
+<tr class=b>
 <td title='0x00ad = 173'>0x00ad</td>
 <td>AFResponse</td>
 <td class=c>string</td>
 <td>&nbsp;</td></tr>
-<tr class=b>
+<tr>
 <td title='0x00b0 = 176'>0x00b0</td>
 <td>MultiExposure
   <br>MultiExposure2</td>
@@ -724,7 +789,7 @@ new key)</span></span></td></tr>
 <td>--&gt; <a href='Nikon.html#MultiExposure'>Nikon MultiExposure Tags</a>
   <br>--&gt; <a href='Nikon.html#MultiExposure'>Nikon MultiExposure Tags</a>
   <br>--&gt; <a href='Nikon.html#MultiExposure2'>Nikon MultiExposure2 Tags</a></td></tr>
-<tr>
+<tr class=b>
 <td title='0x00b1 = 177'>0x00b1</td>
 <td>HighISONoiseReduction</td>
 <td class=c>int16u</td>
@@ -737,17 +802,17 @@ new key)</span></span></td></tr>
   <br>5 = Medium High
   <br>6 = High</td></tr></table>
 </td></tr>
-<tr class=b>
+<tr>
 <td title='0x00b3 = 179'>0x00b3</td>
 <td>ToningEffect</td>
 <td class=c>string</td>
 <td>&nbsp;</td></tr>
-<tr>
+<tr class=b>
 <td title='0x00b6 = 182'>0x00b6</td>
 <td>PowerUpTime</td>
 <td class=c>undef</td>
 <td><span class=s><span class=n>(date/time when camera was last powered up)</span></span></td></tr>
-<tr class=b>
+<tr>
 <td title='0x00b7 = 183'>0x00b7</td>
 <td>AFInfo2</td>
 <td class=c>-</td>
@@ -756,34 +821,39 @@ new key)</span></span></td></tr>
   <br>--&gt; <a href='Nikon.html#AFInfo2V0200'>Nikon AFInfo2V0200 Tags</a>
   <br>--&gt; <a href='Nikon.html#AFInfo2V0300'>Nikon AFInfo2V0300 Tags</a>
   <br>--&gt; <a href='Nikon.html#AFInfo2V0400'>Nikon AFInfo2V0400 Tags</a></td></tr>
-<tr>
+<tr class=b>
 <td title='0x00b8 = 184'>0x00b8</td>
 <td>FileInfo</td>
 <td class=c>-</td>
 <td>--&gt; <a href='Nikon.html#FileInfo'>Nikon FileInfo Tags</a>
   <br>--&gt; <a href='Nikon.html#FileInfo'>Nikon FileInfo Tags</a></td></tr>
-<tr class=b>
+<tr>
 <td title='0x00b9 = 185'>0x00b9</td>
 <td>AFTune</td>
 <td class=c>-</td>
 <td>--&gt; <a href='Nikon.html#AFTune'>Nikon AFTune Tags</a></td></tr>
-<tr>
+<tr class=b>
 <td title='0x00bb = 187'>0x00bb</td>
 <td>RetouchInfo</td>
 <td class=c>-</td>
 <td>--&gt; <a href='Nikon.html#RetouchInfo'>Nikon RetouchInfo Tags</a></td></tr>
-<tr class=b>
+<tr>
 <td title='0x00bd = 189'>0x00bd</td>
 <td>PictureControlData</td>
 <td class=c title=' ! = Unsafe
  ^ = Deletable'>undef!^</td>
 <td>--&gt; <a href='Nikon.html#PictureControl'>Nikon PictureControl Tags</a></td></tr>
-<tr>
+<tr class=b>
 <td title='0x00bf = 191'>0x00bf</td>
 <td>SilentPhotography</td>
 <td class=c>yes</td>
 <td><span class=s>0 = Off
   <br>1 = On</span></td></tr>
+<tr>
+<td title='0x00c0 = 192'>0x00c0</td>
+<td>NativeISOInfo</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#NativeISOInfo'>Nikon NativeISOInfo Tags</a></td></tr>
 <tr class=b>
 <td title='0x00c3 = 195'>0x00c3</td>
 <td>BarometerInfo</td>
@@ -855,17 +925,19 @@ edit versions, otherwise this is extracted as a binary data block)</span>
 <table class='inner sep' cellspacing=1>
 <tr class=h><th>Value</th><th>NEFCompression</th><th>Value</th><th>NEFCompression</th></tr>
 <tr><td class=r>1</td><td>= Lossy (type 1)</td>
-<td class='r b'>7</td><td class=b>= Unpacked 12 bits</td>
-</tr><tr><td class=r>2</td><td>= Uncompressed</td>
 <td class='r b'>8</td><td class=b>= Small</td>
-</tr><tr><td class=r>3</td><td>= Lossless</td>
+</tr><tr><td class=r>2</td><td>= Uncompressed</td>
 <td class='r b'>9</td><td class=b>= Packed 12 bits</td>
-</tr><tr><td class=r>4</td><td>= Lossy (type 2)</td>
+</tr><tr><td class=r>3</td><td>= Lossless</td>
 <td class='r b'>10</td><td class=b>= Packed 14 bits</td>
-</tr><tr><td class=r>5</td><td>= Striped packed 12 bits</td>
+</tr><tr><td class=r>4</td><td>= Lossy (type 2)</td>
 <td class='r b'>13</td><td class=b>= High Efficiency</td>
-</tr><tr><td class=r>6</td><td>= Uncompressed (reduced to 12 bit)</td>
+</tr><tr><td class=r>5</td><td>= Striped packed 12 bits</td>
 <td class='r b'>14</td><td class=b>= High Efficiency*</td>
+</tr><tr><td class=r>6</td><td>= Uncompressed (reduced to 12 bit)</td>
+<td class='r b'>15</td><td class=b>= N-RAW</td>
+</tr><tr><td class=r>7</td><td>= Unpacked 12 bits</td>
+<td class='r b'>&nbsp;</td><td class=b>&nbsp;</td>
 </tr></table></td></tr></table></blockquote>
 
 <h2><a name='ast'>Nikon ast Tags</a></h2>
@@ -1595,6 +1667,18 @@ FaceDetectFrameSize)</span></span></td></tr>
 <td class=c>string[20]</td>
 <td>&nbsp;</td></tr>
 <tr class=b>
+<td class=r title='52 = 0x34'>52</td>
+<td>PictureControlAdjust</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Default Settings
+  <br>1 = Quick Adjust
+  <br>2 = Full Control</span></td></tr>
+<tr>
+<td class=r title='53 = 0x35'>53</td>
+<td>PictureControlQuickAdjust</td>
+<td class=c>int8u</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
 <td class=r title='54 = 0x36'>54</td>
 <td>PictureControlAdjust</td>
 <td class=c>int8u</td>
@@ -1947,6 +2031,333 @@ FaceDetectFrameSize)</span></span></td></tr>
 <td>&nbsp;</td></tr>
 </table></td></tr></table></blockquote>
 
+<h2><a name='FirmwareInfo'>Nikon FirmwareInfo Tags</a></h2>
+<blockquote>
+<table class=frame><tr><td>
+<table class=inner cellspacing=1>
+<tr class=h><th>Index1</th><th>Tag Name</th>
+<th>Writable</th><th>Values / <span class=n>Notes</span></th></tr>
+<tr>
+<td class=r title='0 = 0x0'>0</td>
+<td>FirmwareInfoVersion</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='8 = 0x8'>8</td>
+<td>FirmwareVersion40</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+</table></td></tr></table></blockquote>
+
+<h2><a name='MeteringInfo'>Nikon MeteringInfo Tags</a></h2>
+<blockquote>
+<table class=frame><tr><td>
+<table class=inner cellspacing=1>
+<tr class=h><th>Index1</th><th>Tag Name</th>
+<th>Writable</th><th>Values / <span class=n>Notes</span></th></tr>
+<tr>
+<td class=r title='0 = 0x0'>0</td>
+<td>MeteringInfoVersion</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='4 = 0x4'>4</td>
+<td>MeteringMode</td>
+<td class=c>int8u</td>
+<td><span class=s>1 = Center-weighted Average
+  <br>2 = Spot
+  <br>3 = Matrix
+  <br>4 = Highlight-weighted</span></td></tr>
+</table></td></tr></table></blockquote>
+
+<h2><a name='LensColorInfo'>Nikon LensColorInfo Tags</a></h2>
+<blockquote>
+<table class=frame><tr><td>
+<table class=inner cellspacing=1>
+<tr class=h><th>Index1</th><th>Tag Name</th>
+<th>Writable</th><th>Values / <span class=n>Notes</span></th></tr>
+<tr>
+<td class=r title='0 = 0x0'>0</td>
+<td>LensColorInfoVersion</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='4 = 0x4'>4</td>
+<td>LensColorCorrection</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = No
+  <br>1 = Yes</span></td></tr>
+<tr>
+<td class=r title='8 = 0x8'>8</td>
+<td>LensColorCorrectionFactors</td>
+<td class=c>int16u[2]</td>
+<td>&nbsp;</td></tr>
+</table></td></tr></table></blockquote>
+
+<h2><a name='ErrorHistory'>Nikon ErrorHistory Tags</a></h2>
+<p>The last 5 errors logged by the camera, with the most recent first.</p>
+<blockquote>
+<table class=frame><tr><td>
+<table class=inner cellspacing=1>
+<tr class=h><th>Index1</th><th>Tag Name</th>
+<th>Writable</th><th>Values / <span class=n>Notes</span></th></tr>
+<tr>
+<td class=r title='0 = 0x0'>0</td>
+<td>ErrorHistoryVersion</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='24 = 0x18'>24</td>
+<td>ErrorCode1</td>
+<td class=c>int8u</td>
+<td><span class=s>0x6 = Previous Shutter Error (0x06)
+  <br>0x7 = Shutter Position Error at Startup (0x07)
+  <br>0x9 = Lens Error (0x09)
+  <br>0x22 = Lens Error (0x22)
+  <br>0x23 = Lens Communication Error (0x23)
+  <br>0x30 = Shutter Position Error (0x30)
+  <br>0x31 = Shutter Movement Timeout (0x31)
+  <br>0x32 = Shutter Position Error (0x32)
+  <br>0x33 = Shutter Movement Timeout (0x33)
+  <br>0x39 = Shutter Timing Error (0x39)
+  <br>0x3c = Shutter Timing Error (0x3c)
+  <br>0x51 = Shutter Motor Timeout (0x51)
+  <br>0x52 = Shutter Motor Timeout (0x52)
+  <br>0x53 = Shutter Motor Timeout (0x53)
+  <br>0x54 = Shutter Motor Timeout (0x54)
+  <br>0x55 = Shutter Motor Timeout (0x55)
+  <br>0x56 = Shutter Motor Timeout (0x56)
+  <br>0x57 = Shutter Motor Timeout (0x57)
+  <br>0x58 = Shutter Motor Timeout (0x58)
+  <br>0x59 = Shutter Motor Timeout (0x59)
+  <br>0x5a = Shutter Motor Timeout (0x5a)
+  <br>0xa1 = Image Sensor Timeout (0xa1)
+  <br>0xa2 = Image Sensor Timeout (0xa2)
+  <br>0xa3 = Image Sensor Data Error (0xa3)
+  <br>0xa4 = Image Sensor Data Error (0xa4)
+  <br>0xa5 = Image Sensor Data Error (0xa5)
+  <br>0xa6 = Image Sensor Data Error (0xa6)
+  <br>0xa7 = Image Sensor Parameter Version Error (0xa7)
+  <br>0xc1 = Shutter Response Timeout (0xc1)
+  <br>0xc3 = Shutter Response Timeout (0xc3)
+  <br>0xc5 = Shutter Response Timeout (0xc5)</span></td></tr>
+<tr>
+<td class=r title='26 = 0x1a'>26</td>
+<td>ErrorBatteryVoltage1</td>
+<td class=c>int16u</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='28 = 0x1c'>28</td>
+<td>ErrorTime1</td>
+<td class=c>int32u</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td class=r title='32 = 0x20'>32</td>
+<td>ErrorShutterCount1</td>
+<td class=c>int32u</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='36 = 0x24'>36</td>
+<td>ErrorCode2</td>
+<td class=c>int8u</td>
+<td><span class=s>0x6 = Previous Shutter Error (0x06)
+  <br>0x7 = Shutter Position Error at Startup (0x07)
+  <br>0x9 = Lens Error (0x09)
+  <br>0x22 = Lens Error (0x22)
+  <br>0x23 = Lens Communication Error (0x23)
+  <br>0x30 = Shutter Position Error (0x30)
+  <br>0x31 = Shutter Movement Timeout (0x31)
+  <br>0x32 = Shutter Position Error (0x32)
+  <br>0x33 = Shutter Movement Timeout (0x33)
+  <br>0x39 = Shutter Timing Error (0x39)
+  <br>0x3c = Shutter Timing Error (0x3c)
+  <br>0x51 = Shutter Motor Timeout (0x51)
+  <br>0x52 = Shutter Motor Timeout (0x52)
+  <br>0x53 = Shutter Motor Timeout (0x53)
+  <br>0x54 = Shutter Motor Timeout (0x54)
+  <br>0x55 = Shutter Motor Timeout (0x55)
+  <br>0x56 = Shutter Motor Timeout (0x56)
+  <br>0x57 = Shutter Motor Timeout (0x57)
+  <br>0x58 = Shutter Motor Timeout (0x58)
+  <br>0x59 = Shutter Motor Timeout (0x59)
+  <br>0x5a = Shutter Motor Timeout (0x5a)
+  <br>0xa1 = Image Sensor Timeout (0xa1)
+  <br>0xa2 = Image Sensor Timeout (0xa2)
+  <br>0xa3 = Image Sensor Data Error (0xa3)
+  <br>0xa4 = Image Sensor Data Error (0xa4)
+  <br>0xa5 = Image Sensor Data Error (0xa5)
+  <br>0xa6 = Image Sensor Data Error (0xa6)
+  <br>0xa7 = Image Sensor Parameter Version Error (0xa7)
+  <br>0xc1 = Shutter Response Timeout (0xc1)
+  <br>0xc3 = Shutter Response Timeout (0xc3)
+  <br>0xc5 = Shutter Response Timeout (0xc5)</span></td></tr>
+<tr>
+<td class=r title='38 = 0x26'>38</td>
+<td>ErrorBatteryVoltage2</td>
+<td class=c>int16u</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='40 = 0x28'>40</td>
+<td>ErrorTime2</td>
+<td class=c>int32u</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td class=r title='44 = 0x2c'>44</td>
+<td>ErrorShutterCount2</td>
+<td class=c>int32u</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='48 = 0x30'>48</td>
+<td>ErrorCode3</td>
+<td class=c>int8u</td>
+<td><span class=s>0x6 = Previous Shutter Error (0x06)
+  <br>0x7 = Shutter Position Error at Startup (0x07)
+  <br>0x9 = Lens Error (0x09)
+  <br>0x22 = Lens Error (0x22)
+  <br>0x23 = Lens Communication Error (0x23)
+  <br>0x30 = Shutter Position Error (0x30)
+  <br>0x31 = Shutter Movement Timeout (0x31)
+  <br>0x32 = Shutter Position Error (0x32)
+  <br>0x33 = Shutter Movement Timeout (0x33)
+  <br>0x39 = Shutter Timing Error (0x39)
+  <br>0x3c = Shutter Timing Error (0x3c)
+  <br>0x51 = Shutter Motor Timeout (0x51)
+  <br>0x52 = Shutter Motor Timeout (0x52)
+  <br>0x53 = Shutter Motor Timeout (0x53)
+  <br>0x54 = Shutter Motor Timeout (0x54)
+  <br>0x55 = Shutter Motor Timeout (0x55)
+  <br>0x56 = Shutter Motor Timeout (0x56)
+  <br>0x57 = Shutter Motor Timeout (0x57)
+  <br>0x58 = Shutter Motor Timeout (0x58)
+  <br>0x59 = Shutter Motor Timeout (0x59)
+  <br>0x5a = Shutter Motor Timeout (0x5a)
+  <br>0xa1 = Image Sensor Timeout (0xa1)
+  <br>0xa2 = Image Sensor Timeout (0xa2)
+  <br>0xa3 = Image Sensor Data Error (0xa3)
+  <br>0xa4 = Image Sensor Data Error (0xa4)
+  <br>0xa5 = Image Sensor Data Error (0xa5)
+  <br>0xa6 = Image Sensor Data Error (0xa6)
+  <br>0xa7 = Image Sensor Parameter Version Error (0xa7)
+  <br>0xc1 = Shutter Response Timeout (0xc1)
+  <br>0xc3 = Shutter Response Timeout (0xc3)
+  <br>0xc5 = Shutter Response Timeout (0xc5)</span></td></tr>
+<tr>
+<td class=r title='50 = 0x32'>50</td>
+<td>ErrorBatteryVoltage3</td>
+<td class=c>int16u</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='52 = 0x34'>52</td>
+<td>ErrorTime3</td>
+<td class=c>int32u</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td class=r title='56 = 0x38'>56</td>
+<td>ErrorShutterCount3</td>
+<td class=c>int32u</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='60 = 0x3c'>60</td>
+<td>ErrorCode4</td>
+<td class=c>int8u</td>
+<td><span class=s>0x6 = Previous Shutter Error (0x06)
+  <br>0x7 = Shutter Position Error at Startup (0x07)
+  <br>0x9 = Lens Error (0x09)
+  <br>0x22 = Lens Error (0x22)
+  <br>0x23 = Lens Communication Error (0x23)
+  <br>0x30 = Shutter Position Error (0x30)
+  <br>0x31 = Shutter Movement Timeout (0x31)
+  <br>0x32 = Shutter Position Error (0x32)
+  <br>0x33 = Shutter Movement Timeout (0x33)
+  <br>0x39 = Shutter Timing Error (0x39)
+  <br>0x3c = Shutter Timing Error (0x3c)
+  <br>0x51 = Shutter Motor Timeout (0x51)
+  <br>0x52 = Shutter Motor Timeout (0x52)
+  <br>0x53 = Shutter Motor Timeout (0x53)
+  <br>0x54 = Shutter Motor Timeout (0x54)
+  <br>0x55 = Shutter Motor Timeout (0x55)
+  <br>0x56 = Shutter Motor Timeout (0x56)
+  <br>0x57 = Shutter Motor Timeout (0x57)
+  <br>0x58 = Shutter Motor Timeout (0x58)
+  <br>0x59 = Shutter Motor Timeout (0x59)
+  <br>0x5a = Shutter Motor Timeout (0x5a)
+  <br>0xa1 = Image Sensor Timeout (0xa1)
+  <br>0xa2 = Image Sensor Timeout (0xa2)
+  <br>0xa3 = Image Sensor Data Error (0xa3)
+  <br>0xa4 = Image Sensor Data Error (0xa4)
+  <br>0xa5 = Image Sensor Data Error (0xa5)
+  <br>0xa6 = Image Sensor Data Error (0xa6)
+  <br>0xa7 = Image Sensor Parameter Version Error (0xa7)
+  <br>0xc1 = Shutter Response Timeout (0xc1)
+  <br>0xc3 = Shutter Response Timeout (0xc3)
+  <br>0xc5 = Shutter Response Timeout (0xc5)</span></td></tr>
+<tr>
+<td class=r title='62 = 0x3e'>62</td>
+<td>ErrorBatteryVoltage4</td>
+<td class=c>int16u</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='64 = 0x40'>64</td>
+<td>ErrorTime4</td>
+<td class=c>int32u</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td class=r title='68 = 0x44'>68</td>
+<td>ErrorShutterCount4</td>
+<td class=c>int32u</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='72 = 0x48'>72</td>
+<td>ErrorCode5</td>
+<td class=c>int8u</td>
+<td><span class=s>0x6 = Previous Shutter Error (0x06)
+  <br>0x7 = Shutter Position Error at Startup (0x07)
+  <br>0x9 = Lens Error (0x09)
+  <br>0x22 = Lens Error (0x22)
+  <br>0x23 = Lens Communication Error (0x23)
+  <br>0x30 = Shutter Position Error (0x30)
+  <br>0x31 = Shutter Movement Timeout (0x31)
+  <br>0x32 = Shutter Position Error (0x32)
+  <br>0x33 = Shutter Movement Timeout (0x33)
+  <br>0x39 = Shutter Timing Error (0x39)
+  <br>0x3c = Shutter Timing Error (0x3c)
+  <br>0x51 = Shutter Motor Timeout (0x51)
+  <br>0x52 = Shutter Motor Timeout (0x52)
+  <br>0x53 = Shutter Motor Timeout (0x53)
+  <br>0x54 = Shutter Motor Timeout (0x54)
+  <br>0x55 = Shutter Motor Timeout (0x55)
+  <br>0x56 = Shutter Motor Timeout (0x56)
+  <br>0x57 = Shutter Motor Timeout (0x57)
+  <br>0x58 = Shutter Motor Timeout (0x58)
+  <br>0x59 = Shutter Motor Timeout (0x59)
+  <br>0x5a = Shutter Motor Timeout (0x5a)
+  <br>0xa1 = Image Sensor Timeout (0xa1)
+  <br>0xa2 = Image Sensor Timeout (0xa2)
+  <br>0xa3 = Image Sensor Data Error (0xa3)
+  <br>0xa4 = Image Sensor Data Error (0xa4)
+  <br>0xa5 = Image Sensor Data Error (0xa5)
+  <br>0xa6 = Image Sensor Data Error (0xa6)
+  <br>0xa7 = Image Sensor Parameter Version Error (0xa7)
+  <br>0xc1 = Shutter Response Timeout (0xc1)
+  <br>0xc3 = Shutter Response Timeout (0xc3)
+  <br>0xc5 = Shutter Response Timeout (0xc5)</span></td></tr>
+<tr>
+<td class=r title='74 = 0x4a'>74</td>
+<td>ErrorBatteryVoltage5</td>
+<td class=c>int16u</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='76 = 0x4c'>76</td>
+<td>ErrorTime5</td>
+<td class=c>int32u</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td class=r title='80 = 0x50'>80</td>
+<td>ErrorShutterCount5</td>
+<td class=c>int32u</td>
+<td>&nbsp;</td></tr>
+</table></td></tr></table></blockquote>
+
 <h2><a name='MakerNotes0x51'>Nikon MakerNotes0x51 Tags</a></h2>
 <blockquote>
 <table class=frame><tr><td>
@@ -1965,6 +2376,81 @@ FaceDetectFrameSize)</span></span></td></tr>
 <td>--&gt; <a href='Nikon.html#NEFCompression'>Nikon NEFCompression Values</a></td></tr>
 </table></td></tr></table></blockquote>
 
+<h2><a name='DistortionInfo2'>Nikon DistortionInfo2 Tags</a></h2>
+<blockquote>
+<table class=frame><tr><td>
+<table class=inner cellspacing=1>
+<tr class=h><th>Index1</th><th>Tag Name</th>
+<th>Writable</th><th>Values / <span class=n>Notes</span></th></tr>
+<tr>
+<td class=r title='0 = 0x0'>0</td>
+<td>DistortionCorrectionVersion</td>
+<td class=c>string[4]</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='20 = 0x14'>20</td>
+<td>RadialDistortionCoefficient1</td>
+<td class=c title=' ~ = Writable only with -n'>rational64s~</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td class=r title='28 = 0x1c'>28</td>
+<td>RadialDistortionCoefficient2</td>
+<td class=c title=' ~ = Writable only with -n'>rational64s~</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='36 = 0x24'>36</td>
+<td>RadialDistortionCoefficient3</td>
+<td class=c title=' ~ = Writable only with -n'>rational64s~</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td class=r title='152 = 0x98'>152</td>
+<td>RadialDistortionCoefficient4</td>
+<td class=c title=' ~ = Writable only with -n'>rational64s~</td>
+<td>&nbsp;</td></tr>
+</table></td></tr></table></blockquote>
+
+<h2><a name='OpticalCenterShift'>Nikon OpticalCenterShift Tags</a></h2>
+<blockquote>
+<table class=frame><tr><td>
+<table class=inner cellspacing=1>
+<tr class=h><th>Index1</th><th>Tag Name</th>
+<th>Writable</th><th>Values / <span class=n>Notes</span></th></tr>
+<tr>
+<td class=r title='0 = 0x0'>0</td>
+<td>OpticalCenterShiftVersion</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='4 = 0x4'>4</td>
+<td>OpticalCenterShiftX</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td class=r title='12 = 0xc'>12</td>
+<td>OpticalCenterShiftY</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+</table></td></tr></table></blockquote>
+
+<h2><a name='DiffractionInfo'>Nikon DiffractionInfo Tags</a></h2>
+<blockquote>
+<table class=frame><tr><td>
+<table class=inner cellspacing=1>
+<tr class=h><th>Index1</th><th>Tag Name</th>
+<th>Writable</th><th>Values / <span class=n>Notes</span></th></tr>
+<tr>
+<td class=r title='0 = 0x0'>0</td>
+<td>DiffractionInfoVersion</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='4 = 0x4'>4</td>
+<td>DiffractionCompensation</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Off
+  <br>1 = On</span></td></tr>
+</table></td></tr></table></blockquote>
+
 <h2><a name='MakerNotes0x56'>Nikon MakerNotes0x56 Tags</a></h2>
 <blockquote>
 <table class=frame><tr><td>
@@ -1980,7 +2466,7 @@ FaceDetectFrameSize)</span></span></td></tr>
 <td class=r title='4 = 0x4'>4.1</td>
 <td>BurstStartSlotNumber</td>
 <td class=c>int32u</td>
-<td><span class=s>[val &gt;&gt; 29 &amp; 0x1]</span></td></tr>
+<td><span class=s>[val &gt;&gt; 29 &amp; 0x3]</span></td></tr>
 <tr>
 <td class=r title='4 = 0x4'>4.2</td>
 <td>BurstStartFolderNumber</td>
@@ -2011,10 +2497,166 @@ FaceDetectFrameSize)</span></span></td></tr>
 <td>&nbsp;</td></tr>
 <tr>
 <td class=r title='12 = 0xc'>12</td>
-<td>PixelShiftActive</td>
+<td>BurstInfoValid</td>
 <td class=c>int8u</td>
 <td><span class=s>0 = No
   <br>1 = Yes</span></td></tr>
+</table></td></tr></table></blockquote>
+
+<h2><a name='SkinSofteningInfo'>Nikon SkinSofteningInfo Tags</a></h2>
+<blockquote>
+<table class=frame><tr><td>
+<table class=inner cellspacing=1>
+<tr class=h><th>Index1</th><th>Tag Name</th>
+<th>Writable</th><th>Values / <span class=n>Notes</span></th></tr>
+<tr>
+<td class=r title='0 = 0x0'>0</td>
+<td>SkinSofteningInfoVersion</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='4 = 0x4'>4</td>
+<td>SkinSoftening</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Off
+  <br>1 = Low
+  <br>2 = Normal
+  <br>3 = High</span></td></tr>
+</table></td></tr></table></blockquote>
+
+<h2><a name='HEInfo'>Nikon HEInfo Tags</a></h2>
+<blockquote>
+<table class=frame><tr><td>
+<table class=inner cellspacing=1>
+<tr class=h><th>Index1</th><th>Tag Name</th>
+<th>Writable</th><th>Values / <span class=n>Notes</span></th></tr>
+<tr>
+<td class=r title='0 = 0x0'>0</td>
+<td>HEInfoVersion</td>
+<td class=c>string[4]</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='4 = 0x4'>4</td>
+<td>HEStripByteCount</td>
+<td class=c>int32u</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td class=r title='8 = 0x8'>8</td>
+<td>HighEfficiency</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = No
+  <br>1 = Yes</span></td></tr>
+</table></td></tr></table></blockquote>
+
+<h2><a name='PortraitImpressionInfo'>Nikon PortraitImpressionInfo Tags</a></h2>
+<blockquote>
+<table class=frame><tr><td>
+<table class=inner cellspacing=1>
+<tr class=h><th>Index1</th><th>Tag Name</th>
+<th>Writable</th><th>Values / <span class=n>Notes</span></th></tr>
+<tr>
+<td class=r title='0 = 0x0'>0</td>
+<td>PortraitImpressionInfoVersion</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='4 = 0x4'>4</td>
+<td>PortraitImpressionBalance</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Off
+  <br>1 = Mode 1
+  <br>2 = Mode 2
+  <br>3 = Mode 3</span></td></tr>
+<tr>
+<td class=r title='5 = 0x5'>5</td>
+<td>PortraitImpressionHue</td>
+<td class=c>int8u</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='7 = 0x7'>7</td>
+<td>PortraitImpressionBrightness</td>
+<td class=c>int8u</td>
+<td>&nbsp;</td></tr>
+</table></td></tr></table></blockquote>
+
+<h2><a name='FlickerInfo'>Nikon FlickerInfo Tags</a></h2>
+<blockquote>
+<table class=frame><tr><td>
+<table class=inner cellspacing=1>
+<tr class=h><th>Index1</th><th>Tag Name</th>
+<th>Writable</th><th>Values / <span class=n>Notes</span></th></tr>
+<tr>
+<td class=r title='0 = 0x0'>0</td>
+<td>FlickerInfoVersion</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='4 = 0x4'>4</td>
+<td>HighFrequencyFlickerReduction</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Off
+  <br>1 = On</span></td></tr>
+</table></td></tr></table></blockquote>
+
+<h2><a name='SubjectDetectionInfo'>Nikon SubjectDetectionInfo Tags</a></h2>
+<blockquote>
+<table class=frame><tr><td>
+<table class=inner cellspacing=1>
+<tr class=h><th>Index1</th><th>Tag Name</th>
+<th>Writable</th><th>Values / <span class=n>Notes</span></th></tr>
+<tr>
+<td class=r title='0 = 0x0'>0</td>
+<td>SubjectDetectionInfoVersion</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='4 = 0x4'>4</td>
+<td>SubjectDetectionUsed</td>
+<td class=c>int8u</td>
+<td><table class=cols><tr>
+  <td>1 = Off
+  <br>2 = Auto
+  <br>3 = People
+  <br>4 = Animals</td><td>&nbsp;&nbsp;</td>
+  <td>5 = Vehicles
+  <br>6 = Birds
+  <br>7 = Airplanes</td></tr></table>
+</td></tr>
+</table></td></tr></table></blockquote>
+
+<h2><a name='AFCustomInfo'>Nikon AFCustomInfo Tags</a></h2>
+<blockquote>
+<table class=frame><tr><td>
+<table class=inner cellspacing=1>
+<tr class=h><th>Index1</th><th>Tag Name</th>
+<th>Writable</th><th>Values / <span class=n>Notes</span></th></tr>
+<tr>
+<td class=r title='0 = 0x0'>0</td>
+<td>AFCustomInfoVersion</td>
+<td class=c>string[4]</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='4 = 0x4'>4</td>
+<td>AF-SPrioritySelection</td>
+<td class=c>int8u</td>
+<td><span class=s>1 = Release
+  <br>2 = Focus</span></td></tr>
+<tr>
+<td class=r title='5 = 0x5'>5</td>
+<td>AF-CPrioritySelection</td>
+<td class=c>int8u</td>
+<td><span class=s>1 = Release
+  <br>2 = Focus
+  <br>4 = Release + Focus</span></td></tr>
+<tr class=b>
+<td class=r title='6 = 0x6'>6</td>
+<td>BlockShotAFResponse</td>
+<td class=c>int8u</td>
+<td><span class=s>1 = 1 (Quick)
+  <br>2 = 2
+  <br>3 = 3 (Normal)
+  <br>4 = 4
+  <br>5 = 5 (Delayed)</span></td></tr>
 </table></td></tr></table></blockquote>
 
 <h2><a name='AFInfo'>Nikon AFInfo Tags</a></h2>
@@ -4245,6 +4887,11 @@ firmware 1.01b.</p>
 <td class=c>-</td>
 <td>--&gt; <a href='Nikon.html#MenuSettingsZ6III'>Nikon MenuSettingsZ6III Tags</a>
   <br>--&gt; <a href='Nikon.html#MenuSettingsZ6IIIv2'>Nikon MenuSettingsZ6IIIv2 Tags</a></td></tr>
+<tr>
+<td class=r title='148 = 0x94'>148</td>
+<td>RecordingInfoOffset</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#RecordingInfoZ6III'>Nikon RecordingInfoZ6III Tags</a></td></tr>
 </table></td></tr></table></blockquote>
 
 <h2><a name='SeqInfoZ9'>Nikon SeqInfoZ9 Tags</a></h2>
@@ -4370,7 +5017,7 @@ firmware 1.01b.</p>
 <tr class=b>
 <td class=r title='536 = 0x218'>536</td>
 <td>FocusShiftNumberShots</td>
-<td class=c>int8u</td>
+<td class=c>int32u</td>
 <td>&nbsp;</td></tr>
 <tr>
 <td class=r title='540 = 0x21c'>540</td>
@@ -4700,8 +5347,15 @@ firmware 1.01b.</p>
 <tr class=b>
 <td class=r title='908 = 0x38c'>908</td>
 <td>PixelShiftDelay</td>
-<td class=c title=' ~ = Writable only with -n'>int8u~</td>
-<td>&nbsp;</td></tr>
+<td class=c>int8u</td>
+<td><table class=cols><tr>
+  <td>0 = Off
+  <br>1 = 1 s
+  <br>2 = 2 s</td><td>&nbsp;&nbsp;</td>
+  <td>3 = 3 s
+  <br>4 = 5 s
+  <br>5 = 10 s</td></tr></table>
+</td></tr>
 <tr>
 <td class=r title='910 = 0x38e'>910</td>
 <td>PixelShiftInterval</td>
@@ -4764,6 +5418,52 @@ firmware 1.01b.</p>
   <br>8 = 24p</td></tr></table>
 </td></tr>
 <tr class=b>
+<td class=r title='1166 = 0x48e'>1166</td>
+<td>MovieFrameSize?</td>
+<td class=c>int8u</td>
+<td><span class=s>1 = 1920x1080
+  <br>2 = 3840x2160
+  <br>3 = 7680x4320
+  <br>7 = 5376x3024</span></td></tr>
+<tr>
+<td class=r title='1168 = 0x490'>1168</td>
+<td>MovieFrameRate?</td>
+<td class=c>int8u</td>
+<td><table class=cols><tr>
+  <td>0 = 240p
+  <br>1 = 200p
+  <br>2 = 120p</td><td>&nbsp;&nbsp;</td>
+  <td>3 = 100p
+  <br>4 = 60p
+  <br>5 = 50p</td><td>&nbsp;&nbsp;</td>
+  <td>6 = 30p
+  <br>7 = 25p
+  <br>8 = 24p</td></tr></table>
+</td></tr>
+<tr class=b>
+<td class=r title='1170 = 0x492'>1170</td>
+<td>MovieFrameSize?</td>
+<td class=c>int8u</td>
+<td><span class=s>1 = 1920x1080
+  <br>2 = 3840x2160
+  <br>3 = 7680x4320
+  <br>7 = 5376x3024</span></td></tr>
+<tr>
+<td class=r title='1172 = 0x494'>1172</td>
+<td>MovieFrameRate?</td>
+<td class=c>int8u</td>
+<td><table class=cols><tr>
+  <td>0 = 240p
+  <br>1 = 200p
+  <br>2 = 120p</td><td>&nbsp;&nbsp;</td>
+  <td>3 = 100p
+  <br>4 = 60p
+  <br>5 = 50p</td><td>&nbsp;&nbsp;</td>
+  <td>6 = 30p
+  <br>7 = 25p
+  <br>8 = 24p</td></tr></table>
+</td></tr>
+<tr class=b>
 <td class=r title='1255 = 0x4e7'>1255</td>
 <td>CustomSettingsZ6III</td>
 <td class=c>-</td>
@@ -4772,10 +5472,36 @@ firmware 1.01b.</p>
 <td class=r title='2300 = 0x8fc'>2300</td>
 <td>Language?</td>
 <td class=c>int8u</td>
-<td><span class=s>4 = English
+<td><table class=cols><tr>
+  <td>0 = Bulgarian
+  <br>1 = Czech
+  <br>2 = Danish
+  <br>3 = German
+  <br>4 = English
   <br>5 = Spanish
+  <br>6 = Greek
   <br>7 = French
-  <br>15 = Portuguese</span></td></tr>
+  <br>8 = Indonesian
+  <br>9 = Italian
+  <br>10 = Hungarian
+  <br>11 = Dutch
+  <br>12 = Norwegian
+  <br>13 = Polish
+  <br>15 = Portuguese (Portugal)
+  <br>16 = Russian
+  <br>17 = Romanian
+  <br>18 = Serbian
+  <br>19 = Finnish
+  <br>20 = Swedish
+  <br>22 = Turkish
+  <br>23 = Ukrainian
+  <br>24 = Arabic
+  <br>26 = Chinese (Simplified)
+  <br>27 = Chinese (Traditional)
+  <br>28 = Hindi
+  <br>29 = Japanese
+  <br>30 = Korean</td></tr></table>
+</td></tr>
 <tr class=b>
 <td class=r title='2302 = 0x8fe'>2302</td>
 <td>TimeZone</td>
@@ -4879,11 +5605,26 @@ firmware 1.01b.</p>
 <tr class=h><th>Index1</th><th>Tag Name</th>
 <th>Writable</th><th>Values / <span class=n>Notes</span></th></tr>
 <tr>
+<td class=r title='352 = 0x160'>352</td>
+<td>MenuExposureTime?</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='354 = 0x162'>354</td>
+<td>MenuFNumber?</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td class=r title='358 = 0x166'>358</td>
+<td>MenuISO?</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
 <td class=r title='360 = 0x168'>360</td>
 <td>SingleFrame</td>
 <td class=c>int8u</td>
 <td>&nbsp;</td></tr>
-<tr class=b>
+<tr>
 <td class=r title='364 = 0x16c'>364</td>
 <td>HighFrameRate</td>
 <td class=c>int8u</td>
@@ -4896,6 +5637,11 @@ firmware 1.01b.</p>
   <br>5 = C60
   <br>6 = C15</td></tr></table>
 </td></tr>
+<tr class=b>
+<td class=r title='384 = 0x180'>384</td>
+<td>MovieShutterAngle</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
 <tr>
 <td class=r title='448 = 0x1c0'>448</td>
 <td>MultipleExposureMode</td>
@@ -4948,7 +5694,7 @@ firmware 1.01b.</p>
 <tr class=b>
 <td class=r title='540 = 0x21c'>540</td>
 <td>FocusShiftNumberShots</td>
-<td class=c>int8u</td>
+<td class=c>int32u</td>
 <td>&nbsp;</td></tr>
 <tr>
 <td class=r title='544 = 0x220'>544</td>
@@ -4975,12 +5721,33 @@ firmware 1.01b.</p>
   <br>4 = 16:9
   <br>8 = 1:1</span></td></tr>
 <tr>
+<td class=r title='620 = 0x26c'>620</td>
+<td>ImageCombination</td>
+<td class=c>int16u</td>
+<td><span class=s>0 = RAW + JPEG/HEIF
+  <br>1 = RAW
+  <br>3 = JPEG/HEIF</span></td></tr>
+<tr class=b>
+<td class=r title='626 = 0x272'>626</td>
+<td>ImageSize</td>
+<td class=c>int16u</td>
+<td><span class=s>0 = Large
+  <br>1 = Medium
+  <br>2 = Small</span></td></tr>
+<tr>
+<td class=r title='630 = 0x276'>630</td>
+<td>NEFCompressionSetting</td>
+<td class=c>int16u</td>
+<td><span class=s>1 = Lossless
+  <br>3 = High Efficiency*
+  <br>4 = High Efficiency</span></td></tr>
+<tr class=b>
 <td class=r title='634 = 0x27a'>634</td>
 <td>AutoISO</td>
 <td class=c>int8u</td>
 <td><span class=s>0 = Off
   <br>1 = On</span></td></tr>
-<tr class=b>
+<tr>
 <td class=r title='636 = 0x27c'>636</td>
 <td>ISOAutoHiLimit?</td>
 <td class=c>int16u</td>
@@ -5016,13 +5783,83 @@ firmware 1.01b.</p>
   <br>33 = ISO Hi 1.0
   <br>35 = ISO Hi 1.7</td></tr></table>
 </td></tr>
+<tr class=b>
+<td class=r title='648 = 0x288'>648</td>
+<td>WhiteBalanceSetting</td>
+<td class=c>int16u</td>
+<td><table class=cols><tr>
+  <td>0 = Auto
+  <br>1 = Incandescent
+  <br>2 = Fluorescent
+  <br>3 = Direct Sunlight
+  <br>4 = Flash</td><td>&nbsp;&nbsp;</td>
+  <td>5 = Cloudy
+  <br>6 = Shade
+  <br>7 = Color Temperature
+  <br>8 = Preset Manual
+  <br>9 = Natural Light Auto</td></tr></table>
+</td></tr>
 <tr>
+<td class=r title='696 = 0x2b8'>696</td>
+<td>ColorSpaceSetting</td>
+<td class=c>int16u</td>
+<td><span class=s>0 = sRGB
+  <br>1 = Adobe RGB</span></td></tr>
+<tr class=b>
+<td class=r title='698 = 0x2ba'>698</td>
+<td>ActiveD-LightingSetting</td>
+<td class=c>int16u</td>
+<td><table class=cols><tr>
+  <td>0 = Off
+  <br>2 = Low
+  <br>3 = Normal
+  <br>4 = High</td><td>&nbsp;&nbsp;</td>
+  <td>5 = Extra High
+  <br>6 = Extra High 1
+  <br>7 = Extra High 2
+  <br>10 = Auto</td></tr></table>
+</td></tr>
+<tr>
+<td class=r title='700 = 0x2bc'>700</td>
+<td>LongExposureNR?</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Off
+  <br>1 = On</span></td></tr>
+<tr class=b>
+<td class=r title='702 = 0x2be'>702</td>
+<td>HighISONRSetting</td>
+<td class=c>int16u</td>
+<td><span class=s>0 = Off
+  <br>1 = Low
+  <br>2 = Normal
+  <br>3 = High</span></td></tr>
+<tr>
+<td class=r title='704 = 0x2c0'>704</td>
+<td>VignetteControlSetting</td>
+<td class=c>int16u</td>
+<td><span class=s>0 = Off
+  <br>1 = Low
+  <br>2 = Normal
+  <br>3 = High</span></td></tr>
+<tr class=b>
 <td class=r title='706 = 0x2c2'>706</td>
 <td>DiffractionCompensation</td>
 <td class=c>int8u</td>
 <td><span class=s>0 = Off
   <br>1 = On</span></td></tr>
+<tr>
+<td class=r title='707 = 0x2c3'>707</td>
+<td>AutoDistortionControl</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Off
+  <br>1 = On</span></td></tr>
 <tr class=b>
+<td class=r title='708 = 0x2c4'>708</td>
+<td>FlickerReductionShooting</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Off
+  <br>1 = On</span></td></tr>
+<tr>
 <td class=r title='710 = 0x2c6'>710</td>
 <td>NikonMeteringMode</td>
 <td class=c>int8u</td>
@@ -5030,7 +5867,7 @@ firmware 1.01b.</p>
   <br>1 = Center
   <br>2 = Spot
   <br>3 = Highlight</span></td></tr>
-<tr>
+<tr class=b>
 <td class=r title='712 = 0x2c8'>712</td>
 <td>FlashControlMode</td>
 <td class=c>int8u</td>
@@ -5039,7 +5876,7 @@ firmware 1.01b.</p>
   <br>2 = GN (distance priority)
   <br>3 = Manual
   <br>4 = Repeating Flash</span></td></tr>
-<tr class=b>
+<tr>
 <td class=r title='718 = 0x2ce'>718</td>
 <td>FlashGNDistance?</td>
 <td class=c>no</td>
@@ -5083,12 +5920,12 @@ firmware 1.01b.</p>
   <br>36 = 20.0 m
   <br>255 = n/a</td></tr></table>
 </td></tr>
-<tr>
+<tr class=b>
 <td class=r title='722 = 0x2d2'>722</td>
 <td>FlashOutput?</td>
 <td class=c>int8u</td>
 <td>&nbsp;</td></tr>
-<tr class=b>
+<tr>
 <td class=r title='730 = 0x2da'>730</td>
 <td>FlashWirelessOption?</td>
 <td class=c>int8u</td>
@@ -5096,14 +5933,14 @@ firmware 1.01b.</p>
   <br>1 = Optical AWL
   <br>2 = Optical/Radio AWL
   <br>3 = Radio AWL</span></td></tr>
-<tr>
+<tr class=b>
 <td class=r title='732 = 0x2dc'>732</td>
 <td>FlashRemoteControl?</td>
 <td class=c>int8u</td>
 <td><span class=s>0 = Group
   <br>1 = Quick Wireless
   <br>2 = Remote Repeating</span></td></tr>
-<tr class=b>
+<tr>
 <td class=r title='736 = 0x2e0'>736</td>
 <td>FlashMasterControlMode</td>
 <td class=c>int8u</td>
@@ -5111,25 +5948,37 @@ firmware 1.01b.</p>
   <br>1 = Manual
   <br>2 = Auto
   <br>3 = Off</span></td></tr>
-<tr>
+<tr class=b>
 <td class=r title='738 = 0x2e2'>738</td>
 <td>FlashMasterCompensation?</td>
 <td class=c>int8s</td>
 <td>&nbsp;</td></tr>
-<tr class=b>
+<tr>
 <td class=r title='742 = 0x2e6'>742</td>
 <td>FlashMasterOutput?</td>
 <td class=c>int8u</td>
 <td>&nbsp;</td></tr>
-<tr>
-<td class=r title='822 = 0x336'>822</td>
-<td>VRMode</td>
-<td class=c>int8u</td>
-<td><span class=s>0 = Off
-  <br>1 = Normal
-  <br>2 = Sport</span></td></tr>
 <tr class=b>
-<td class=r title='832 = 0x340'>832</td>
+<td class=r title='814 = 0x32e'>814</td>
+<td>FlashModeSetting?</td>
+<td class=c>int16u</td>
+<td><table class=cols><tr>
+  <td>0 = Fill Flash
+  <br>1 = Red-eye Reduction
+  <br>2 = Slow Sync + Red-eye</td><td>&nbsp;&nbsp;</td>
+  <td>3 = Slow Sync
+  <br>4 = Rear-curtain Sync
+  <br>6 = Off</td></tr></table>
+</td></tr>
+<tr>
+<td class=r title='818 = 0x332'>818</td>
+<td>FocusModeSetting</td>
+<td class=c>int16u</td>
+<td><span class=s>0 = Manual
+  <br>1 = AF-S
+  <br>2 = AF-C</span></td></tr>
+<tr class=b>
+<td class=r title='820 = 0x334'>820</td>
 <td>AFAreaMode</td>
 <td class=c>int8u</td>
 <td><table class=cols><tr>
@@ -5145,6 +5994,90 @@ firmware 1.01b.</p>
   <br>13 = Wide (C2)</td></tr></table>
 </td></tr>
 <tr>
+<td class=r title='822 = 0x336'>822</td>
+<td>VRMode</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Off
+  <br>1 = Normal
+  <br>2 = Sport</span></td></tr>
+<tr class=b>
+<td class=r title='826 = 0x33a'>826</td>
+<td>BracketSet</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = AE/Flash
+  <br>1 = AE
+  <br>2 = Flash
+  <br>3 = White Balance
+  <br>4 = Active-D Lighting</span></td></tr>
+<tr>
+<td class=r title='828 = 0x33c'>828</td>
+<td>BracketProgram</td>
+<td class=c>int8u</td>
+<td><span class=s><span class=n>(AE and/or Flash Bracketing)</span></span><table class=cols><tr>
+  <td>0 = Disabled
+  <br>2 = 2F
+  <br>3 = 3F
+  <br>4 = 4F</td><td>&nbsp;&nbsp;</td>
+  <td>5 = 5F
+  <br>7 = 7F
+  <br>9 = 9F</td></tr></table>
+</td></tr>
+<tr class=b>
+<td class=r title='830 = 0x33e'>830</td>
+<td>BracketIncrement</td>
+<td class=c>int8u</td>
+<td><span class=s><span class=n>(AE and/or Flash Bracketing)</span></span><table class=cols><tr>
+  <td>0 = 0.3
+  <br>1 = 0.5
+  <br>2 = 0.7</td><td>&nbsp;&nbsp;</td>
+  <td>3 = 1.0
+  <br>4 = 2.0
+  <br>5 = 3.0</td><td>&nbsp;&nbsp;</td>
+  <td>6 = 1.3
+  <br>7 = 1.5
+  <br>8 = 1.7</td><td>&nbsp;&nbsp;</td>
+  <td>9 = 2.3
+  <br>10 = 2.5
+  <br>11 = 2.7</td></tr></table>
+</td></tr>
+<tr>
+<td class=r title='840 = 0x348'>840</td>
+<td>HDR</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Off
+  <br>1 = On
+  <br>2 = On (Series)</span></td></tr>
+<tr class=b>
+<td class=r title='842 = 0x34a'>842</td>
+<td>HDRSaveIndividualRAW?</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Off
+  <br>1 = On</span></td></tr>
+<tr>
+<td class=r title='846 = 0x34e'>846</td>
+<td>SecondarySlotFunction</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Overflow
+  <br>1 = Backup
+  <br>2 = NEF Primary + JPG Secondary
+  <br>3 = JPG Primary + JPG Secondary</span></td></tr>
+<tr class=b>
+<td class=r title='852 = 0x354'>852</td>
+<td>HDRLevel</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Auto
+  <br>1 = Extra High
+  <br>2 = High
+  <br>3 = Normal
+  <br>4 = Low</span></td></tr>
+<tr>
+<td class=r title='856 = 0x358'>856</td>
+<td>Slot2JpgSize?</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Large (6048x4032)
+  <br>1 = Medium (4528x3024)
+  <br>2 = Small (3024x2016)</span></td></tr>
+<tr class=b>
 <td class=r title='866 = 0x362'>866</td>
 <td>SubjectDetection</td>
 <td class=c>int8u</td>
@@ -5158,6 +6091,84 @@ firmware 1.01b.</p>
   <br>6 = Airplanes
   <br>7 = Faces</td></tr></table>
 </td></tr>
+<tr>
+<td class=r title='868 = 0x364'>868</td>
+<td>DynamicAFAreaSize</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Small
+  <br>1 = Medium
+  <br>2 = Large</span></td></tr>
+<tr class=b>
+<td class=r title='872 = 0x368'>872</td>
+<td>ToneMap?</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = SDR
+  <br>1 = HLG</span></td></tr>
+<tr>
+<td class=r title='876 = 0x36c'>876</td>
+<td>PortraitImpressionBalance</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Off
+  <br>1 = Mode 1
+  <br>2 = Mode 2
+  <br>3 = Mode 3</span></td></tr>
+<tr class=b>
+<td class=r title='890 = 0x37a'>890</td>
+<td>HighFrequencyFlickerReduction?</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Off
+  <br>1 = On</span></td></tr>
+<tr>
+<td class=r title='892 = 0x37c'>892</td>
+<td>PixelShiftShooting</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Off
+  <br>1 = On
+  <br>2 = On (Series)</span></td></tr>
+<tr class=b>
+<td class=r title='894 = 0x37e'>894</td>
+<td>PixelShiftNumberShots</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = 4
+  <br>1 = 8
+  <br>2 = 16
+  <br>3 = 32</span></td></tr>
+<tr>
+<td class=r title='896 = 0x380'>896</td>
+<td>PixelShiftDelay</td>
+<td class=c>int8u</td>
+<td><table class=cols><tr>
+  <td>0 = Off
+  <br>1 = 1 s
+  <br>2 = 2 s</td><td>&nbsp;&nbsp;</td>
+  <td>3 = 3 s
+  <br>4 = 5 s
+  <br>5 = 10 s</td></tr></table>
+</td></tr>
+<tr class=b>
+<td class=r title='898 = 0x382'>898</td>
+<td>PixelShiftInterval</td>
+<td class=c title=' ~ = Writable only with -n'>int8u~</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td class=r title='899 = 0x383'>899</td>
+<td>PixelShiftElectronicShutter?</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Off
+  <br>1 = On</span></td></tr>
+<tr class=b>
+<td class=r title='904 = 0x388'>904</td>
+<td>AutoCaptureUserPreset?</td>
+<td class=c title=' ~ = Writable only with -n'>int16u~</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td class=r title='910 = 0x38e'>910</td>
+<td>SubjectDetectionAreaMF</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Off
+  <br>1 = All
+  <br>2 = Wide (L)
+  <br>3 = Wide (S)</span></td></tr>
 <tr class=b>
 <td class=r title='912 = 0x390'>912</td>
 <td>LinkVRToFocusPoint?</td>
@@ -5165,24 +6176,292 @@ firmware 1.01b.</p>
 <td><span class=s>0 = Off
   <br>1 = On</span></td></tr>
 <tr>
+<td class=r title='914 = 0x392'>914</td>
+<td>DXImageSize?</td>
+<td class=c>int16u</td>
+<td><span class=s>0 = Large
+  <br>1 = Medium
+  <br>2 = Small</span></td></tr>
+<tr class=b>
+<td class=r title='916 = 0x394'>916</td>
+<td>EnableDXImageSizes?</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Off
+  <br>1 = On</span></td></tr>
+<tr>
+<td class=r title='952 = 0x3b8'>952</td>
+<td>MovieImageArea</td>
+<td class=c>int16u</td>
+<td><span class=s>4 = FX
+  <br>5 = DX</span></td></tr>
+<tr class=b>
+<td class=r title='958 = 0x3be'>958</td>
+<td>MovieSlowMotion?</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Off
+  <br>1 = On (4x)
+  <br>2 = On (5x)</span></td></tr>
+<tr>
+<td class=r title='962 = 0x3c2'>962</td>
+<td>MovieType</td>
+<td class=c>int8u</td>
+<td><table class=cols><tr>
+  <td>1 = H.264 8-bit (MP4)
+  <br>2 = H.265 8-bit (MOV)
+  <br>3 = H.265 10-bit (MOV)
+  <br>4 = ProRes 422 HQ 10-bit (MOV)
+  <br>5 = ProRes RAW HQ 12-bit (MOV)
+  <br>6 = NRAW 12-bit (NEV)</td></tr></table>
+</td></tr>
+<tr class=b>
+<td class=r title='964 = 0x3c4'>964</td>
+<td>MovieISOAutoMax?</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td class=r title='966 = 0x3c6'>966</td>
+<td>MovieAutoISO?</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Off
+  <br>1 = On</span></td></tr>
+<tr class=b>
+<td class=r title='968 = 0x3c8'>968</td>
+<td>MovieISO?</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td class=r title='1022 = 0x3fe'>1022</td>
+<td>MovieHighISONR?</td>
+<td class=c>int16u</td>
+<td><span class=s>0 = Off
+  <br>1 = Low
+  <br>2 = Normal
+  <br>3 = High</span></td></tr>
+<tr class=b>
+<td class=r title='1032 = 0x408'>1032</td>
+<td>MovieFocusMode</td>
+<td class=c>int16u</td>
+<td><span class=s>0 = Manual
+  <br>1 = AF-S
+  <br>2 = AF-C
+  <br>4 = AF-F</span></td></tr>
+<tr>
+<td class=r title='1034 = 0x40a'>1034</td>
+<td>MovieAFAreaMode</td>
+<td class=c>int16u</td>
+<td><table class=cols><tr>
+  <td>0 = Pinpoint
+  <br>1 = Single
+  <br>2 = Dynamic
+  <br>3 = Wide (S)
+  <br>4 = Wide (L)</td><td>&nbsp;&nbsp;</td>
+  <td>5 = 3D
+  <br>6 = Auto
+  <br>11 = Subject Tracking
+  <br>12 = Wide (C1)
+  <br>13 = Wide (C2)</td></tr></table>
+</td></tr>
+<tr class=b>
+<td class=r title='1042 = 0x412'>1042</td>
+<td>MovieMicrophone</td>
+<td class=c>int16u</td>
+<td><span class=s>0 = Off
+  <br>1 = Auto
+  <br>2 = Manual</span></td></tr>
+<tr>
+<td class=r title='1046 = 0x416'>1046</td>
+<td>MovieAttenuator?</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Off
+  <br>1 = On</span></td></tr>
+<tr class=b>
+<td class=r title='1054 = 0x41e'>1054</td>
+<td>MovieTimecode?</td>
+<td class=c>int16u</td>
+<td><span class=s>0 = On
+  <br>1 = On (with HDMI output)
+  <br>2 = Off</span></td></tr>
+<tr>
+<td class=r title='1056 = 0x420'>1056</td>
+<td>MovieTimecodeCountUp?</td>
+<td class=c>int16u</td>
+<td><span class=s>0 = Record Run
+  <br>1 = Free Run</span></td></tr>
+<tr class=b>
+<td class=r title='1060 = 0x424'>1060</td>
+<td>MovieTimecodeDropFrame?</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Off
+  <br>1 = On</span></td></tr>
+<tr>
+<td class=r title='1062 = 0x426'>1062</td>
+<td>MovieDestination?</td>
+<td class=c>int16u</td>
+<td><span class=s>0 = CFexpress/XQD Slot
+  <br>1 = SD Slot</span></td></tr>
+<tr class=b>
+<td class=r title='1072 = 0x430'>1072</td>
+<td>MovieToneModeH265</td>
+<td class=c>int16u</td>
+<td><span class=s>0 = SDR
+  <br>1 = HLG
+  <br>2 = N-Log</span></td></tr>
+<tr>
+<td class=r title='1074 = 0x432'>1074</td>
+<td>MovieFrameSize?</td>
+<td class=c>int8u</td>
+<td><span class=s>1 = 1920x1080
+  <br>2 = 3840x2160
+  <br>3 = 7680x4320
+  <br>7 = 5376x3024</span></td></tr>
+<tr class=b>
+<td class=r title='1076 = 0x434'>1076</td>
+<td>MovieFrameRate?</td>
+<td class=c>int8u</td>
+<td><table class=cols><tr>
+  <td>0 = 240p
+  <br>1 = 200p
+  <br>2 = 120p</td><td>&nbsp;&nbsp;</td>
+  <td>3 = 100p
+  <br>4 = 60p
+  <br>5 = 50p</td><td>&nbsp;&nbsp;</td>
+  <td>6 = 30p
+  <br>7 = 25p
+  <br>8 = 24p</td></tr></table>
+</td></tr>
+<tr>
+<td class=r title='1078 = 0x436'>1078</td>
+<td>MovieFrameSize?</td>
+<td class=c>int8u</td>
+<td><span class=s>1 = 1920x1080
+  <br>2 = 3840x2160
+  <br>3 = 7680x4320
+  <br>7 = 5376x3024</span></td></tr>
+<tr class=b>
+<td class=r title='1080 = 0x438'>1080</td>
+<td>MovieFrameRate?</td>
+<td class=c>int8u</td>
+<td><table class=cols><tr>
+  <td>0 = 240p
+  <br>1 = 200p
+  <br>2 = 120p</td><td>&nbsp;&nbsp;</td>
+  <td>3 = 100p
+  <br>4 = 60p
+  <br>5 = 50p</td><td>&nbsp;&nbsp;</td>
+  <td>6 = 30p
+  <br>7 = 25p
+  <br>8 = 24p</td></tr></table>
+</td></tr>
+<tr>
+<td class=r title='1082 = 0x43a'>1082</td>
+<td>MovieFrameSize?</td>
+<td class=c>int8u</td>
+<td><span class=s>1 = 1920x1080
+  <br>2 = 3840x2160
+  <br>3 = 7680x4320
+  <br>7 = 5376x3024</span></td></tr>
+<tr class=b>
+<td class=r title='1084 = 0x43c'>1084</td>
+<td>MovieFrameRate?</td>
+<td class=c>int8u</td>
+<td><table class=cols><tr>
+  <td>0 = 240p
+  <br>1 = 200p
+  <br>2 = 120p</td><td>&nbsp;&nbsp;</td>
+  <td>3 = 100p
+  <br>4 = 60p
+  <br>5 = 50p</td><td>&nbsp;&nbsp;</td>
+  <td>6 = 30p
+  <br>7 = 25p
+  <br>8 = 24p</td></tr></table>
+</td></tr>
+<tr>
+<td class=r title='1088 = 0x440'>1088</td>
+<td>MovieSubjectDetection</td>
+<td class=c>int16u</td>
+<td><table class=cols><tr>
+  <td>0 = Off
+  <br>1 = Auto
+  <br>2 = People
+  <br>3 = Animals</td><td>&nbsp;&nbsp;</td>
+  <td>4 = Vehicles
+  <br>5 = Birds
+  <br>6 = Airplanes
+  <br>7 = Faces</td></tr></table>
+</td></tr>
+<tr class=b>
+<td class=r title='1094 = 0x446'>1094</td>
+<td>MoviePortraitImpressionBalance?</td>
+<td class=c>int16u</td>
+<td><span class=s>0 = Off
+  <br>1 = Mode 1
+  <br>2 = Mode 2
+  <br>3 = Mode 3</span></td></tr>
+<tr>
+<td class=r title='1110 = 0x456'>1110</td>
+<td>MovieSubjectDetectionAreaMF?</td>
+<td class=c>int16u</td>
+<td><span class=s>0 = Off
+  <br>1 = All
+  <br>2 = Wide (L)
+  <br>3 = Wide (S)</span></td></tr>
+<tr class=b>
+<td class=r title='1112 = 0x458'>1112</td>
+<td>MovieExternalAudioInput?</td>
+<td class=c>int16u</td>
+<td><span class=s>1 = External Microphone
+  <br>2 = Line</span></td></tr>
+<tr>
+<td class=r title='1114 = 0x45a'>1114</td>
+<td>MovieDigitalFlickerReduction?</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Off
+  <br>1 = On</span></td></tr>
+<tr class=b>
 <td class=r title='1167 = 0x48f'>1167</td>
 <td>CustomSettingsZ6III</td>
 <td class=c>-</td>
 <td>--&gt; <a href='NikonCustom.html#SettingsZ6III'>NikonCustom SettingsZ6III Tags</a></td></tr>
-<tr class=b>
+<tr>
 <td class=r title='2212 = 0x8a4'>2212</td>
 <td>Language?</td>
 <td class=c>int8u</td>
-<td><span class=s>4 = English
+<td><table class=cols><tr>
+  <td>0 = Bulgarian
+  <br>1 = Czech
+  <br>2 = Danish
+  <br>3 = German
+  <br>4 = English
   <br>5 = Spanish
+  <br>6 = Greek
   <br>7 = French
-  <br>15 = Portuguese</span></td></tr>
-<tr>
+  <br>8 = Indonesian
+  <br>9 = Italian
+  <br>10 = Hungarian
+  <br>11 = Dutch
+  <br>12 = Norwegian
+  <br>13 = Polish
+  <br>15 = Portuguese (Portugal)
+  <br>16 = Russian
+  <br>17 = Romanian
+  <br>18 = Serbian
+  <br>19 = Finnish
+  <br>20 = Swedish
+  <br>22 = Turkish
+  <br>23 = Ukrainian
+  <br>24 = Arabic
+  <br>26 = Chinese (Simplified)
+  <br>27 = Chinese (Traditional)
+  <br>28 = Hindi
+  <br>29 = Japanese
+  <br>30 = Korean</td></tr></table>
+</td></tr>
+<tr class=b>
 <td class=r title='2214 = 0x8a6'>2214</td>
 <td>TimeZone</td>
 <td class=c>int8u</td>
 <td>--&gt; <a href='Nikon.html#TimeZone'>Nikon TimeZone Values</a></td></tr>
-<tr class=b>
+<tr>
 <td class=r title='2220 = 0x8ac'>2220</td>
 <td>MonitorBrightness?</td>
 <td class=c>int8u</td>
@@ -5203,6 +6482,113 @@ firmware 1.01b.</p>
   <br>16 = Lo2
   <br>17 = Lo1</td></tr></table>
 </td></tr>
+<tr class=b>
+<td class=r title='2438 = 0x986'>2438</td>
+<td>EmptySlotRelease?</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Disable Release
+  <br>1 = Enable Release</span></td></tr>
+<tr>
+<td class=r title='2444 = 0x98c'>2444</td>
+<td>EnergySavingMode?</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Off
+  <br>1 = On</span></td></tr>
+<tr class=b>
+<td class=r title='2470 = 0x9a6'>2470</td>
+<td>USBPowerDelivery?</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Off
+  <br>1 = On</span></td></tr>
+<tr>
+<td class=r title='2474 = 0x9aa'>2474</td>
+<td>SaveFocusPosition?</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Off
+  <br>1 = On</span></td></tr>
+<tr class=b>
+<td class=r title='2481 = 0x9b1'>2481</td>
+<td>SilentPhotography?</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Off
+  <br>1 = On</span></td></tr>
+<tr>
+<td class=r title='2490 = 0x9ba'>2490</td>
+<td>AirplaneMode?</td>
+<td class=c>int8u</td>
+<td><span class=s>0 = Off
+  <br>1 = On</span></td></tr>
+</table></td></tr></table></blockquote>
+
+<h2><a name='RecordingInfoZ6III'>Nikon RecordingInfoZ6III Tags</a></h2>
+<p>Recording statistics found in videos from the Z6III (firmware 2.00 and
+later).</p>
+<blockquote>
+<table class=frame><tr><td>
+<table class=inner cellspacing=1>
+<tr class=h><th>Index4</th><th>Tag Name</th>
+<th>Writable</th><th>Values / <span class=n>Notes</span></th></tr>
+<tr>
+<td class=r title='0 = 0x0'>0</td>
+<td>RecordingInfoVersion?</td>
+<td class=c>int32u</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='2 = 0x2'>2</td>
+<td>RecordingEndReason?</td>
+<td class=c>int32u</td>
+<td><span class=s>0 = Normal
+  <br>2 = Error</span></td></tr>
+<tr>
+<td class=r title='4 = 0x4'>4</td>
+<td>Temperature2Start</td>
+<td class=c>int32u</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='6 = 0x6'>6</td>
+<td>Temperature2End</td>
+<td class=c>int32u</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td class=r title='8 = 0x8'>8</td>
+<td>Temperature3Start?</td>
+<td class=c>int32u</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='10 = 0xa'>10</td>
+<td>Temperature3End?</td>
+<td class=c>int32u</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td class=r title='16 = 0x10'>16</td>
+<td>CardWriteSpeedMax</td>
+<td class=c>int32u</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='17 = 0x11'>17</td>
+<td>CardWriteSpeedMin</td>
+<td class=c>int32u</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td class=r title='18 = 0x12'>18</td>
+<td>CardWriteSpeedAverage</td>
+<td class=c>int32u</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='20 = 0x14'>20</td>
+<td>CardWriteSpeedLast20?</td>
+<td class=c>int32u[20]</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td class=r title='40 = 0x28'>40</td>
+<td>CardWriteSpeedNextSlot?</td>
+<td class=c>int32u</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='42 = 0x2a'>42</td>
+<td>RecordingEventFlags?</td>
+<td class=c>int32u</td>
+<td>&nbsp;</td></tr>
 </table></td></tr></table></blockquote>
 
 <h2><a name='ShotInfoZ7II'>Nikon ShotInfoZ7II Tags</a></h2>
@@ -5889,10 +7275,36 @@ firmware 1.01b.</p>
 <td class=r title='1698 = 0x6a2'>1698</td>
 <td>Language?</td>
 <td class=c>int8u</td>
-<td><span class=s>4 = English
+<td><table class=cols><tr>
+  <td>0 = Bulgarian
+  <br>1 = Czech
+  <br>2 = Danish
+  <br>3 = German
+  <br>4 = English
   <br>5 = Spanish
+  <br>6 = Greek
   <br>7 = French
-  <br>15 = Portuguese</span></td></tr>
+  <br>8 = Indonesian
+  <br>9 = Italian
+  <br>10 = Hungarian
+  <br>11 = Dutch
+  <br>12 = Norwegian
+  <br>13 = Polish
+  <br>15 = Portuguese (Portugal)
+  <br>16 = Russian
+  <br>17 = Romanian
+  <br>18 = Serbian
+  <br>19 = Finnish
+  <br>20 = Swedish
+  <br>22 = Turkish
+  <br>23 = Ukrainian
+  <br>24 = Arabic
+  <br>26 = Chinese (Simplified)
+  <br>27 = Chinese (Traditional)
+  <br>28 = Hindi
+  <br>29 = Japanese
+  <br>30 = Korean</td></tr></table>
+</td></tr>
 <tr class=b>
 <td class=r title='1712 = 0x6b0'>1712</td>
 <td>AFFineTune?</td>
@@ -6738,10 +8150,36 @@ firmware 1.01b.</p>
 <td class=r title='1698 = 0x6a2'>1698</td>
 <td>Language?</td>
 <td class=c>int8u</td>
-<td><span class=s>4 = English
+<td><table class=cols><tr>
+  <td>0 = Bulgarian
+  <br>1 = Czech
+  <br>2 = Danish
+  <br>3 = German
+  <br>4 = English
   <br>5 = Spanish
+  <br>6 = Greek
   <br>7 = French
-  <br>15 = Portuguese</span></td></tr>
+  <br>8 = Indonesian
+  <br>9 = Italian
+  <br>10 = Hungarian
+  <br>11 = Dutch
+  <br>12 = Norwegian
+  <br>13 = Polish
+  <br>15 = Portuguese (Portugal)
+  <br>16 = Russian
+  <br>17 = Romanian
+  <br>18 = Serbian
+  <br>19 = Finnish
+  <br>20 = Swedish
+  <br>22 = Turkish
+  <br>23 = Ukrainian
+  <br>24 = Arabic
+  <br>26 = Chinese (Simplified)
+  <br>27 = Chinese (Traditional)
+  <br>28 = Hindi
+  <br>29 = Japanese
+  <br>30 = Korean</td></tr></table>
+</td></tr>
 <tr class=b>
 <td class=r title='1700 = 0x6a4'>1700</td>
 <td>TimeZone</td>
@@ -7855,10 +9293,36 @@ firmware 1.01b.</p>
 <td class=r title='1426 = 0x592'>1426</td>
 <td>Language?</td>
 <td class=c>int8u</td>
-<td><span class=s>4 = English
+<td><table class=cols><tr>
+  <td>0 = Bulgarian
+  <br>1 = Czech
+  <br>2 = Danish
+  <br>3 = German
+  <br>4 = English
   <br>5 = Spanish
+  <br>6 = Greek
   <br>7 = French
-  <br>15 = Portuguese</span></td></tr>
+  <br>8 = Indonesian
+  <br>9 = Italian
+  <br>10 = Hungarian
+  <br>11 = Dutch
+  <br>12 = Norwegian
+  <br>13 = Polish
+  <br>15 = Portuguese (Portugal)
+  <br>16 = Russian
+  <br>17 = Romanian
+  <br>18 = Serbian
+  <br>19 = Finnish
+  <br>20 = Swedish
+  <br>22 = Turkish
+  <br>23 = Ukrainian
+  <br>24 = Arabic
+  <br>26 = Chinese (Simplified)
+  <br>27 = Chinese (Traditional)
+  <br>28 = Hindi
+  <br>29 = Japanese
+  <br>30 = Korean</td></tr></table>
+</td></tr>
 <tr class=b>
 <td class=r title='1428 = 0x594'>1428</td>
 <td>TimeZone</td>
@@ -8478,10 +9942,36 @@ firmware 1.01b.</p>
 <td class=r title='1474 = 0x5c2'>1474</td>
 <td>Language?</td>
 <td class=c>int8u</td>
-<td><span class=s>4 = English
+<td><table class=cols><tr>
+  <td>0 = Bulgarian
+  <br>1 = Czech
+  <br>2 = Danish
+  <br>3 = German
+  <br>4 = English
   <br>5 = Spanish
+  <br>6 = Greek
   <br>7 = French
-  <br>15 = Portuguese</span></td></tr>
+  <br>8 = Indonesian
+  <br>9 = Italian
+  <br>10 = Hungarian
+  <br>11 = Dutch
+  <br>12 = Norwegian
+  <br>13 = Polish
+  <br>15 = Portuguese (Portugal)
+  <br>16 = Russian
+  <br>17 = Romanian
+  <br>18 = Serbian
+  <br>19 = Finnish
+  <br>20 = Swedish
+  <br>22 = Turkish
+  <br>23 = Ukrainian
+  <br>24 = Arabic
+  <br>26 = Chinese (Simplified)
+  <br>27 = Chinese (Traditional)
+  <br>28 = Hindi
+  <br>29 = Japanese
+  <br>30 = Korean</td></tr></table>
+</td></tr>
 <tr>
 <td class=r title='1476 = 0x5c4'>1476</td>
 <td>TimeZone</td>
@@ -9162,10 +10652,36 @@ firmware 1.01b.</p>
 <td class=r title='1498 = 0x5da'>1498</td>
 <td>Language?</td>
 <td class=c>int8u</td>
-<td><span class=s>4 = English
+<td><table class=cols><tr>
+  <td>0 = Bulgarian
+  <br>1 = Czech
+  <br>2 = Danish
+  <br>3 = German
+  <br>4 = English
   <br>5 = Spanish
+  <br>6 = Greek
   <br>7 = French
-  <br>15 = Portuguese</span></td></tr>
+  <br>8 = Indonesian
+  <br>9 = Italian
+  <br>10 = Hungarian
+  <br>11 = Dutch
+  <br>12 = Norwegian
+  <br>13 = Polish
+  <br>15 = Portuguese (Portugal)
+  <br>16 = Russian
+  <br>17 = Romanian
+  <br>18 = Serbian
+  <br>19 = Finnish
+  <br>20 = Swedish
+  <br>22 = Turkish
+  <br>23 = Ukrainian
+  <br>24 = Arabic
+  <br>26 = Chinese (Simplified)
+  <br>27 = Chinese (Traditional)
+  <br>28 = Hindi
+  <br>29 = Japanese
+  <br>30 = Korean</td></tr></table>
+</td></tr>
 <tr class=b>
 <td class=r title='1500 = 0x5dc'>1500</td>
 <td>TimeZone</td>
@@ -11188,6 +12704,7 @@ D5200, D7000.</p>
 <td class=c>int32u</td>
 <td><span class=s>0 = Off
   <br>1 = Multiple Exposure
+  <br>2 = Image Overlay
   <br>3 = HDR</span></td></tr>
 <tr>
 <td class=r title='2 = 0x2'>2</td>
@@ -12636,6 +14153,24 @@ Z8, Z9, Z50_2 and Z5_2.</p>
   <br>1 = On</span></td></tr>
 </table></td></tr></table></blockquote>
 
+<h2><a name='NativeISOInfo'>Nikon NativeISOInfo Tags</a></h2>
+<blockquote>
+<table class=frame><tr><td>
+<table class=inner cellspacing=1>
+<tr class=h><th>Index1</th><th>Tag Name</th>
+<th>Writable</th><th>Values / <span class=n>Notes</span></th></tr>
+<tr>
+<td class=r title='0 = 0x0'>0</td>
+<td>NativeISOMin</td>
+<td class=c>int8u</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td class=r title='4 = 0x4'>4</td>
+<td>NativeISOMax</td>
+<td class=c>int8u</td>
+<td>&nbsp;</td></tr>
+</table></td></tr></table></blockquote>
+
 <h2><a name='BarometerInfo'>Nikon BarometerInfo Tags</a></h2>
 <blockquote>
 <table class=frame><tr><td>
@@ -12872,6 +14407,11 @@ cameras such as the Z6 and Z7, and NRW images from some Coolpix cameras.</p>
 <td>OpticalCenterShift</td>
 <td class=c>-</td>
 <td>--&gt; <a href='Nikon.html#OpticalCenterShift'>Nikon OpticalCenterShift Tags</a></td></tr>
+<tr>
+<td title='0x0012 = 18'>0x0012</td>
+<td>CameraToXYZInfo</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#CameraToXYZInfo'>Nikon CameraToXYZInfo Tags</a></td></tr>
 </table></td></tr></table></blockquote>
 
 <h2><a name='DistortionInfo'>Nikon DistortionInfo Tags</a></h2>
@@ -12996,7 +14536,7 @@ cameras such as the Z6 and Z7, and NRW images from some Coolpix cameras.</p>
 <td>&nbsp;</td></tr>
 </table></td></tr></table></blockquote>
 
-<h2><a name='OpticalCenterShift'>Nikon OpticalCenterShift Tags</a></h2>
+<h2><a name='CameraToXYZInfo'>Nikon CameraToXYZInfo Tags</a></h2>
 <blockquote>
 <table class=frame><tr><td>
 <table class=inner cellspacing=1>
@@ -13004,18 +14544,13 @@ cameras such as the Z6 and Z7, and NRW images from some Coolpix cameras.</p>
 <th>Writable</th><th>Values / <span class=n>Notes</span></th></tr>
 <tr>
 <td class=r title='0 = 0x0'>0</td>
-<td>OpticalCenterShiftVersion</td>
+<td>CameraToXYZVersion</td>
 <td class=c>string[4]</td>
 <td>&nbsp;</td></tr>
 <tr class=b>
 <td class=r title='4 = 0x4'>4</td>
-<td>OpticalCenterShiftX</td>
-<td class=c title=' ~ = Writable only with -n'>rational64s~</td>
-<td>&nbsp;</td></tr>
-<tr>
-<td class=r title='12 = 0xc'>12</td>
-<td>OpticalCenterShiftY</td>
-<td class=c title=' ~ = Writable only with -n'>rational64s~</td>
+<td>CameraToXYZMatrix</td>
+<td class=c>rational64s[9]</td>
 <td>&nbsp;</td></tr>
 </table></td></tr></table></blockquote>
 
@@ -13309,10 +14844,24 @@ videos from some Nikon cameras.</p>
 <td class=c>no</td>
 <td>&nbsp;</td></tr>
 <tr class=b>
+<td title='0x0017 = 23'>0x0017</td>
+<td>CaptureFrameRate</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr>
 <td title='0x0019 = 25'>0x0019</td>
 <td>TimeZone</td>
 <td class=c>no</td>
 <td>&nbsp;</td></tr>
+<tr class=b>
+<td title='0x0021 = 33'>0x0021</td>
+<td>VideoCodec</td>
+<td class=c>no</td>
+<td><span class=s>2 = H.264
+  <br>3 = H.265
+  <br>17 = ProRes 422
+  <br>33 = ProRes RAW
+  <br>49 = N-RAW</span></td></tr>
 <tr>
 <td title='0x0022 = 34'>0x0022</td>
 <td>FrameWidth</td>
@@ -13323,6 +14872,33 @@ videos from some Nikon cameras.</p>
 <td>FrameHeight</td>
 <td class=c>no</td>
 <td>&nbsp;</td></tr>
+<tr>
+<td title='0x0024 = 36'>0x0024</td>
+<td>VideoQuality</td>
+<td class=c>no</td>
+<td><span class=s>0 = n/a
+  <br>1 = High
+  <br>2 = Normal</span></td></tr>
+<tr class=b>
+<td title='0x0025 = 37'>0x0025</td>
+<td>VideoBitDepth</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td title='0x0026 = 38'>0x0026</td>
+<td>ToneMode</td>
+<td class=c>no</td>
+<td><span class=s>1 = SDR
+  <br>2 = N-Log
+  <br>3 = HLG</span></td></tr>
+<tr class=b>
+<td title='0x0031 = 49'>0x0031</td>
+<td>AudioCodec</td>
+<td class=c>no</td>
+<td><span class=s>0 = None
+  <br>1 = Linear PCM
+  <br>2 = AAC
+  <br>3 = Linear PCM 32-bit float</span></td></tr>
 <tr>
 <td title='0x0032 = 50'>0x0032</td>
 <td>AudioChannels</td>
@@ -13355,16 +14931,51 @@ videos from some Nikon cameras.</p>
 <td><span class=s>0 = Off
   <br>1 = On</span></td></tr>
 <tr>
+<td title='0x1015 = 4117'>0x1015</td>
+<td>ProxyMasterInfo</td>
+<td class=c>no</td>
+<td><span class=s><span class=n>(6 values: 1=proxy, and the VideoCodec, VideoQuality, VideoBitDepth, width and
+height of the RAW video)</span></span></td></tr>
+<tr class=b>
+<td title='0x1017 = 4119'>0x1017</td>
+<td>ColorTemperature</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td title='0x101a = 4122'>0x101a</td>
+<td>MovieAFSpeed</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td title='0x101b = 4123'>0x101b</td>
+<td>MovieAFSpeedApply</td>
+<td class=c>no</td>
+<td><span class=s>1 = Always
+  <br>2 = Only During Recording</span></td></tr>
+<tr>
+<td title='0x101c = 4124'>0x101c</td>
+<td>MovieAFTrackingSensitivity</td>
+<td class=c>no</td>
+<td><table class=cols><tr>
+  <td>1 = 1 (High)
+  <br>2 = 2
+  <br>3 = 3
+  <br>4 = 4 (Normal)</td><td>&nbsp;&nbsp;</td>
+  <td>5 = 5
+  <br>6 = 6
+  <br>7 = 7 (Low)</td></tr></table>
+</td></tr>
+<tr class=b>
 <td title='0x110829a = 17859226'>0x110829a</td>
 <td>ExposureTime</td>
 <td class=c>no</td>
 <td>&nbsp;</td></tr>
-<tr class=b>
+<tr>
 <td title='0x110829d = 17859229'>0x110829d</td>
 <td>FNumber</td>
 <td class=c>no</td>
 <td>&nbsp;</td></tr>
-<tr>
+<tr class=b>
 <td title='0x1108822 = 17860642'>0x1108822</td>
 <td>ExposureProgram</td>
 <td class=c>no</td>
@@ -13379,6 +14990,11 @@ videos from some Nikon cameras.</p>
   <br>7 = Portrait
   <br>8 = Landscape</td></tr></table>
 </td></tr>
+<tr>
+<td title='0x1108832 = 17860658'>0x1108832</td>
+<td>RecommendedExposureIndex</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
 <tr class=b>
 <td title='0x1109204 = 17863172'>0x1109204</td>
 <td>ExposureCompensation</td>
@@ -13540,17 +15156,22 @@ videos from some Nikon cameras.</p>
   <br>18 = DX 1:1 Crop</td></tr></table>
 </td></tr>
 <tr class=b>
+<td title='0x200001c = 33554460'>0x200001c</td>
+<td>ExposureTuning</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr>
 <td title='0x200001e = 33554462'>0x200001e</td>
 <td>ColorSpace</td>
 <td class=c>no</td>
 <td><span class=s>1 = sRGB
   <br>2 = Adobe RGB</span></td></tr>
-<tr>
+<tr class=b>
 <td title='0x200001f = 33554463'>0x200001f</td>
 <td>VRInfo</td>
 <td class=c>-</td>
 <td>--&gt; <a href='Nikon.html#VRInfo'>Nikon VRInfo Tags</a></td></tr>
-<tr class=b>
+<tr>
 <td title='0x2000022 = 33554466'>0x2000022</td>
 <td>ActiveD-Lighting</td>
 <td class=c>no</td>
@@ -13566,7 +15187,7 @@ videos from some Nikon cameras.</p>
   <br>11 = Extra High 4
   <br>65535 = Auto</td></tr></table>
 </td></tr>
-<tr>
+<tr class=b>
 <td title='0x2000023 = 33554467'>0x2000023</td>
 <td>PictureControlData</td>
 <td class=c>-</td>
@@ -13574,17 +15195,17 @@ videos from some Nikon cameras.</p>
   <br>--&gt; <a href='Nikon.html#PictureControl2'>Nikon PictureControl2 Tags</a>
   <br>--&gt; <a href='Nikon.html#PictureControl3'>Nikon PictureControl3 Tags</a>
   <br>--&gt; <a href='Nikon.html#PictureControlUnknown'>Nikon PictureControlUnknown Tags</a></td></tr>
-<tr class=b>
+<tr>
 <td title='0x2000024 = 33554468'>0x2000024</td>
 <td>WorldTime</td>
 <td class=c>-</td>
 <td>--&gt; <a href='Nikon.html#WorldTime'>Nikon WorldTime Tags</a></td></tr>
-<tr>
+<tr class=b>
 <td title='0x2000025 = 33554469'>0x2000025</td>
 <td>ISOInfo</td>
 <td class=c>-</td>
 <td>--&gt; <a href='Nikon.html#ISOInfo'>Nikon ISOInfo Tags</a></td></tr>
-<tr class=b>
+<tr>
 <td title='0x200002a = 33554474'>0x200002a</td>
 <td>VignetteControl</td>
 <td class=c>no</td>
@@ -13592,6 +15213,11 @@ videos from some Nikon cameras.</p>
   <br>1 = Low
   <br>3 = Normal
   <br>5 = High</span></td></tr>
+<tr class=b>
+<td title='0x200002b = 33554475'>0x200002b</td>
+<td>DistortInfo</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#DistortInfo'>Nikon DistortInfo Tags</a></td></tr>
 <tr>
 <td title='0x200002c = 33554476'>0x200002c</td>
 <td>UnknownInfo</td>
@@ -13613,10 +15239,50 @@ videos from some Nikon cameras.</p>
 <td class=c>no</td>
 <td>&nbsp;</td></tr>
 <tr>
+<td title='0x2000042 = 33554498'>0x2000042</td>
+<td>MeteringInfo</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#MeteringInfo'>Nikon MeteringInfo Tags</a></td></tr>
+<tr class=b>
+<td title='0x2000047 = 33554503'>0x2000047</td>
+<td>LensColorInfo</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#LensColorInfo'>Nikon LensColorInfo Tags</a></td></tr>
+<tr>
+<td title='0x200004d = 33554509'>0x200004d</td>
+<td>ErrorHistory</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#ErrorHistory'>Nikon ErrorHistory Tags</a></td></tr>
+<tr class=b>
 <td title='0x200004e = 33554510'>0x200004e</td>
 <td>NikonSettings</td>
 <td class=c>-</td>
 <td>--&gt; <a href='NikonSettings.html'>NikonSettings Tags</a></td></tr>
+<tr>
+<td title='0x2000055 = 33554517'>0x2000055</td>
+<td>DiffractionInfo</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#DiffractionInfo'>Nikon DiffractionInfo Tags</a></td></tr>
+<tr class=b>
+<td title='0x2000057 = 33554519'>0x2000057</td>
+<td>SkinSofteningInfo</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#SkinSofteningInfo'>Nikon SkinSofteningInfo Tags</a></td></tr>
+<tr>
+<td title='0x200005a = 33554522'>0x200005a</td>
+<td>PortraitImpressionInfo</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#PortraitImpressionInfo'>Nikon PortraitImpressionInfo Tags</a></td></tr>
+<tr class=b>
+<td title='0x200005d = 33554525'>0x200005d</td>
+<td>FlickerInfo</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#FlickerInfo'>Nikon FlickerInfo Tags</a></td></tr>
+<tr>
+<td title='0x2000060 = 33554528'>0x2000060</td>
+<td>SubjectDetectionInfo</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#SubjectDetectionInfo'>Nikon SubjectDetectionInfo Tags</a></td></tr>
 <tr class=b>
 <td title='0x2000083 = 33554563'>0x2000083</td>
 <td>LensType</td>
@@ -13645,6 +15311,16 @@ videos from some Nikon cameras.</p>
   <br>9 = Fired, TTL Mode
   <br>18 = LED Light</td></tr></table>
 </td></tr>
+<tr>
+<td title='0x200008b = 33554571'>0x200008b</td>
+<td>LensFStops</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td title='0x2000091 = 33554577'>0x2000091</td>
+<td>ShotInfoZ6III</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#ShotInfoZ6III'>Nikon ShotInfoZ6III Tags</a></td></tr>
 <tr>
 <td title='0x2000098 = 33554584'>0x2000098</td>
 <td>LensData0100
@@ -13705,6 +15381,11 @@ videos from some Nikon cameras.</p>
   <br>6 = High</td></tr></table>
 </td></tr>
 <tr class=b>
+<td title='0x20000b6 = 33554614'>0x20000b6</td>
+<td>PowerUpTime</td>
+<td class=c>no</td>
+<td><span class=s><span class=n>(date/time when camera was last powered up)</span></span></td></tr>
+<tr>
 <td title='0x20000b7 = 33554615'>0x20000b7</td>
 <td>AFInfo2</td>
 <td class=c>-</td>
@@ -13713,7 +15394,17 @@ videos from some Nikon cameras.</p>
   <br>--&gt; <a href='Nikon.html#AFInfo2V0200'>Nikon AFInfo2V0200 Tags</a>
   <br>--&gt; <a href='Nikon.html#AFInfo2V0300'>Nikon AFInfo2V0300 Tags</a>
   <br>--&gt; <a href='Nikon.html#AFInfo2V0400'>Nikon AFInfo2V0400 Tags</a></td></tr>
+<tr class=b>
+<td title='0x20000b9 = 33554617'>0x20000b9</td>
+<td>AFTune</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#AFTune'>Nikon AFTune Tags</a></td></tr>
 <tr>
+<td title='0x20000c0 = 33554624'>0x20000c0</td>
+<td>NativeISOInfo</td>
+<td class=c>-</td>
+<td>--&gt; <a href='Nikon.html#NativeISOInfo'>Nikon NativeISOInfo Tags</a></td></tr>
+<tr class=b>
 <td title='0x20000c3 = 33554627'>0x20000c3</td>
 <td>BarometerInfo</td>
 <td class=c>-</td>
@@ -14415,7 +16106,7 @@ for ExifTool to choose in these cases (see the
 
 <hr>
 (This document generated automatically by Image::ExifTool::BuildTagLookup)
-<br><i>Last revised Dec 12, 2026</i>
+<br><i>Last revised Dec 29, 2026</i>
 <p class=lf><a href='index.html'>&lt;-- ExifTool Tag Names</a></p>
 </body>
 </html>

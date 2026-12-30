@@ -22,10 +22,11 @@ use strict;
 use vars qw($VERSION);
 use Image::ExifTool qw(:DataAccess :Utils);
 
-$VERSION = '1.27';
+$VERSION = '1.28';
 
 sub ProcessPEResources($$);
 sub ProcessPEVersion($$);
+sub ProcessUAPI8($$$);
 
 # PE file resource types (ref 6)
 my %resourceType = (
@@ -188,7 +189,9 @@ my %int32uTime = (
         This module extracts information from various types of Windows, MacOS and
         Unix executable and library files.  The first table below lists information
         extracted from the header of Windows PE (Portable Executable) EXE files and
-        DLL libraries.
+        DLL libraries.  As well as these tags, JSON-format
+        L<UAPI.8 tags|Image::ExifTool::TagNames/EXE UAPI8 Tags> tags are also
+        extracted if they exist.
     },
     0 => {
         Name => 'MachineType',
@@ -766,7 +769,10 @@ my %int32uTime = (
     PROCESS_PROC => \&Image::ExifTool::ProcessBinaryData,
     GROUPS => { 2 => 'Other' },
     NOTES => q{
-        Information extracted from ELF (Unix) executable files and SO libraries.
+        Information extracted from ELF (Unix) executable files and SO libraries.  As
+        well as these tags, JSON-format
+        L<UAPI.8 tags|Image::ExifTool::TagNames/EXE UAPI8 Tags> tags are also
+        extracted if they exist.
     },
     4 => {
         Name => 'CPUArchitecture',
@@ -920,6 +926,30 @@ my %int32uTime = (
     },
 );
 
+# Common UAPI.8 properties
+# (ref https://uapi-group.org/specifications/specs/package_metadata_for_executable_files/)
+%Image::ExifTool::EXE::UAPI8 = (
+    GROUPS => { 1 => 'JSON', 2 => 'Other' },
+    PROCESS_PROC => \&ProcessUAPI8,
+    NOTES => q{
+        The tags listed below are some common tags defined by the UAPI.8 Package
+        Metadata for Executable Files specification, but any existing tags will be
+        extracted.  This information is found in ELF and PE/COFF files. The family 1
+        group for these tags is "JSON" because they are stored in JSON format.  See
+        L<https://uapi-group.org/specifications/specs/package_metadata_for_executable_files/>
+        for the specification.
+    },
+    type         => 'PackagingType',
+    os           => 'OperatingSystemName',
+    osVersion    => 'OperatingSystemVersion',
+    name         => 'PackageName',
+    version      => 'PackageVersion',
+    architecture => 'PackageArchitecture',
+    osCpe        => 'OperatingSystemCPEName',
+    appCpe       => 'ApplicationCPEName',
+    debugInfoUrl => 'DebugInfoURL',
+);
+
 #------------------------------------------------------------------------------
 # Extract information from a CHM file
 # Inputs: 0) ExifTool object reference, 1) dirInfo reference
@@ -937,6 +967,19 @@ sub ProcessCHM($$)
     SetByteOrder('II');
     $et->ProcessDirectory({ DataPt => \$buff }, $tagTablePtr);
     return 1;
+}
+
+#------------------------------------------------------------------------------
+# Process UAPI.8 JSON-format metadata
+# Inputs: 0) ExifTool ref, 1) dirInfo ref, 2) tag table ref
+# Returns: 1 on success
+sub ProcessUAPI8($$$)
+{
+    my ($et, $dirInfo, $tagTablePtr) = @_;
+    require Image::ExifTool::JSON;
+    my $result = Image::ExifTool::JSON::ProcessJSON($et, $dirInfo, $tagTablePtr);
+    $result or $et->Warn('UAPI.8 JSON format error');
+    return $result;
 }
 
 #------------------------------------------------------------------------------
@@ -1136,7 +1179,7 @@ sub ProcessPEDict($$)
     my $raf = $$dirInfo{RAF};
     my $dataPt = $$dirInfo{DataPt};
     my $dirLen = length($$dataPt);
-    my ($pos, @sections, %dirInfo, $rsrcFound);
+    my ($pos, @sections, %dirInfo, $rsrcFound, $buff);
 
     # loop through all sections
     for ($pos=0; $pos+40<=$dirLen; $pos+=40) {
@@ -1146,6 +1189,15 @@ sub ProcessPEDict($$)
         my $offset = Get32u($dataPt, $pos + 20);
         # remember the section offsets for the VirtualAddress lookup later
         push @sections, { Base => $offset, Size => $size, VirtualAddress => $va };
+        # read UAPI.8 pkgnote (untested)
+        if ($name eq '.pkgnote' and $size < 10000000 and
+            $raf->Seek($offset, 0) and $raf->Read($buff, $size) == $size)
+        {
+            $buff =~ s/\0.*//s;  # end at null termination
+            my $tbl = GetTagTable('Image::ExifTool::EXE::UAPI8');
+            $et->ProcessDirectory({ DirName => 'UAPI8', DataPt => \$buff }, $tbl);
+            next;
+        }
         # save details of the first resource section (or .text if .rsrc not found, ref forum11465)
         next unless ($name eq ".rsrc\0\0\0" and not $rsrcFound and defined($rsrcFound = 1)) or
                     ($name eq ".text\0\0\0" and not %dirInfo);
@@ -1229,6 +1281,99 @@ sub ExtractMachTags($$;$)
         return 1;
     }
     return 0;
+}
+
+#------------------------------------------------------------------------------
+# Process ELF file, including the UAPI.8 notes
+# Inputs: 0) ExifTool ref, 1) dirInfo ref (with RAF and DataPt)
+# Returns: 1 on success
+sub ProcessELF($$)
+{
+    my ($et, $dirInfo) = @_;
+    my $raf = $$dirInfo{RAF};
+    my $dataPt = $$dirInfo{DataPt};
+    my ($i, $buff, @sections, $section, $secNames);
+
+    # ELF identification (already validated "\x7fELF")
+    my ($class, $order) = unpack('x4CC', $$dataPt);
+    return 0 unless $class and $class <= 2 and $order and $order <= 2;
+    SetByteOrder($order == 1 ? 'II' : 'MM');
+    my $is64 = ($class == 2);
+
+    # read the rest of the ELF header
+    my $len = $is64 ? 64 : 52;
+    my $more = $len - length($$dataPt);
+    if ($more > 0) {
+        $raf->Read($buff, $more) == $more or return 0;
+        $$dataPt .= $buff;
+    }
+    my $tagTablePtr = GetTagTable('Image::ExifTool::EXE::ELF');
+    $$dirInfo{DirLen} = $len;
+    $et->ProcessDirectory($dirInfo, $tagTablePtr);
+
+    # override file type if this is a library or object file
+    my $override = {
+        1 => [ 'ELF object file', 'O' ],
+        3 => [ 'ELF shared library', 'SO' ],
+    }->{$$et{VALUE}{ObjectFileType} || 0};
+    $et->OverrideFileType($$override[0], undef, $$override[1]) if $override;
+
+    # get information about section header table
+    my ($off, $shOff) = $is64 ? (12, Get64u($dataPt,40)) : (0, Get32u($dataPt,32));
+    my $shSize = Get16u($dataPt, 46 + $off);
+    return 0 unless $shOff > 0 and $shSize >= ($is64 ? 64 : 40);
+    my $shNum  = Get16u($dataPt, 48 + $off);
+    my $iNames = Get16u($dataPt, 50 + $off);
+
+    # read section header 0
+    $raf->Seek($shOff,0) and $raf->Read($buff,$shSize) == $shSize or return 0;
+    # get extended numbers if necessary
+    $shNum = $is64 ? Get64u(\$buff,32) : Get32u(\$buff,20) unless $shNum;
+    $iNames = Get32u(\$buff, $is64 ? 40 : 24) if $iNames == 0xffff;
+    return 0 unless $shNum > 0 && $iNames < $shNum;
+    # read through remaining section headers
+    for ($i=0; ; ) {
+        $sections[$i] = {
+            NPos => Get32u(\$buff, 0),   # position of name string
+            Type => Get32u(\$buff, 4),   # section type
+            Base => $is64 ? Get64u(\$buff,24) : Get32u(\$buff,16),
+            Size => $is64 ? Get64u(\$buff,32) : Get32u(\$buff,20),
+        };
+        last if ++$i >= $shNum;
+        $raf->Read($buff, $shSize) == $shSize or return 0;
+    }
+    # read section-name string table
+    $section = $sections[$iNames];
+    $raf->Seek($$section{Base}, 0) or return 0;
+    $raf->Read($secNames, $$section{Size}) == $$section{Size} or return 0;
+
+    # parse ELF notes to find UAPI.8 JSON metadata
+    for $section (@sections) {
+        next unless $$section{Type} == 7;  # only care about note sections
+        next if $$section{NPos} + 14 > length($secNames);
+        next unless substr($secNames,$$section{NPos},14) eq ".note.package\0";
+        $raf->Seek($$section{Base}, 0) or return 0;
+        $raf->Read($buff, $$section{Size}) == $$section{Size} or return 0;
+        my $pos = 0;
+        while ($pos + 12 <= length($buff)) {
+            my $nameLen = Get32u(\$buff, $pos);
+            my $descLen = Get32u(\$buff, $pos + 4);
+            my $type    = Get32u(\$buff, $pos + 8);
+            $pos += 12;
+            my $namePad = ($nameLen + 3) & ~3;
+            my $descPad = ($descLen + 3) & ~3;
+            $pos + $namePad + $descPad <= length($buff) or return 0;
+            my $name = substr($buff, $pos, $nameLen);
+            $pos += $namePad + $descPad;
+            next unless $name eq "FDO\0" and $type == 0xcafe1a7e;
+            # JSON must be null-terminated and null-padded
+            my $json = substr($buff, $pos - $descPad, $descLen);
+            next unless $json =~ s/\0+$//;
+            my $tbl = GetTagTable('Image::ExifTool::EXE::UAPI8');
+            $et->ProcessDirectory({ DirName => 'UAPI8', DataPt => \$json }, $tbl);
+        }
+    }
+    return 1;
 }
 
 #------------------------------------------------------------------------------
@@ -1481,21 +1626,9 @@ sub ProcessEXE($$)
     } elsif ($buff =~ /^\x7fELF/ and $size >= 16) {
         $et->SetFileType('ELF executable', undef, '');
         return 1 if $fast3;
-        SetByteOrder(Get8u(\$buff,5) == 1 ? 'II' : 'MM');
-        $tagTablePtr = GetTagTable('Image::ExifTool::EXE::ELF');
-        %dirInfo = (
-            DataPt  => \$buff,
-            DataPos => 0,
-            DataLen => $size,
-            DirLen  => $size,
-        );
-        $et->ProcessDirectory(\%dirInfo, $tagTablePtr);
-        # override file type if this is a library or object file
-        my $override = {
-            1 => [ 'ELF object file', 'O' ],
-            3 => [ 'ELF shared library', 'SO' ],
-        }->{$$et{VALUE}{ObjectFileType} || 0};
-        $et->OverrideFileType($$override[0], undef, $$override[1]) if $override;
+        unless (ProcessELF($et, { RAF => $raf, DataPt => \$buff })) {
+            $et->Warn('Error processing ELF metadata');
+        }
         return 1;
 #
 # .a libraries

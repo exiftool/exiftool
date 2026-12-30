@@ -11,7 +11,7 @@ use strict;
 use warnings;
 require 5.005;
 
-my $version = '13.71';
+my $version = '13.72';
 
 $^W = 1;    # enable global warnings
 
@@ -2179,6 +2179,7 @@ sub GetImageInfo($$)
     }
 
     my $pipe = $file;
+    delete $$et{TRUST_PIPE};
     if ($doUnzip) {
         # pipe through gzip or bzip2 if necessary
         if ($file =~ /\.(gz|bz2)$/i) {
@@ -3273,6 +3274,9 @@ sub SetImageInfo($$$)
                 # force UTF-8 if the database was JSON
                 my $old = $et->Options('Charset');
                 $et->Options(Charset => 'UTF8') if $csv eq 'JSON';
+                # tags too dangerous to copy from database
+                my %dangerous = ( sourcefile => 1, filename => 1, directory => 1,
+                    'symlink' => 1, hardlink => 1 );
                 # read tags for SourceFile '*' plus the specific file
                 foreach $f ('*', MyConvertFileName($et, $file)) {
                     my $csvInfo = $database{$f};
@@ -3301,9 +3305,9 @@ sub SetImageInfo($$$)
                         # prepare a dummy ExifTool object to hold appropriate tags from the database
                         $csvEtPrt = Image::ExifTool->new unless $csvEtPrt;
                         foreach $csvTag (OrderedKeys($csvInfo)) {
-                            next if $csvTag =~ /^([-_0-9A-Z]+:)*(SourceFile|Directory|FileName)$/i;
                             my @grps = split /:/, $csvTag;
                             my $name = pop @grps;
+                            next if $dangerous{lc $name};
                             unshift @grps, 'All' while @grps < 2;
                             if ($name =~ s/#$//) {
                                 # handle ValueConv tags separately
@@ -3324,8 +3328,7 @@ sub SetImageInfo($$$)
                     }
                     # run through tags in database order
                     foreach $csvTag (OrderedKeys($csvInfo)) {
-                        # don't write SourceFile, Directory or FileName
-                        next if $csvTag =~ /^([-_0-9A-Z]+:)*(SourceFile|Directory|FileName)$/i;
+                        next if $csvTag =~ /([-\w]+)$/ and $dangerous{lc $1};
                         if (@exclTags) {
                             my ($exclTag, $exclGrp, $excluded);
 ExclMatch:                  foreach $exclTag (@exclTags) {

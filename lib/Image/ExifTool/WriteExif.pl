@@ -2551,7 +2551,8 @@ NoOverwrite:            next if $isNew > 0;
                         $buff = 'LOAD_PREVIEW' unless defined $buff;
                     } else {
                         my $dataName = $dataTag || $$tagInfo{Name};
-                        return undef if $et->Error("Error reading $dataName data in $name", $inMakerNotes);
+                        my $minor = $inMakerNotes || ($$et{FILE_TYPE} eq 'JPEG' and $dataName eq 'OtherImageStart');
+                        return undef if $et->Error("Error reading $dataName data in $name", $minor);
                         $buff = '';
                     }
                     if ($$tagInfo{Name} eq 'PreviewImageStart') {

@@ -49,7 +49,7 @@ use Image::ExifTool qw(:DataAccess :Utils);
 use Image::ExifTool::Exif;
 use Image::ExifTool::GPS;
 
-$VERSION = '3.44';
+$VERSION = '3.45';
 
 sub ProcessMOV($$;$);
 sub ProcessKeys($$$);
@@ -6787,7 +6787,7 @@ my %userDefined = (
     PROCESS_PROC => \&ProcessKeys,
     WRITE_PROC => \&WriteKeys,
     CHECK_PROC => \&CheckQTValue,
-    VARS => { LONG_TAGS => 10 },
+    VARS => { LONG_TAGS => 12 },
     WRITABLE => 1,
     # (not PREFERRED when writing)
     GROUPS => { 1 => 'Keys' },
@@ -6893,8 +6893,8 @@ my %userDefined = (
     'spatial.aggressors-seen' => 'SpatialAggressorsSeen',
 #
 # the following tags aren't in the com.apple.quicktime namespace:
-# (Note: must add any non-'com' prefix to %fullKeysID in WriteQuickTime.pl
-#  to avoid adding the 'com.apple.quicktime' prefix when writing)
+# (Note: if any non-'com' prefixes are added below, they must be added to %fullKeysID
+#  in WriteQuickTime.pl to avoid adding the 'com.apple.quicktime' prefix when writing)
 #
     'com.android.version' => 'AndroidVersion',
     'com.android.capture.fps' => { Name  => 'AndroidCaptureFPS', Writable => 'float' },
@@ -6902,8 +6902,9 @@ my %userDefined = (
     'com.android.model' => 'AndroidModel',
     'com.xiaomi.preview_video_cover' => { Name => 'XiaomiPreviewVideoCover', Writable => 'int32s' },
     'com.xiaomi.hdr10' => { Name => 'XiaomiHDR10', Writable => 'int32s' },
-    'xiaomi.exifInfo.videoinfo' => 'XiaomiExifInfo',
-    'samsung.android.utc_offset' => { Name => 'AndroidTimeZone', Groups => { 2 => 'Time' } },
+    'com.xiaomi.exifInfo.videoinfo' => 'XiaomiExifInfo',
+    'com.samsung.android.utc_offset' => { Name => 'AndroidTimeZone', Groups => { 2 => 'Time' } },
+    'com.samsung.android.logvideo' => 'LogVideoInfo',
 #
 # also seen
 #
@@ -7637,6 +7638,7 @@ my %userDefined = (
 # MP4 audio sample description box (ref 5/AtomicParsley 0.9.4 parsley.cpp)
 %Image::ExifTool::QuickTime::AudioSampleDesc = (
     PROCESS_PROC => \&ProcessHybrid,
+    DATAMEMBER => [ 16 ],
     VARS => { ID_LABEL => 'ID/Index' },
     GROUPS => { 2 => 'Audio' },
     NOTES => q{
@@ -7657,6 +7659,12 @@ my %userDefined = (
         # https://github.com/yannickcr/brooser/blob/master/php/librairies/getid3/module.audio-video.quicktime.php
     },
   # 14 - int16u DataReferenceIndex
+    16 => {
+        Name => 'AudioSampleDescVersion',
+        Format => 'int16u',
+        Hidden => 1,
+        RawConv => '$$self{AudioSampleDescVersion} = $val; undef',
+    },
     20 => { #PH
         Name => 'AudioVendorID',
         Condition => '$$self{AudioFormat} ne "mp4s"',
@@ -7665,9 +7673,39 @@ my %userDefined = (
         PrintConv => \%vendorID,
         SeparateTable => 'VendorID',
     },
-    24 => { Name => 'AudioChannels',        Format => 'int16u' },
-    26 => { Name => 'AudioBitsPerSample',   Format => 'int16u' },
-    32 => { Name => 'AudioSampleRate',      Format => 'fixed32u' },
+    # (these 3 have fixed values of 3, 16 and 1 in a version 2 sound description)
+    24 => {
+        Name => 'AudioChannels',
+        Condition => '$$self{AudioSampleDescVersion} != 2',
+        Format => 'int16u',
+    },
+    26 => {
+        Name => 'AudioBitsPerSample',
+        Condition => '$$self{AudioSampleDescVersion} != 2',
+        Format => 'int16u',
+    },
+    32 => {
+        Name => 'AudioSampleRate',
+        Condition => '$$self{AudioSampleDescVersion} != 2',
+        Format => 'fixed32u',
+    },
+    # version 2 sound description (eg. lpcm audio in Nikon Z6III videos)
+    40 => {
+        Name => 'AudioSampleRate',
+        Condition => '$$self{AudioSampleDescVersion} == 2',
+        Format => 'double',
+    },
+    48 => {
+        Name => 'AudioChannels',
+        Condition => '$$self{AudioSampleDescVersion} == 2',
+        Format => 'int32u',
+    },
+    56 => {
+        Name => 'AudioBitsPerSample',
+        Condition => '$$self{AudioSampleDescVersion} == 2',
+        Format => 'int32u',
+        RawConv => '$val || undef', # (0 for compressed audio)
+    },
 #
 # Observed offsets for child atoms of various AudioFormat types:
 #
@@ -9983,7 +10021,7 @@ sub ProcessKeys($$$)
         my $tag = substr($$dataPt, $pos + 8, $len - 8);
         $tag =~ s/\0.*//s; # truncate at null
         my $full = $tag;
-        $tag =~ s/^com\.(apple\.quicktime\.)?// if $ns eq 'mdta'; # remove apple quicktime domain
+        $tag =~ s/^com\.apple\.quicktime\.// if $ns eq 'mdta'; # remove apple quicktime domain
         $tag = "Tag_$ns" unless $tag;
         my $short = $tag;
         my $tagInfo;
@@ -10027,6 +10065,7 @@ sub ProcessKeys($$$)
         } elsif ($tag =~ /^[-\w. ]+$/ or $tag =~ /\w{4}/) {
             # create info for tags with reasonable id's
             my $name = ucfirst $tag;
+            $name =~ s/^Com\.//;
             $name =~ tr/-0-9a-zA-Z_. //dc;
             $name =~ s/[. ]+(.?)/\U$1/g;
             $name =~ s/_([a-z])/_\U$1/g;

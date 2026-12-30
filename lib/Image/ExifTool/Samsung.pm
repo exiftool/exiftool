@@ -23,7 +23,7 @@ use Image::ExifTool qw(:DataAccess :Utils);
 use Image::ExifTool::Exif;
 use Image::ExifTool::JSON;
 
-$VERSION = '1.62';
+$VERSION = '1.63';
 
 sub WriteSTMN($$$);
 sub ProcessINFO($$$);
@@ -1330,6 +1330,8 @@ my %formatMinMax = (
         Description => 'PEg Info',
         SubDirectory => { TagTable => 'Image::ExifTool::Samsung::PEgInfo' },
     },
+   # 0x0dd1-name - seen 'Log_Video_Version_Info'
+    '0x0dd1' => 'LogVideoVersion',
    # 0x0da1-name - seen 'Captured_App_Info' #forum16086
    # 0xa050-name - seen 'Jpeg360_2D_Info' (Samsung Gear 360)
    # 0xa050 - seen 'Jpeg3602D' (Samsung Gear 360)

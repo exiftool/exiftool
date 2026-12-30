@@ -17,12 +17,35 @@ considered development releases, and are not uploaded to <a href="https://metacp
 <!-- Use line width of 80 -->
 <!-- *********************************************************************** -->
 
+<a name='v13.72'><b>Dec. 30, 2026 - Version 13.72</b></a>
+<ul>
+<li>Yet more patches to appease our AI nag-bot overlords
+<li>Extract UAPI.8 notes from ELF and PE/COFF files (<a href="https://github.com/exiftool/exiftool/issues/557">github #557</a>)
+<li>Decode a number of new Nikon tags (<a href="https://github.com/exiftool/exiftool/issues/578">github #578</a>)
+<li>Decode a couple of new Samsung tags (<a href="https://github.com/exiftool/exiftool/issues/575">github #575</a>)
+<li>Downgraded "Error reading OtherImageStart" to a minor error if it occurs in
+    a JPEG image to allow writing messed-up Samsung files (<a href="https://github.com/exiftool/exiftool/issues/579">github #579</a>)
+<li>Return a non-zero exit status if an error writing one type of metadata
+    resulted in the file being unchanged, even if the file itself is OK and
+    it could be possible to write other metadata metadata types (<a href="https://github.com/exiftool/exiftool/issues/580">github #580</a>)
+<li>Patched a potential hang issue (<a href="https://github.com/exiftool/exiftool/issues/574">github #574</a>)
+<li>Fixed bug reading/writing JXL metadata using Perl versions earlier than 5.24
+<li>Fixed incorrect offset for new Hasselblad FocusMode tag (thanks Karsten
+    Gieselmann)
+<li>API Changes:
+    <ul>
+    <li>Added <a href="ExifTool.html#StrictWrite">StrictWrite</a> option to recover pre-13.60 behaviour of failing on
+    significant errors in one metadata type, even if the file itself is OK and
+    it could be possible to write other metadata types (<a href="https://github.com/exiftool/exiftool/issues/580">github #580</a>)
+    </ul>
+</ul>
+
 <a name='v13.71'><b>Dec. 23, 2026 - Version 13.71</b></a>
 <ul>
 <li>Added print conversion for CanonCustom UsableShootingModes (<a href="https://github.com/exiftool/exiftool/issues/564">github #564</a>)
 <li>Added some new Panasonic PhotoStyle values (<a href="https://github.com/exiftool/exiftool/issues/566">github #566</a>)
 <li>Added a new Canon LensID (<a href="https://github.com/exiftool/exiftool/issues/567">github #567</a>)
-<li>Added a couple of new HasselbladModelID's (thanks Milo&scaron; Komar&ccaron;evi&cacute;) 
+<li>Added a couple of new HasselbladModelID's (thanks Milo&scaron; Komar&ccaron;evi&cacute;)
 <li>Added a few Minolta lenses (<a href="https://github.com/exiftool/exiftool/issues/561">github #561</a>)
 <li>Added warning if EXIF or XMP is found after the main image in a jbrd-JXL
     file (which is where ExifTool 13.68 and earlier would write it)
@@ -236,7 +259,7 @@ considered development releases, and are not uploaded to <a href="https://metacp
 <li>Fixed potential "pointer references previous directory" error when
     processing some PNG images (<a href="https://github.com/exiftool/exiftool/issues/453">github #453</a>)
 <li>Fixed problem where Samsung HEIC motion-photo images weren't recognized as
-    motion photo after editing with ExifTool ('sefd' atom must come last). 
+    motion photo after editing with ExifTool ('sefd' atom must come last).
     Re-editing with this version of ExifTool will repair any damaged files
     (<a href="https://sourceforge.net/p/exiftool/discussion/dev/thread/3b1a2d35ad/">SF 3b1a2d35ad</a>)
 <li>Fixed failed Garmin test on some systems (<a href="https://github.com/exiftool/exiftool/issues/423">github #423</a>)

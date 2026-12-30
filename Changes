@@ -7,12 +7,32 @@ RSS feed: https://exiftool.org/rss.xml
 Note: The most recent production release is Version 13.68. (Other versions are
 considered development releases, and are not uploaded to MetaCPAN.)
 
+Dec. 30, 2026 - Version 13.72
+
+  - Yet more patches to appease our AI nag-bot overlords
+  - Extract UAPI.8 notes from ELF and PE/COFF files (github #557)
+  - Decode a number of new Nikon tags (github #578)
+  - Decode a couple of new Samsung tags (github #575)
+  - Downgraded "Error reading OtherImageStart" to a minor error if it occurs in
+    a JPEG image to allow writing messed-up Samsung files (github #579)
+  - Return a non-zero exit status if an error writing one type of metadata
+    resulted in the file being unchanged, even if the file itself is OK and
+    it could be possible to write other metadata metadata types (github #580)
+  - Patched a potential hang issue (github #574)
+  - Fixed bug reading/writing JXL metadata using Perl versions earlier than 5.24
+  - Fixed incorrect offset for new Hasselblad FocusMode tag (thanks Karsten
+    Gieselmann)
+  - API Changes:
+      - Added StrictWrite option to recover pre-13.60 behaviour of failing on
+    significant errors in one metadata type, even if the file itself is OK and
+    it could be possible to write other metadata types (github #580)
+
 Dec. 23, 2026 - Version 13.71
 
   - Added print conversion for CanonCustom UsableShootingModes (github #564)
   - Added some new Panasonic PhotoStyle values (github #566)
   - Added a new Canon LensID (github #567)
-  - Added a couple of new HasselbladModelID's (thanks Milos Komarcevic) 
+  - Added a couple of new HasselbladModelID's (thanks Milos Komarcevic)
   - Added a few Minolta lenses (github #561)
   - Added warning if EXIF or XMP is found after the main image in a jbrd-JXL
     file (which is where ExifTool 13.68 and earlier would write it)
@@ -213,7 +233,7 @@ Oct. 28, 2026 - Version 13.60
   - Fixed potential "pointer references previous directory" error when
     processing some PNG images (github #453)
   - Fixed problem where Samsung HEIC motion-photo images weren't recognized as
-    motion photo after editing with ExifTool ('sefd' atom must come last). 
+    motion photo after editing with ExifTool ('sefd' atom must come last).
     Re-editing with this version of ExifTool will repair any damaged files
     (SF 3b1a2d35ad)
   - Fixed failed Garmin test on some systems (github #423)

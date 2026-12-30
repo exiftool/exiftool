@@ -272,6 +272,7 @@ my %ignorePrintConv = map { $_ => 1 } qw(OTHER BITMASK Notes);
 #           Group => family 0 or 1 group name (case insensitive)
 #           Replace => 0, 1 or 2 - overwrite previous new values (2=reset)
 #           Protected => bitmask to write tags with specified protections
+#           WrProtect => protect write-only tags from being set
 #           EditOnly => true to only edit existing tags (don't create new tag)
 #           EditGroup => true to only edit existing groups (don't create new group)
 #           Shift => undef, 0, +1 or -1 - shift value if possible
@@ -317,6 +318,7 @@ sub SetNewValue($;$$%)
     my $verbose = $$self{OPTIONS}{Verbose};
     my $out = $$self{OPTIONS}{TextOut};
     my $protected = $options{Protected} || 0;
+    my $wrProtect = $options{WrProtect};
     my $listOnly = $options{ListOnly};
     my $setTags = $options{SetTags};
     my $noFlat = $options{NoFlat};
@@ -538,6 +540,7 @@ sub SetNewValue($;$$%)
 #
 # get list of tags we want to set
 #
+    $wrProtect = 1 if $tag =~ /[?*]/; # prevent write-only tags from being written using wildcards
     my $origTag = $tag;
     my @matchingTags = FindTagInfo($tag);
     until (@matchingTags) {
@@ -734,11 +737,13 @@ TAG: foreach $tagInfo (@matchingTags) {
         # don't write tag if protected
         my $prot = $$tagInfo{Protected};
         $prot = 1 if $noFlat and defined $$tagInfo{Flat};
+        # increase protection for write-only tags when wildcards or copying
+        $prot = 4 if $wrProtect and $$tagInfo{WriteOnly} and not $prot;
         if ($prot) {
             $prot &= ~$protected;
             if ($prot) {
-                my %lkup = ( 1=>'unsafe', 2=>'protected', 3=>'unsafe and protected');
-                $wasProtected = $lkup{$prot};
+                $wasProtected = { 1=>'unsafe', 2=>'protected',
+                    3=>'unsafe and protected', 4=>'write-only and unsafe' }->{$prot};
                 if ($verbose > 1) {
                     my $wgrp1 = $self->GetWriteGroup1($tagInfo, $writeGroup);
                     print $out "Sorry, $wgrp1:$tag is $wasProtected for writing\n";
@@ -1258,7 +1263,7 @@ sub SetNewValuesFromFile($$;@)
     my ($srcExifTool, $key, $tag, @exclude, @reqTags, $info);
 
     # get initial SetNewValuesFromFile options
-    my %opts = ( Replace => 1 );    # replace existing list items by default
+    my %opts = ( Replace => 1 ); # replace existing list items by default
     while (ref $setTags[0] eq 'HASH') {
         $_ = shift @setTags;
         foreach $key (keys %$_) {
@@ -1371,6 +1376,7 @@ sub SetNewValuesFromFile($$;@)
 # simply transfer all tags from source image if no tags specified
 #
     unless (@setTags) {
+        $opts{WrProtect} = 1;
         # transfer maker note information to this object
         $$self{MAKER_NOTE_BYTE_ORDER} = $$srcExifTool{MAKER_NOTE_BYTE_ORDER};
         my $tagExtra = $$srcExifTool{TAG_EXTRA};
@@ -1507,6 +1513,7 @@ sub SetNewValuesFromFile($$;@)
             unshift @setList, [ [ ], '*', [ '', '*' ], $opts ] unless @setList;
             # exclude this tag by leaving $dst undefined
         } else {
+            $$opts{WrProtect} = 1; # don't set write-only tag using wildcards
             $dst = [ $grp || '', $$opts{WILD} ? '*' : $tag ]; # use same group name for dest
         }
         # save in reverse order so we don't set tags before an exclude
@@ -2696,8 +2703,13 @@ sub WriteInfo($$;$$)
     if ($rtnVal < 0) {
         $self->Error('Error writing output file') unless $$self{VALUE}{Error};
         $rtnVal = 0;    # return 0 on failure
-    } elsif ($rtnVal > 0) {
-        ++$rtnVal unless $$self{CHANGED};
+    } elsif ($rtnVal > 0 and not $$self{CHANGED}) {
+        if ($$self{ErrorWasDemoted}) {
+            $self->Error('Nothing written due to metadata errors');
+            $rtnVal = 0;
+        } else {
+            $rtnVal = 2;
+        }
     }
     # set things back to the way they were
     $$self{RAF} = $oldRaf;

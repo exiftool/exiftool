@@ -11,7 +11,9 @@
 <p>This module extracts information from various types of Windows, MacOS and
 Unix executable and library files.  The first table below lists information
 extracted from the header of Windows PE (Portable Executable) EXE files and
-DLL libraries.</p>
+DLL libraries.  As well as these tags, JSON-format
+<a href="EXE.html#UAPI8">UAPI.8 tags</a> tags are also
+extracted if they exist.</p>
 <blockquote>
 <table class=frame><tr><td>
 <table class=inner cellspacing=1>
@@ -745,7 +747,10 @@ libraries.</p>
 </table></td></tr></table></blockquote>
 
 <h2><a name='ELF'>EXE ELF Tags</a></h2>
-<p>Information extracted from ELF (Unix) executable files and SO libraries.</p>
+<p>Information extracted from ELF (Unix) executable files and SO libraries.  As
+well as these tags, JSON-format
+<a href="EXE.html#UAPI8">UAPI.8 tags</a> tags are also
+extracted if they exist.</p>
 <blockquote>
 <table class=frame><tr><td>
 <table class=inner cellspacing=1>
@@ -854,6 +859,65 @@ libraries.</p>
   <br>41872 = S/390 (old)</span></td></tr>
 </table></td></tr></table></blockquote>
 
+<h2><a name='UAPI8'>EXE UAPI8 Tags</a></h2>
+<p>The tags listed below are some common tags defined by the UAPI.8 Package
+Metadata for Executable Files specification, but any existing tags will be
+extracted.  This information is found in ELF and PE/COFF files. The family 1
+group for these tags is &quot;JSON&quot; because they are stored in JSON format.  See
+<a href="https://uapi-group.org/specifications/specs/package_metadata_for_executable_files/">https://uapi-group.org/specifications/specs/package_metadata_for_executable_files/</a>
+for the specification.</p>
+<blockquote>
+<table class=frame><tr><td>
+<table class=inner cellspacing=1>
+<tr class=h><th>Tag&nbsp;ID</th><th>Tag Name</th>
+<th>Writable</th><th>Values / <span class=n>Notes</span></th></tr>
+<tr>
+<td>'appCpe'</td>
+<td>ApplicationCPEName</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td>'architecture'</td>
+<td>PackageArchitecture</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td>'debugInfoUrl'</td>
+<td>DebugInfoURL</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td>'name'</td>
+<td>PackageName</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td>'os'</td>
+<td>OperatingSystemName</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td>'osCpe'</td>
+<td>OperatingSystemCPEName</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td>'osVersion'</td>
+<td>OperatingSystemVersion</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr class=b>
+<td>'type'</td>
+<td>PackagingType</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+<tr>
+<td>'version'</td>
+<td>PackageVersion</td>
+<td class=c>no</td>
+<td>&nbsp;</td></tr>
+</table></td></tr></table></blockquote>
+
 <h2><a name='AR'>EXE AR Tags</a></h2>
 <p>Information extracted from static libraries.</p>
 <blockquote>
@@ -889,7 +953,7 @@ libraries.</p>
 
 <hr>
 (This document generated automatically by Image::ExifTool::BuildTagLookup)
-<br><i>Last revised Dec 23, 2026</i>
+<br><i>Last revised Dec 30, 2026</i>
 <p class=lf><a href='index.html'>&lt;-- ExifTool Tag Names</a></p>
 </body>
 </html>

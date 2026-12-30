@@ -16,7 +16,7 @@ use Image::ExifTool::Jpeg2000 qw(BrotliCompress BrotliUncompress);
 use vars qw($VERSION @ISA @EXPORT_OK);
 require Exporter;
 
-$VERSION = '1.01';
+$VERSION = '1.02';
 @ISA = qw(Exporter);
 @EXPORT_OK = qw(GetBits SetBits GetSel4 SetSel4);
 
@@ -119,7 +119,8 @@ sub GetBits($$)
         $n = 8 - $b if $n + $b > 8; # limit to num bits available in this byte
         $num -= $n;
         my $mask = (0xff << $b) & (0xff >> (8 - $b - $n));
-        $val |= ($byte & $mask) << ($j - $b);
+        # (shift must be positive for Perl < 5.24)
+        $val |= $j>$b ? ($byte & $mask) << ($j-$b) : ($byte & $mask) >> ($b-$j);
         last unless $num;
         $j += $n;   # number of bits written
         ($byte, $b) = (Get8u($$bits{DataPt}, ++$i), 0);  # step to next byte
@@ -147,8 +148,8 @@ sub SetBits($$$)
         $n = 8 - $b if $n + $b > 8;     # num bits to write in this byte
         $num -= $n;                     # num bits remaining to write
         my $mask = (0xff << $b) & (0xff >> (8 - $b - $n)); # mask for bits to set
-        # add bits to current byte
-        $byte |= ($val << ($b - $j)) & $mask;
+        # add bits to current byte (shift must be positive for Perl < 5.24)
+        $byte |= $j>$b ? $val >> ($j-$b) & $mask : $val << ($b-$j) & $mask;
         if ($i < length($$dataPt)) {
             Set8u($byte, $dataPt, $i);
         } else {
@@ -592,7 +593,7 @@ sub Process_jbrd($$$)
     for (;;) {
         my $marker = 0xc0 + GetBits($bits, 6);
         push @markers, $marker;
-        last if $marker == 0xd9;
+        last if $marker == 0xd9 or $$bits{Error};
         $marker = 0xe0 if ($marker & 0xf0) == 0xe0;
         $numMarkers{$marker} = ($numMarkers{$marker} || 0) + 1;
     }
@@ -628,7 +629,7 @@ sub Process_jbrd($$$)
     my $compType = GetBits($bits, 2);
     if ($compType == 3) {
         $numComp = GetBits($bits, 2) + 1;
-        SkipBits($bits, 8) foreach 1..$numComp; # component ID's
+        SkipBits($bits, 8 * $numComp); # component ID's
     } elsif ($compType == 0) {
         $numComp = 1;
     } else {

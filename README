@@ -111,8 +111,8 @@ your home directory, then you would type the following commands in a
 terminal window to extract and run ExifTool:
 
   cd ~/Desktop
-  gzip -dc Image-ExifTool-13.71.tar.gz | tar -xf -
-  cd Image-ExifTool-13.71
+  gzip -dc Image-ExifTool-13.72.tar.gz | tar -xf -
+  cd Image-ExifTool-13.72
   ./exiftool t/images/ExifTool.jpg
 
 Note:  These commands extract meta information from one of the test images. 
@@ -144,7 +144,7 @@ Notes:
 
 DEPENDENCIES
 
-Requires Perl version 5.004 or later.  No other special libraries are
+Requires Perl version 5.005 or later.  No other special libraries are
 required, however the following modules are recommended for decoding
 compressed and/or encrypted information from the indicated file types, and
 for calculating digest values and providing other features listed below:

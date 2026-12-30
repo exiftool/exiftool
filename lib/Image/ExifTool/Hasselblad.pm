@@ -17,7 +17,7 @@ use strict;
 use vars qw($VERSION);
 use Image::ExifTool::Exif;
 
-$VERSION = '1.00';
+$VERSION = '1.01';
 
 # older Hasselblad maker notes (ref PH)
 %Image::ExifTool::Hasselblad::Main = (
@@ -161,7 +161,7 @@ $VERSION = '1.00';
     WRITABLE => 1,
     FIRST_ENTRY => 0,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
-    0 => {
+    1 => {
         Name => 'FocusMode',
         PrintConv => {
             0x02 => 'MF',

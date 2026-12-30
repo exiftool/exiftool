@@ -50,6 +50,7 @@
 #              37) Tom Lachecki, private communication
 #              38) https://github.com/exiftool/exiftool/pull/40 (and forum10893)
 #              39) Stefan Grube private communication (Z9)
+#              40) J. Chang (https://github.com/RdWing/z63patch) (Z6III)
 #              IB) Iliah Borg private communication (LibRaw)
 #              JD) Jens Duttke private communication
 #              NJ) Niels Kristian Bech Jensen private communication
@@ -65,7 +66,7 @@ use Image::ExifTool::Exif;
 use Image::ExifTool::GPS;
 use Image::ExifTool::XMP;
 
-$VERSION = '4.61';
+$VERSION = '4.62';
 
 sub LensIDConv($$$);
 sub ProcessNikonAVI($$$);
@@ -1182,10 +1183,34 @@ my %iSOAutoShutterTimeZ9 = (
 );
 
 my %languageZ9 = (
+    0 => 'Bulgarian',
+    1 => 'Czech',
+    2 => 'Danish',
+    3 => 'German',
     4 => 'English',
     5 => 'Spanish',
+    6 => 'Greek',
     7 => 'French',
-    15 => 'Portuguese'
+    8 => 'Indonesian',
+    9 => 'Italian',
+    10 => 'Hungarian',
+    11 => 'Dutch',
+    12 => 'Norwegian',
+    13 => 'Polish',
+    15 => 'Portuguese (Portugal)',
+    16 => 'Russian',
+    17 => 'Romanian',
+    18 => 'Serbian',
+    19 => 'Finnish',
+    20 => 'Swedish',
+    22 => 'Turkish',
+    23 => 'Ukrainian',
+    24 => 'Arabic',
+    26 => 'Chinese (Simplified)',
+    27 => 'Chinese (Traditional)',
+    28 => 'Hindi',
+    29 => 'Japanese',
+    30 => 'Korean',
 );
 
 my %meteringModeZ7 = (
@@ -1736,11 +1761,26 @@ my %nefCompression = (   #28 relocated to MakerNotes_0x51 at offset x'0a (Z9)
     10 => 'Packed 14 bits', #28 (4 pixels in 7 bytes, eg. D6 uncompressed 14 bit)
     13 => 'High Efficiency', #28
     14 => 'High Efficiency*', #28
+    15 => 'N-RAW', # (in N-RAW video frames)
 );
 
 my %noYes = ( 0 => 'No' , 1 => 'Yes', );
 my %offOn = ( 0 => 'Off', 1 => 'On' );
 my %onOff = ( 0 => 'On',  1 => 'Off' );
+
+my %tempInfo = (
+    ValueConv    => '$val / 10',
+    ValueConvInv => '$val * 10',
+    PrintConv    => '"$val C"',
+    PrintConvInv => '$val =~ s/ ?C$//; $val',
+);
+
+my %mbpsInfo = (
+    ValueConv    => '$val / 1e6',
+    ValueConvInv => '$val * 1e6',
+    PrintConv    => 'sprintf("%.1f MB/s",$val)',
+    PrintConvInv => '$val =~ s( ?MB/s$)()i; $val',
+);
 
 # common attributes for writable BinaryData directories
 my %binaryDataAttrs = (
@@ -1749,6 +1789,57 @@ my %binaryDataAttrs = (
     CHECK_PROC => \&Image::ExifTool::CheckBinaryData,
     WRITABLE => 1,
     FIRST_ENTRY => 0,
+);
+
+# attributes for the entries in ErrorHistory (all zero if there was no error) (ref 40)
+my %errorCode = (
+    # (also seen 0xff for no error with D850/D7500 - PH)
+    RawConv => '($val and $val != 0xff) ? $val : undef',
+    PrintHex => 1,
+    PrintConv => {
+        0x06 => 'Previous Shutter Error (0x06)',
+        0x07 => 'Shutter Position Error at Startup (0x07)',
+        0x09 => 'Lens Error (0x09)',
+        0x22 => 'Lens Error (0x22)',
+        0x23 => 'Lens Communication Error (0x23)',
+        0x30 => 'Shutter Position Error (0x30)',
+        0x31 => 'Shutter Movement Timeout (0x31)',
+        0x32 => 'Shutter Position Error (0x32)',
+        0x33 => 'Shutter Movement Timeout (0x33)',
+        0x39 => 'Shutter Timing Error (0x39)',
+        0x3c => 'Shutter Timing Error (0x3c)',
+        # (code depends on the movement and the position where the motor stopped)
+        (map { $_ => sprintf('Shutter Motor Timeout (0x%.2x)', $_) } 0x51 .. 0x5a),
+        0xa1 => 'Image Sensor Timeout (0xa1)',
+        0xa2 => 'Image Sensor Timeout (0xa2)',
+        (map { $_ => sprintf('Image Sensor Data Error (0x%.2x)', $_) } 0xa3 .. 0xa6),
+        0xa7 => 'Image Sensor Parameter Version Error (0xa7)',
+        0xc1 => 'Shutter Response Timeout (0xc1)',
+        0xc3 => 'Shutter Response Timeout (0xc3)',
+        0xc5 => 'Shutter Response Timeout (0xc5)',
+    },
+);
+my %errorVoltage = ( # (0 if not available, eg. for an error at startup)
+    Format => 'int16u',
+    RawConv => '$val || undef',
+    ValueConv => '$val / 1000',
+    ValueConvInv => 'int($val * 1000 + 0.5)',
+    PrintConv => 'sprintf("%.2f V", $val)',
+    PrintConvInv => '$val =~ s/\s*V$//; $val',
+);
+my %errorTime = ( # (seconds since 2000-01-01)
+    Format => 'int32u',
+    Groups => { 2 => 'Time' },
+    Shift => 'Time',
+    RawConv => '$val || undef',
+    ValueConv => 'ConvertUnixTime($val + 946684800)',
+    ValueConvInv => 'GetUnixTime($val) - 946684800',
+    PrintConv => '$self->ConvertDateTime($val)',
+    PrintConvInv => '$self->InverseDateTime($val)',
+);
+my %errorCount = (
+    Format => 'int32u',
+    RawConv => '$val || undef',
 );
 
 my %base64bin = ( ValueConv => 'Image::ExifTool::XMP::DecodeBase64($val)' );
@@ -2166,6 +2257,14 @@ my %base64coord = (
         Writable => 'rational64s',
         Count => 2,
     },
+    0x0040 => { #40
+        Name => 'FirmwareInfo',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::FirmwareInfo' },
+    },
+    0x0042 => { #40
+        Name => 'MeteringInfo',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::MeteringInfo' },
+    },
     0x0044 => { #28
         Name => 'JPGCompression',
         RawConv => '($val) ? $val : undef', # undef for raw files
@@ -2179,6 +2278,14 @@ my %base64coord = (
         Notes => 'left, top, width, height',
         Writable => 'int16u',
         Count => 4,
+    },
+    0x0047 => { #40
+        Name => 'LensColorInfo',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::LensColorInfo' },
+    },
+    0x004d => { #40
+        Name => 'ErrorHistory',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::ErrorHistory' },
     },
     0x004e => { #28
         Name => 'NikonSettings',
@@ -2199,7 +2306,18 @@ my %base64coord = (
         Flags => [ 'Binary', 'Protected' ],
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::MakerNotes0x51' },
     },
-    #0x0053 #28 possibly a secondary DistortionControl block (in addition to DistortInfo)?  Certainly offset 0x04 within block contains tag AutoDistortionControl for Z72 and D6  (1=>On; 2=> Off)
+    0x0053 => { #28/40 (long form of DistortionInfo in NEFInfo, but also in JPEG images)
+        Name => 'DistortionInfo2',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::DistortionInfo2' },
+    },
+    0x0054 => { #40 (same as in NEFInfo, but scaled to the JPEG size in JPEG images)
+        Name => 'OpticalCenterShift',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::OpticalCenterShift' },
+    },
+    0x0055 => { #40
+        Name => 'DiffractionInfo',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::DiffractionInfo' },
+    },
     0x0056 => { #28 (Z9)
         Name => 'MakerNotes0x56',
         Writable => 'undef',
@@ -2208,7 +2326,31 @@ my %base64coord = (
         Flags => [ 'Binary', 'Protected' ],
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::MakerNotes0x56' },
     },
+    0x0057 => { #40
+        Name => 'SkinSofteningInfo',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::SkinSofteningInfo' },
+    },
+    0x0058 => { #40
+        Name => 'HEInfo',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::HEInfo' },
+    },
+    0x005a => { #40
+        Name => 'PortraitImpressionInfo',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::PortraitImpressionInfo' },
+    },
+    0x005d => { #40
+        Name => 'FlickerInfo',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::FlickerInfo' },
+    },
     #0x005e #28 possibly DiffractionCompensation block?  Certainly offset 0x04 within block contains tag DiffractionCompensation
+    0x0060 => { #40
+        Name => 'SubjectDetectionInfo',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::SubjectDetectionInfo' },
+    },
+    0x0061 => { #40 (Z6III)
+        Name => 'AFCustomInfo',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::AFCustomInfo' },
+    },
     0x0080 => { Name => 'ImageAdjustment',  Writable => 'string' },
     0x0081 => { Name => 'ToneComp',         Writable => 'string' }, #2
     0x0082 => { Name => 'AuxiliaryLens',    Writable => 'string' },
@@ -3172,6 +3314,10 @@ my %base64coord = (
         Name => 'SilentPhotography',
         PrintConv => \%offOn,
     },
+    0x00c0 => { #40
+        Name => 'NativeISOInfo',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::NativeISOInfo' },
+    },
     0x00c3 => {
         Name => 'BarometerInfo',
         SubDirectory => {
@@ -3778,11 +3924,13 @@ my %base64coord = (
 %Image::ExifTool::Nikon::PictureControl3 = (
     %binaryDataAttrs,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
+    DATAMEMBER => [ 0 ],
     # NOTE: Must set ByteOrder in SubDirectory if any multi-byte integer tags added
     0 => {
         Name => 'PictureControlVersion',
         Format => 'undef[4]',
         Writable => 0,
+        RawConv => '$$self{PictureControlVersion} = $val',
     },
     8 => {
         Name => 'PictureControlName',
@@ -3798,16 +3946,36 @@ my %base64coord = (
         PrintConv => \&FormatString,
         PrintConvInv => 'uc($val)',
     },
-    54 => { # (NC)
+    52 => { #40 (Z6III/Z8)
         Name => 'PictureControlAdjust',
+        Condition => '$$self{PictureControlVersion} ge "0310"',
+        PrintConv => {
+            0 => 'Default Settings',
+            1 => 'Quick Adjust', # (NC)
+            2 => 'Full Control',
+        },
+    },
+    53 => { #40 (Z6III/Z8)
+        Name => 'PictureControlQuickAdjust',
+        Condition => '$$self{PictureControlVersion} ge "0310"',
+        DelValue => 0xff,
+        ValueConv => '$val - 0x80',
+        ValueConvInv => '$val + 0x80',
+        PrintConv => 'Image::ExifTool::Nikon::PrintPC($val)',
+        PrintConvInv => 'Image::ExifTool::Nikon::PrintPCInv($val)',
+    },
+    54 => { # (NC) (always 1 for version 0310)
+        Name => 'PictureControlAdjust',
+        Condition => '$$self{PictureControlVersion} lt "0310"',
         PrintConv => {
             0 => 'Default Settings',
             1 => 'Quick Adjust',
             2 => 'Full Control',
         },
     },
-    55 => { # (NC)
+    55 => { # (NC) (effect level of Creative Picture Controls for version 0310?)
         Name => 'PictureControlQuickAdjust',
+        Condition => '$$self{PictureControlVersion} lt "0310"',
         DelValue => 0xff,
         ValueConv => '$val - 0x80',
         ValueConvInv => '$val + 0x80',
@@ -4923,7 +5091,7 @@ my %base64coord = (
 %Image::ExifTool::Nikon::AFInfo2V0400 = (
     %binaryDataAttrs,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
-    DATAMEMBER => [ 0, 4, 5, 7, 66, 68 ],
+    DATAMEMBER => [ 0, 4, 5, 7, 62, 66, 68 ],
     NOTES => q{
         AF information for Nikon cameras with the Expeed 7 processor: The Zf, Z6_3,
         Z8, Z9, Z50_2 and Z5_2.
@@ -4966,6 +5134,7 @@ my %base64coord = (
         Name => 'AFPointsUsed', # Z8 and Z9 (AFInfo2Version 0400)
         Condition => '$$self{Model} =~ /^NIKON (Z 8|Z 9)\b/i and ($$self{AFAreaModeUsed} == 197 or $$self{AFAreaModeUsed} == 207)',
         Format => 'undef[51]',
+        RawConv => '$$self{FILE_TYPE} ne "MOV" || $val =~ /[^\0]/ ? $val : undef',
         Notes => 'either AFPointsUsed or AFAreaX/YPosition will be set, but not both',
         ValueConv => 'join(" ", unpack("H2"x51, $val))',
         ValueConvInv => '$val=~tr/ //d; pack("H*",$val)',
@@ -4975,6 +5144,7 @@ my %base64coord = (
         Name => 'AFPointsUsed', # Z6iii & Zf (AFInfo2Version 0401) and Z5ii (AFInfo2Version 0402)
         Condition => '$$self{Model} =~ /^NIKON (Z6_3|Z f|Z5_2|ZR)\b/i and ($$self{AFAreaModeUsed} == 197 or $$self{AFAreaModeUsed} == 207)',
         Format => 'undef[38]',
+        RawConv => '$$self{FILE_TYPE} ne "MOV" || $val =~ /[^\0]/ ? $val : undef',
         ValueConv => 'join(" ", unpack("H2"x38, $val))',
         ValueConvInv => '$val=~tr/ //d; pack("H*",$val)',
         PrintConv => sub { PrintAFPoints(shift, \@afPoints299) },
@@ -4983,6 +5153,7 @@ my %base64coord = (
         Name => 'AFPointsUsed', # Z50ii (AFInfo2Version 0402)
         Condition => '$$self{Model} =~ /^NIKON Z50_2\b/i and ($$self{AFAreaModeUsed} == 197 or $$self{AFAreaModeUsed} == 207)',
         Format => 'undef[29]',
+        RawConv => '$$self{FILE_TYPE} ne "MOV" || $val =~ /[^\0]/ ? $val : undef',
         ValueConv => 'join(" ", unpack("H2"x29, $val))',
         ValueConvInv => '$val=~tr/ //d; pack("H*",$val)',
         PrintConv => sub { PrintAFPoints(shift, \@afPoints231) },
@@ -4991,7 +5162,7 @@ my %base64coord = (
     0x3e => {
         Name => 'AFImageWidth',
         Format => 'int16u',
-        RawConv => '$val ? $val : undef',
+        RawConv => '($$self{AFImageWidth} = $val) ? $val : undef',
     },
     0x40 => {
         Name => 'AFImageHeight',
@@ -5059,6 +5230,7 @@ my %base64coord = (
     },
     0x4a => {
         Name => 'FocusResult',
+        Condition => '$$self{FILE_TYPE} ne "MOV" || $$self{AFImageWidth}', # (AF information is blank in Z6III videos)
         # in Manual Foucs mode, reflects the state of viewfinder focus indicator.
         # In AF-C or AF-S, reflects the result of the last AF operation.
         PrintConv => { 0=> "Out of Focus", 1=>"Focus"},
@@ -5918,7 +6090,7 @@ my %nikonFocalConversions = (
     0x4c => { #28
         Name => 'FocusDistanceRangeWidth',     #reflects the number of discrete absolute lens positions that are mapped to the reported FocusDistance.  Will be 1 near CFD reflecting very narrow focus distance bands (i.e., quite accurate).  Near Infinity will be something like 32.  Note: 0 at infinity.
         Format => 'int8u',
-        Condition => '$$self{LensID} and $$self{LensID} != 0 and $$self{FocusMode} ne "Manual"',
+        Condition => '$$self{LensID} and $$self{LensID} != 0 and $$self{FocusMode} !~ /^manual/i',
         RawConv => '$$self{FocusDistanceRangeWidth} = $val',
         Unknown => 1,
     },
@@ -5935,7 +6107,7 @@ my %nikonFocalConversions = (
     },
     0x56 => { #28   #not valid for focus mode M
         Name => 'LensDriveEnd',     # byte contains: 1 at CFD/MOD; 2 at Infinity; 0 otherwise
-        Condition => '$$self{LensID} and $$self{LensID} != 0 and $$self{FocusMode} ne "Manual"',   #valid for Z-mount lenses in focus modes other than M
+        Condition => '$$self{LensID} and $$self{LensID} != 0 and $$self{FocusMode} !~ /^manual/i',   #valid for Z-mount lenses in focus modes other than M
         Format => 'int8u',
         RawConv => 'unless (defined $$self{FocusDistanceRangeWidth} and not $$self{FocusDistanceRangeWidth}) { if ($val == 0 ) {$$self{LensDriveEnd} = "No"} else { $$self{LensDriveEnd} = "CFD"} } else{ $$self{LensDriveEnd} = "Inf"}',
         Unknown => 1,
@@ -8632,7 +8804,7 @@ my %nikonFocalConversions = (
     CHECK_PROC => \&Image::ExifTool::CheckBinaryData,
     VARS => { ID_LABEL => 'Index', NIKON_OFFSETS => 0x24 },
     DATAMEMBER => [ 0x04 ],
-    IS_SUBDIR => [ 0x30, 0x88, 0x90 ],
+    IS_SUBDIR => [ 0x30, 0x88, 0x90, 0x94 ],
     WRITABLE => 1,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
     NOTES => 'These tags are extracted from encrypted data in images from the Z6III.',
@@ -8712,6 +8884,36 @@ my %nikonFocalConversions = (
             Start => '$val',
         },
     }],
+    0x94 => { # (videos only, 0 in stills)
+        Name => 'RecordingInfoOffset',
+        Condition => '$$self{Model} =~ /^NIKON Z6_3\b/i and $$self{FirmwareVersion} and $$self{FirmwareVersion} ge "02.00"',
+        RawConv => '$val || undef',
+        Format => 'int32u',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::RecordingInfoZ6III', Start => '$val' },
+    },
+);
+
+# recording statistics in Z6III videos (ref 40)
+%Image::ExifTool::Nikon::RecordingInfoZ6III = (
+    %binaryDataAttrs,
+    GROUPS => { 0 => 'MakerNotes', 2 => 'Video' },
+    FORMAT => 'int32u',
+    NOTES => q{
+        Recording statistics found in videos from the Z6III (firmware 2.00 and
+        later).
+    },
+    0 => { Name => 'RecordingInfoVersion',  Unknown => 1 },
+    2 => { Name => 'RecordingEndReason',    PrintConv => { 0 => 'Normal', 2 => 'Error' }, Unknown => 1 },
+    4 => { Name => 'Temperature2Start',     %tempInfo },
+    6 => { Name => 'Temperature2End',       %tempInfo },
+    8 => { Name => 'Temperature3Start',     %tempInfo, Unknown => 1 },
+    10 => { Name => 'Temperature3End',      %tempInfo, Unknown => 1 },
+    16 => { Name => 'CardWriteSpeedMax',    %mbpsInfo },
+    17 => { Name => 'CardWriteSpeedMin',    %mbpsInfo },
+    18 => { Name => 'CardWriteSpeedAverage',%mbpsInfo },
+    20 => { Name => 'CardWriteSpeedLast20', Format => 'int32u[20]', Unknown => 1 },
+    40 => { Name => 'CardWriteSpeedNextSlot', Unknown => 1 },
+    42 => { Name => 'RecordingEventFlags', PrintConv => 'sprintf("0x%x",$val)', PrintConvInv => 'hex($val)', Unknown => 1 },
 );
 
 # shot information for the Z7II firmware 1.00 (encrypted) - ref 28
@@ -9042,7 +9244,6 @@ my %nikonFocalConversions = (
         PrintConv => q{
             return 'Off' if $val == 0 ;
             my $i = sprintf("Frame %.0f of %.0f",$val, $$self{FocusShiftNumberShots}); # something like Frame 1 of 100"
-            if ($$self{PixelShiftActive} and $$self{PixelShiftActive} eq 1) {$i = sprintf("Frame %.0f",$val);}   #for the Z8 fw3 with PixelShift Enabled, the frame count is correct, but the frame total needs to be multiplied by the number of PixelShift frames (which I cannot find)
             return "On: $i"
         },
     },
@@ -9082,7 +9283,6 @@ my %nikonFocalConversions = (
         PrintConv => q{
             return 'Off' if $val == 0 ;
             my $i = sprintf("Frame %.0f of %.0f",$val, $$self{FocusShiftNumberShots}); # something like Frame 1 of 100"
-            if ($$self{PixelShiftActive} and $$self{PixelShiftActive} eq 1) {$i = sprintf("Frame %.0f",$val);}   #for the Z8 fw3 with PixelShift Enabled, the frame count is correct, but the frame total needs to be multiplied by the number of PixelShift frames (which I cannot find)
             return "On: $i"
         },
         Hook => '$varSize += 2 if $$self{Model} =~ /^NIKON Z 8/ and $$self{FirmwareVersion} and $$self{FirmwareVersion} ge "03.00"',  # 2 bytes were added with Z8 firmware 3.0 support for pixel shift when focus stacking
@@ -9417,7 +9617,7 @@ my %nikonFocalConversions = (
     106 => {
         Name => 'AutoCaptureCriteriaSubjectType',
         Condition => '$$self{AutoCapturedFrame} and $$self{AutoCapturedFrame} ne 0',
-        ValueConv => '$val + 1',    # change value range to align with %subjectDetectionZ9 
+        ValueConv => '$val + 1',    # change value range to align with %subjectDetectionZ9
         ValueConvInv => '$val - 1',
         PrintConv => \%subjectDetectionZ9,
     },
@@ -9459,7 +9659,7 @@ my %nikonFocalConversions = (
     %binaryDataAttrs,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
     NOTES => 'These tags are used by the Z6III.',
-    DATAMEMBER => [ 360, 444, 492, 496, 536, 724, 748, 832, 838, 852, 880, 904, 1050 ],
+    DATAMEMBER => [ 360, 364, 444, 492, 496, 536, 724, 748, 832, 838, 852, 880, 904, 1050 ],
     IS_SUBDIR => [ 1255 ],
     360 => {
         Name => 'SingleFrame',    #0=> Single Frame 1=> one of the continuous modes
@@ -9467,8 +9667,10 @@ my %nikonFocalConversions = (
         RawConv => '$$self{SingleFrame} = $val',
     },
     364 => {
-        Name => 'HighFrameRate',        #CH and C30/C60/C120 but not CL
+        Name => 'HighFrameRate',  #CH and C30/C60/C120 but not CL
         PrintConv => \%highFrameRateZ9,
+        # (Hook ref 40, not tested on firmware 1.10/1.11)
+        Hook => '$varSize += 4 if $$self{FirmwareVersion} and $$self{FirmwareVersion} ge "01.10"',  # MovieShutterAngle (int32u at 384) was added in firmware 1.10
     },
     444 => {
         Name => 'MultipleExposureMode',
@@ -9510,6 +9712,7 @@ my %nikonFocalConversions = (
     },
     536 => {
         Name => 'FocusShiftNumberShots',
+        Format => 'int32u',
         RawConv => '$$self{FocusShiftNumberShots} = $val',
     },
     540 => {
@@ -9628,15 +9831,19 @@ my %nikonFocalConversions = (
     902 => { Name => 'HighFrequencyFlickerReduction', PrintConv => \%offOn, Unknown => 1 },
     904 => { Name => 'PixelShiftShooting', RawConv => '$$self{PixelShiftShooting} = $val',  PrintConv => \%multipleExposureModeZ9 },   #off/on/on (series)
     906 => { Name => 'PixelShiftNumberShots', Condition => '$$self{PixelShiftShooting} > 0', PrintConv => \%pixelShiftNumberShots },
-    908 => { Name => 'PixelShiftDelay',       Condition => '$$self{PixelShiftShooting} > 0', PrintConv => '$val == 0? "No Delay" : sprintf("%.0f sec",$val)' },  #seconds in set {0,1,2,3,5,10}
+    908 => { Name => 'PixelShiftDelay',       Condition => '$$self{PixelShiftShooting} > 0', PrintConv => \%pixelShiftDelay },
     910 => { Name => 'PixelShiftInterval',    Condition => '$$self{PixelShiftShooting} > 0', PrintConv => '$val == 0? "No Delay" : sprintf("%.0f sec",$val)' },  #seconds in integer range [0,30]
     1002 => { Name => 'SubjectDetectionAreaMF',       PrintConv => \%subjectDetectionAreaMZ6III }, #new tag with Z6III
     1004 => { Name => 'LinkVRToFocusPoint', PrintConv => \%offOn, Unknown => 1 },                  #new tag with Z6III
     #1044 => { Name => 'MovieFrameRateH264',PrintConv => \%movieFrameRateZ6III, Unknown => 1 },    #new tag with Z6III - only valid for H.264, frame rates for other movie types are at 1164
     1046 => { Name => 'MovieSlowMotion',    PrintConv => \%movieSlowMotion,  Unknown => 1 },
     1050 => { Name => 'MovieType',          RawConv => '$$self{MovieType} = $val' ,        PrintConv => \%movieTypeZ9},
-    1162 => { Name => 'MovieFrameSize',     PrintConv => \%movieFrameSizeZ9, Unknown => 1 },
-    1164 => { Name => 'MovieFrameRate',     Condition => '$$self{MovieType}  != 1',   PrintConv => \%movieFrameRateZ6III, Unknown => 1 },
+    1162 => { Name => 'MovieFrameSize', Condition => '$$self{MovieType} == 2', PrintConv => \%movieFrameSizeZ9, Unknown => 1 },
+    1164 => { Name => 'MovieFrameRate', Condition => '$$self{MovieType} == 2', PrintConv => \%movieFrameRateZ6III, Unknown => 1 },
+    1166 => { Name => 'MovieFrameSize', Condition => '$$self{MovieType} == 3', PrintConv => \%movieFrameSizeZ9, Unknown => 1 },
+    1168 => { Name => 'MovieFrameRate', Condition => '$$self{MovieType} == 3', PrintConv => \%movieFrameRateZ6III, Unknown => 1 },
+    1170 => { Name => 'MovieFrameSize', Condition => '$$self{MovieType} == 4', PrintConv => \%movieFrameSizeZ9, Unknown => 1 },
+    1172 => { Name => 'MovieFrameRate', Condition => '$$self{MovieType} == 4', PrintConv => \%movieFrameRateZ6III, Unknown => 1 },
     1255 => {
         Name => 'CustomSettingsZ6III',
         Format => 'undef[700]',
@@ -9657,8 +9864,29 @@ my %nikonFocalConversions = (
     %binaryDataAttrs,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
     NOTES => 'These tags are used by the Z6III.',
-    DATAMEMBER => [ 360, 448, 496, 500, 540, 712, 736, 832 ],
+    DATAMEMBER => [ 360, 448, 496, 500, 540, 712, 736, 820, 826, 840, 868, 892, 962 ],
     IS_SUBDIR => [ 1167 ],
+    352 => {
+        Name => 'MenuExposureTime',
+        Format => 'int16s',
+        Unknown => 1,
+        ValueConv => '2 ** (-$val/24)',
+        PrintConv => 'Image::ExifTool::Exif::PrintExposureTime($val)',
+    },
+    354 => {
+        Name => 'MenuFNumber',
+        Format => 'int16u',
+        Unknown => 1,
+        ValueConv => '2 ** ($val/48)',
+        PrintConv => 'sprintf("%.1f",$val)',
+    },
+    358 => {
+        Name => 'MenuISO',
+        Format => 'int16u',
+        Unknown => 1,
+        ValueConv => '100 * 2 ** (($val-120)/24)',
+        PrintConv => 'sprintf("%.0f",$val)',
+    },
     360 => {
         Name => 'SingleFrame',    #0=> Single Frame 1=> one of the continuous modes
         #Hidden => 1,
@@ -9667,6 +9895,12 @@ my %nikonFocalConversions = (
     364 => {
         Name => 'HighFrameRate',        #CH and C30/C60/C120 but not CL
         PrintConv => \%highFrameRateZ9,
+    },
+    384 => {
+        Name => 'MovieShutterAngle',
+        Format => 'int32u',
+        ValueConv => '$val/100',
+        PrintConv => 'sprintf("%.1f deg",$val)',
     },
     448 => {
         Name => 'MultipleExposureMode',
@@ -9708,6 +9942,7 @@ my %nikonFocalConversions = (
     },
     540 => {
         Name => 'FocusShiftNumberShots',
+        Format => 'int32u',
         RawConv => '$$self{FocusShiftNumberShots} = $val',
     },
     544 => {
@@ -9721,7 +9956,22 @@ my %nikonFocalConversions = (
         Name => 'FocusShiftExposureLock',
         PrintConv => \%offOn,
     },
-    618 => { Name => 'PhotoShootingMenuBankImageArea', PrintConv => \%imageAreaZ9 },  
+    618 => { Name => 'PhotoShootingMenuBankImageArea', PrintConv => \%imageAreaZ9 },
+    620 => {
+        Name => 'ImageCombination',
+        Format => 'int16u',
+        PrintConv => { 0 => 'RAW + JPEG/HEIF', 1 => 'RAW', 3 => 'JPEG/HEIF' },
+    },
+    626 => {
+        Name => 'ImageSize',
+        Format => 'int16u',
+        PrintConv => { 0 => 'Large', 1 => 'Medium', 2 => 'Small' },
+    },
+    630 => {
+        Name => 'NEFCompressionSetting',
+        Format => 'int16u',
+        PrintConv => { 1 => 'Lossless', 3 => 'High Efficiency*', 4 => 'High Efficiency' },
+    },
     634 => { Name => 'AutoISO', PrintConv => \%offOn },
     636 => {
         Name => 'ISOAutoHiLimit',
@@ -9731,11 +9981,67 @@ my %nikonFocalConversions = (
         ValueConvInv => '8 * ($val + 104)',
         PrintConv => \%iSOAutoHiLimitZ6III,
     },
+    648 => {
+        Name => 'WhiteBalanceSetting',
+        Format => 'int16u',
+        PrintConv => {
+            0 => 'Auto',
+            1 => 'Incandescent',
+            2 => 'Fluorescent',
+            3 => 'Direct Sunlight',
+            4 => 'Flash',
+            5 => 'Cloudy',
+            6 => 'Shade',
+            7 => 'Color Temperature',
+            8 => 'Preset Manual',
+            9 => 'Natural Light Auto',
+        },
+    },
+    696 => {
+        Name => 'ColorSpaceSetting',
+        Format => 'int16u',
+        PrintConv => { 0 => 'sRGB', 1 => 'Adobe RGB' },
+    },
+    698 => {
+        Name => 'ActiveD-LightingSetting',
+        Format => 'int16u',
+        PrintConv => {
+            0 => 'Off',
+            2 => 'Low',
+            3 => 'Normal',
+            4 => 'High',
+            5 => 'Extra High',
+            6 => 'Extra High 1',
+            7 => 'Extra High 2',
+            10 => 'Auto',
+        },
+    },
+    700 => {
+        Name => 'LongExposureNR',
+        Unknown => 1,
+        PrintConv => \%offOn,
+    },
+    702 => {
+        Name => 'HighISONRSetting',
+        Format => 'int16u',
+        PrintConv => \%offLowNormalHighZ7,
+    },
+    704 => {
+        Name => 'VignetteControlSetting',
+        Format => 'int16u',
+        PrintConv => \%offLowNormalHighZ7,
+    },
     706 => {
         Name => 'DiffractionCompensation',
         Format => 'int8u',
         PrintConv => \%offOn,
     },
+    707 => {
+        Name => 'AutoDistortionControl',
+        Format => 'int8u',
+        PrintConv => \%offOn,
+    },
+    708 => { Name => 'FlickerReductionShooting',PrintConv => \%offOn },
     710 => { Name => 'NikonMeteringMode',   PrintConv => \%meteringModeZ7},
     712 => {
         Name => 'FlashControlMode',
@@ -9784,10 +10090,107 @@ my %nikonFocalConversions = (
         PrintConv => '$val>0.99 ? "Full" : sprintf("%.1f%%",$val*100)',
         PrintConvInv => '$val=~/(\d+)/ ? $1/100 : 1',
     },
+    814 => {
+        Name => 'FlashModeSetting',
+        Format => 'int16u',
+        Unknown => 1,
+        PrintConv => {
+            0 => 'Fill Flash',
+            1 => 'Red-eye Reduction',
+            2 => 'Slow Sync + Red-eye',
+            3 => 'Slow Sync',
+            4 => 'Rear-curtain Sync',
+            6 => 'Off',
+        },
+    },
+    818 => {
+        Name => 'FocusModeSetting',
+        Format => 'int16u',
+        PrintConv => { 0 => 'Manual', 1 => 'AF-S', 2 => 'AF-C' },
+    },
+    820 => { # (moved from index 832 by ref 40)
+        Name => 'AFAreaMode',
+        RawConv => '$$self{AFAreaMode} = $val',
+        PrintConv => \%aFAreaModeZ9,
+    },
     822 => { Name => 'VRMode',   PrintConv => \%vRModeZ9},
-    832 => { Name => 'AFAreaMode', RawConv => '$$self{AFAreaMode} = $val', PrintConv => \%aFAreaModeZ9},
+    826 => {
+        Name => 'BracketSet',
+        RawConv => '$$self{BracketSet} = $val',
+        PrintConv => \%bracketSetZ9,
+    },
+    828 => {
+        Name => 'BracketProgram',
+        Condition => '$$self{BracketSet} < 3',
+        Notes => 'AE and/or Flash Bracketing',
+        PrintConv => \%bracketProgramZ9,
+    },
+    830 => {
+        Name => 'BracketIncrement',
+        Condition => '$$self{BracketSet} < 3',
+        Notes => 'AE and/or Flash Bracketing',
+        PrintConv => \%bracketIncrementZ9,
+    },
+    840 => {
+        Name => 'HDR',
+        RawConv => '$$self{HDR} = $val',
+        PrintConv => \%multipleExposureModeZ9,
+    },
+    842 => { Name => 'HDRSaveIndividualRAW', PrintConv => \%offOn, Unknown => 1 },
+    846 => { Name => 'SecondarySlotFunction', PrintConv => \%secondarySlotFunctionZ9 },
+    852 => { Name => 'HDRLevel', Condition => '$$self{HDR} ne 0', PrintConv => \%hdrLevelZ8 },
+    856 => {
+        Name => 'Slot2JpgSize',
+        Unknown => 1,
+        PrintConv => { 0 => 'Large (6048x4032)', 1 => 'Medium (4528x3024)', 2 => 'Small (3024x2016)' },
+    },
     866 => { Name => 'SubjectDetection',      PrintConv => \%subjectDetectionZ9 },
+    868 => {
+        Name => 'DynamicAFAreaSize',
+        Condition => '$$self{AFAreaMode} == 2',
+        RawConv => '$$self{DynamicAFAreaSize} = $val',
+        PrintConv => \%dynamicAfAreaModesZ9,
+    },
+    872 => { Name => 'ToneMap',                       PrintConv => { 0 => 'SDR', 1 => 'HLG' }, Unknown => 1 },
+    876 => { Name => 'PortraitImpressionBalance',     PrintConv => \%portraitImpressionBalanceZ8 },
+    890 => { Name => 'HighFrequencyFlickerReduction', PrintConv => \%offOn, Unknown => 1 },
+    892 => { Name => 'PixelShiftShooting', RawConv => '$$self{PixelShiftShooting} = $val',  PrintConv => \%multipleExposureModeZ9 },   #off/on/on (series)
+    894 => { Name => 'PixelShiftNumberShots', Condition => '$$self{PixelShiftShooting} > 0', PrintConv => \%pixelShiftNumberShots },
+    896 => { Name => 'PixelShiftDelay',       Condition => '$$self{PixelShiftShooting} > 0', PrintConv => \%pixelShiftDelay },
+    898 => { Name => 'PixelShiftInterval',    Condition => '$$self{PixelShiftShooting} > 0', PrintConv => '$val == 0? "No Delay" : sprintf("%.0f sec",$val)' },  #seconds in integer range [0,30]
+    899 => { Name => 'PixelShiftElectronicShutter', PrintConv => \%offOn, Unknown => 1 },
+    904 => { Name => 'AutoCaptureUserPreset', Format => 'int16u', PrintConv => '"User preset " . ($val+1)', Unknown => 1 },
+    910 => { Name => 'SubjectDetectionAreaMF',       PrintConv => \%subjectDetectionAreaMZ6III }, #new tag with Z6III
     912 => { Name => 'LinkVRToFocusPoint',       PrintConv => \%offOn, Unknown => 1 },
+    914 => { Name => 'DXImageSize', Format => 'int16u', PrintConv => { 0 => 'Large', 1 => 'Medium', 2 => 'Small' }, Unknown => 1 },
+    916 => { Name => 'EnableDXImageSizes', PrintConv => \%offOn, Unknown => 1 },
+    952 => { Name => 'MovieImageArea', Format => 'int16u', PrintConv => { 4 => 'FX', 5 => 'DX' } },
+    958 => { Name => 'MovieSlowMotion',    PrintConv => \%movieSlowMotion,  Unknown => 1 },
+    962 => { Name => 'MovieType',          RawConv => '$$self{MovieType} = $val' ,        PrintConv => \%movieTypeZ9},
+    964 => { Name => 'MovieISOAutoMax', Format => 'int16u', ValueConv => '100 * 2 ** (($val-120)/24)', PrintConv => 'sprintf("%.0f",$val)', Unknown => 1 },
+    966 => { Name => 'MovieAutoISO', PrintConv => \%offOn, Unknown => 1 },
+    968 => { Name => 'MovieISO', Format => 'int16u', ValueConv => '100 * 2 ** (($val-120)/24)', PrintConv => 'sprintf("%.0f",$val)', Unknown => 1 },
+    1022 => { Name => 'MovieHighISONR', Format => 'int16u', PrintConv => \%offLowNormalHighZ7, Unknown => 1 },
+    1032 => { Name => 'MovieFocusMode', Format => 'int16u', PrintConv => { 0 => 'Manual', 1 => 'AF-S', 2 => 'AF-C', 4 => 'AF-F' } },
+    1034 => { Name => 'MovieAFAreaMode', Format => 'int16u', PrintConv => \%aFAreaModeZ9 },
+    1042 => { Name => 'MovieMicrophone', Format => 'int16u', PrintConv => { 0 => 'Off', 1 => 'Auto', 2 => 'Manual' } },
+    1046 => { Name => 'MovieAttenuator', PrintConv => \%offOn, Unknown => 1 },
+    1054 => { Name => 'MovieTimecode', Format => 'int16u', PrintConv => { 0 => 'On', 1 => 'On (with HDMI output)', 2 => 'Off' }, Unknown => 1 },
+    1056 => { Name => 'MovieTimecodeCountUp', Format => 'int16u', PrintConv => { 0 => 'Record Run', 1 => 'Free Run' }, Unknown => 1 },
+    1060 => { Name => 'MovieTimecodeDropFrame', PrintConv => \%offOn, Unknown => 1 },
+    1062 => { Name => 'MovieDestination', Format => 'int16u', PrintConv => { 0 => 'CFexpress/XQD Slot', 1 => 'SD Slot' }, Unknown => 1 },
+    1072 => { Name => 'MovieToneModeH265', Format => 'int16u', Condition => '$$self{MovieType} == 3', PrintConv => \%movieToneMapZ9 },
+    1074 => { Name => 'MovieFrameSize', Condition => '$$self{MovieType} == 2', PrintConv => \%movieFrameSizeZ9, Unknown => 1 },
+    1076 => { Name => 'MovieFrameRate', Condition => '$$self{MovieType} == 2', PrintConv => \%movieFrameRateZ6III, Unknown => 1 },
+    1078 => { Name => 'MovieFrameSize', Condition => '$$self{MovieType} == 3', PrintConv => \%movieFrameSizeZ9, Unknown => 1 },
+    1080 => { Name => 'MovieFrameRate', Condition => '$$self{MovieType} == 3', PrintConv => \%movieFrameRateZ6III, Unknown => 1 },
+    1082 => { Name => 'MovieFrameSize', Condition => '$$self{MovieType} == 4', PrintConv => \%movieFrameSizeZ9, Unknown => 1 },
+    1084 => { Name => 'MovieFrameRate', Condition => '$$self{MovieType} == 4', PrintConv => \%movieFrameRateZ6III, Unknown => 1 },
+    1088 => { Name => 'MovieSubjectDetection', Format => 'int16u', PrintConv => \%subjectDetectionZ9 },
+    1094 => { Name => 'MoviePortraitImpressionBalance', Format => 'int16u', PrintConv => \%portraitImpressionBalanceZ8, Unknown => 1 },
+    1110 => { Name => 'MovieSubjectDetectionAreaMF', Format => 'int16u', PrintConv => \%subjectDetectionAreaMZ6III, Unknown => 1 },
+    1112 => { Name => 'MovieExternalAudioInput', Format => 'int16u', PrintConv => { 1 => 'External Microphone', 2 => 'Line' }, Unknown => 1 },
+    1114 => { Name => 'MovieDigitalFlickerReduction', PrintConv => \%offOn, Unknown => 1 },
     1167 => {
         Name => 'CustomSettingsZ6III',
         Format => 'undef[700]',
@@ -9796,6 +10199,12 @@ my %nikonFocalConversions = (
     2212 => { Name => 'Language',           PrintConv => \%languageZ9, Unknown => 1 },
     2214 => { Name => 'TimeZone',           PrintConv => \%timeZoneZ9, SeparateTable => 'TimeZone' },
     2220 => { Name => 'MonitorBrightness',  PrintConv => \%monitorBrightnessZ9, Unknown => 1 },        # settings: -5 to +5 and Lo1, Lo2, Hi1, Hi2
+    2438 => { Name => 'EmptySlotRelease',   PrintConv => { 0 => 'Disable Release', 1 => 'Enable Release' }, Unknown => 1 },
+    2444 => { Name => 'EnergySavingMode',   PrintConv => \%offOn, Unknown => 1 },
+    2470 => { Name => 'USBPowerDelivery',   PrintConv => \%offOn, Unknown => 1 },
+    2474 => { Name => 'SaveFocusPosition',  PrintConv => \%offOn, Unknown => 1 },
+    2481 => { Name => 'SilentPhotography',  PrintConv => \%offOn, Unknown => 1 },
+    2490 => { Name => 'AirplaneMode',       PrintConv => \%offOn, Unknown => 1 },
 ),
 
 %Image::ExifTool::Nikon::MenuSettingsZ7II = (
@@ -12051,6 +12460,7 @@ my %nikonFocalConversions = (
         },
         {
             Name => 'FlashGroupACompensation',
+            Condition => '$$self{FlashGroupAControlMode} > 0',
             Format => 'int8s',
             ValueConv => '-($val-2)/6',
             ValueConvInv => '-6 * $val + 2',
@@ -12069,6 +12479,7 @@ my %nikonFocalConversions = (
         },
         {
             Name => 'FlashGroupBCompensation',
+            Condition => '$$self{FlashGroupBControlMode} > 0',
             Format => 'int8s',
             ValueConv => '-($val-2)/6',
             ValueConvInv => '-6 * $val + 2',
@@ -12087,6 +12498,7 @@ my %nikonFocalConversions = (
         },
         {
             Name => 'FlashGroupCCompensation',
+            Condition => '$$self{FlashGroupCControlMode} > 0',
             Format => 'int8s',
             ValueConv => '-($val-2)/6',
             ValueConvInv => '-6 * $val + 2',
@@ -12147,6 +12559,7 @@ my %nikonFocalConversions = (
         PrintConv => {
             0 => 'Off',
             1 => 'Multiple Exposure',
+            2 => 'Image Overlay',
             3 => 'HDR',
         },
     },
@@ -12300,7 +12713,7 @@ my %nikonFocalConversions = (
 %Image::ExifTool::Nikon::MakerNotes0x56 = (
     %binaryDataAttrs,
     GROUPS => { 0 => 'MakerNotes' },
-    DATAMEMBER => [ 4, 12 ],
+    DATAMEMBER => [ 4 ],
     0 => {
         Name => 'FirmwareVersion56',
         Format => 'string[4]',
@@ -12319,7 +12732,7 @@ my %nikonFocalConversions = (
         Name => 'BurstStartSlotNumber',
         Format => 'int32u',
         Condition => '$$self{BurstFlag}',
-        Mask => 0x20000000,
+        Mask => 0x60000000,
         ValueConv => '$val + 1',
         ValueConvInv => '$val - 1',
     },
@@ -12356,10 +12769,8 @@ my %nikonFocalConversions = (
         Condition => '$$self{BurstFlag}',
     },
     12 => {
-        Name => 'PixelShiftActive',    # 1 => Pixel shift enabled (either directly or thru Focus Shift Shooting with Z8 fw 3.0)
-        RawConv => '$$self{PixelShiftActive} = $val',
+        Name => 'BurstInfoValid',
         PrintConv => { 0 => 'No', 1 => 'Yes' },
-        #Hidden => 1
     },
 );
 
@@ -12390,7 +12801,346 @@ my %nikonFocalConversions = (
         Name => 'OpticalCenterShift',  # Z-series optical center shift (IBIS sensor position)
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::OpticalCenterShift' },
     },
-    # 0x09 - undef[36]
+    # 0x09 - undef[36]: same as MakerNotes WB_RBLevels
+    # 0x0a - undef[14]: same as MakerNotes BlackLevel
+    # 0x0b - undef[14]: same as MakerNotes CropArea
+    # 0x0d - undef[8]: same as MakerNotes NEFCompression
+    # 0x0e - undef[46,624]: same as MakerNotes NEFLinearizationTable
+    # 0x0f - undef[14]: same as MakerNotes HEInfo
+    # 0x10 - undef[8]: same as MakerNotes ColorTemperatureAuto
+    0x12 => { #40
+        Name => 'CameraToXYZInfo',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::CameraToXYZInfo' },
+    },
+    # 0x13 - undef[186]: white balance table, 10 x { int16u Kelvin, rational32u red, rational32u blue }
+    # (all blocks end with a little-endian CRC-16/CCITT-FALSE)
+);
+
+# color matrix for D65 illuminant, constant for each model (ref 40)
+%Image::ExifTool::Nikon::CameraToXYZInfo = (
+    %binaryDataAttrs,
+    GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
+    0 => {
+        Name => 'CameraToXYZVersion',
+        Format => 'string[4]',
+    },
+    4 => {
+        Name => 'CameraToXYZMatrix',
+        Format => 'rational64s[9]',
+    },
+);
+
+# long form of DistortionInfo, with 2 additional sets of coefficients (ref 28/40)
+%Image::ExifTool::Nikon::DistortionInfo2 = (
+    %binaryDataAttrs,
+    GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
+    0 => {
+        Name => 'DistortionCorrectionVersion',
+        Format => 'string[4]',
+    },
+    # 0x04 - int8u: same as DistortionCorrection in DistortionInfo
+    # 0x05 - int8u: 3 (number of coefficient sets?)
+    0x14 => {
+        Name => 'RadialDistortionCoefficient1',
+        Format => 'rational64s',
+        PrintConv => 'sprintf("%.5f",$val)',
+    },
+    0x1c => {
+        Name => 'RadialDistortionCoefficient2',
+        Format => 'rational64s',
+        PrintConv => 'sprintf("%.5f",$val)',
+    },
+    0x24 => {
+        Name => 'RadialDistortionCoefficient3',
+        Format => 'rational64s',
+        PrintConv => 'sprintf("%.5f",$val)',
+    },
+    # 0x40, 0x48, 0x50 - rational64s: second set of coefficients
+    # 0x6c, 0x74, 0x7c - rational64s: third set of coefficients
+    0x98 => {
+        Name => 'RadialDistortionCoefficient4',
+        Format => 'rational64s',
+        PrintConv => 'sprintf("%.5f",$val)',
+    },
+);
+
+# firmware version information (photos only, ref 40)
+%Image::ExifTool::Nikon::FirmwareInfo = (
+    %binaryDataAttrs,
+    GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
+    0 => {
+        Name => 'FirmwareInfoVersion',
+        Format => 'string[4]',
+        Writable => 0,
+    },
+    8 => {
+        Name => 'FirmwareVersion40',
+        Format => 'string[4]',
+        Writable => 0,
+        PrintConv => '$_=$val;s/^(\d{2})/$1\./;s/^0//;$_',
+    },
+);
+
+# metering information (ref 40)
+%Image::ExifTool::Nikon::MeteringInfo = (
+    %binaryDataAttrs,
+    GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
+    0 => {
+        Name => 'MeteringInfoVersion',
+        Format => 'string[4]',
+        Writable => 0,
+    },
+    4 => {
+        Name => 'MeteringMode',
+        PrintConv => {
+            1 => 'Center-weighted Average',
+            2 => 'Spot',
+            3 => 'Matrix',
+            4 => 'Highlight-weighted',
+        },
+    },
+);
+
+# color correction for the spectral transmission of the lens (ref 40)
+%Image::ExifTool::Nikon::LensColorInfo = (
+    %binaryDataAttrs,
+    GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
+    DATAMEMBER => [ 4 ],
+    0 => {
+        Name => 'LensColorInfoVersion',
+        Format => 'string[4]',
+        Writable => 0,
+    },
+    4 => {
+        Name => 'LensColorCorrection',
+        RawConv => '$$self{LensColorCorr} = $val',
+        PrintConv => \%noYes, # (Yes if transmission data was supplied by lens)
+    },
+    8 => {
+        Name => 'LensColorCorrectionFactors', # (red and blue? relative to green)
+        Condition => '$$self{LensColorCorr}',
+        Format => 'int16u[2]',
+        ValueConv => 'join " ", map { $_ / 0x8000 } split " ", $val',
+        ValueConvInv => 'join " ", map { int($_ * 0x8000 + 0.5) } split " ", $val',
+    },
+);
+
+# history of the last 5 camera errors, most recent first (ref 40)
+%Image::ExifTool::Nikon::ErrorHistory = (
+    %binaryDataAttrs,
+    GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
+    NOTES => 'The last 5 errors logged by the camera, with the most recent first.',
+    0 => {
+        Name => 'ErrorHistoryVersion',
+        Format => 'string[4]',
+        Writable => 0,
+    },
+    # 0x08 - string[4]: "0100"
+    # 0x0c - int32u: 9=Z8, 12=Z6III
+    # 0x10 - string[4]: firmware version
+    # 0x14 - int32u: 5 (number of entries)
+    0x18 => { Name => 'ErrorCode1', %errorCode },
+    0x1a => { Name => 'ErrorBatteryVoltage1', %errorVoltage },
+    0x1c => { Name => 'ErrorTime1', %errorTime },
+    0x20 => { Name => 'ErrorShutterCount1', %errorCount },
+    0x24 => { Name => 'ErrorCode2', %errorCode },
+    0x26 => { Name => 'ErrorBatteryVoltage2', %errorVoltage },
+    0x28 => { Name => 'ErrorTime2', %errorTime },
+    0x2c => { Name => 'ErrorShutterCount2', %errorCount },
+    0x30 => { Name => 'ErrorCode3', %errorCode },
+    0x32 => { Name => 'ErrorBatteryVoltage3', %errorVoltage },
+    0x34 => { Name => 'ErrorTime3', %errorTime },
+    0x38 => { Name => 'ErrorShutterCount3', %errorCount },
+    0x3c => { Name => 'ErrorCode4', %errorCode },
+    0x3e => { Name => 'ErrorBatteryVoltage4', %errorVoltage },
+    0x40 => { Name => 'ErrorTime4', %errorTime },
+    0x44 => { Name => 'ErrorShutterCount4', %errorCount },
+    0x48 => { Name => 'ErrorCode5', %errorCode },
+    0x4a => { Name => 'ErrorBatteryVoltage5', %errorVoltage },
+    0x4c => { Name => 'ErrorTime5', %errorTime },
+    0x50 => { Name => 'ErrorShutterCount5', %errorCount },
+);
+
+# diffraction compensation (ref 40)
+%Image::ExifTool::Nikon::DiffractionInfo = (
+    %binaryDataAttrs,
+    GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
+    0 => {
+        Name => 'DiffractionInfoVersion',
+        Format => 'string[4]',
+        Writable => 0,
+    },
+    4 => { # (always Off for RAW video, regardless of menu setting)
+        Name => 'DiffractionCompensation',
+        PrintConv => \%offOn,
+    },
+);
+
+# skin softening (ref 40)
+%Image::ExifTool::Nikon::SkinSofteningInfo = (
+    %binaryDataAttrs,
+    GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
+    0 => {
+        Name => 'SkinSofteningInfoVersion',
+        Format => 'string[4]',
+        Writable => 0,
+    },
+    4 => {
+        Name => 'SkinSoftening',
+        PrintConv => {
+            0 => 'Off',
+            1 => 'Low',
+            2 => 'Normal',
+            3 => 'High',
+        },
+    },
+    # 5 - int8u: 1 if a face was found?
+);
+
+# portrait impression balance (ref 40)
+%Image::ExifTool::Nikon::PortraitImpressionInfo = (
+    %binaryDataAttrs,
+    GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
+    0 => {
+        Name => 'PortraitImpressionInfoVersion',
+        Format => 'string[4]',
+        Writable => 0,
+    },
+    4 => {
+        Name => 'PortraitImpressionBalance',
+        PrintConv => \%portraitImpressionBalanceZ8,
+    },
+    5 => {
+        Name => 'PortraitImpressionHue',
+        RawConv => '$val == 255 ? undef : $val',
+        RawConvInv => '$val',
+        ValueConv => '($val - 128) / 4',
+        ValueConvInv => '$val * 4 + 128',
+        PrintConv => '$val > 0 ? "+$val" : $val',
+        PrintConvInv => '$val + 0',
+    },
+    7 => {
+        Name => 'PortraitImpressionBrightness',
+        RawConv => '$val == 255 ? undef : $val',
+        RawConvInv => '$val',
+        ValueConv => '($val - 128) / 4',
+        ValueConvInv => '$val * 4 + 128',
+        PrintConv => '$val > 0 ? "+$val" : $val',
+        PrintConvInv => '$val + 0',
+    },
+);
+
+# flicker reduction (ref 40)
+%Image::ExifTool::Nikon::FlickerInfo = (
+    %binaryDataAttrs,
+    GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
+    0 => {
+        Name => 'FlickerInfoVersion',
+        Format => 'string[4]',
+        Writable => 0,
+    },
+    4 => {
+        Name => 'HighFrequencyFlickerReduction',
+        PrintConv => \%offOn,
+    },
+);
+
+# subject detection (Z6III firmware 2.0, ref 40)
+%Image::ExifTool::Nikon::SubjectDetectionInfo = (
+    %binaryDataAttrs,
+    GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
+    0 => {
+        Name => 'SubjectDetectionInfoVersion',
+        Format => 'string[4]',
+        Writable => 0,
+    },
+    4 => {
+        Name => 'SubjectDetectionUsed', # (as applied, may differ from SubjectDetection setting)
+        PrintConv => {
+            1 => 'Off',
+            2 => 'Auto',
+            3 => 'People',
+            4 => 'Animals',
+            5 => 'Vehicles',
+            6 => 'Birds',
+            7 => 'Airplanes',
+        },
+    },
+);
+
+# native ISO range for the current tone mode (ref 40)
+%Image::ExifTool::Nikon::NativeISOInfo = (
+    %binaryDataAttrs,
+    GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
+    0 => {
+        Name => 'NativeISOMin',
+        Priority => 0,
+        ValueConv => '100*exp(($val/12-5)*log(2))',
+        ValueConvInv => '(log($val/100)/log(2)+5)*12',
+        PrintConv => 'int($val + 0.5)',
+        PrintConvInv => '$val',
+    },
+    4 => {
+        Name => 'NativeISOMax',
+        Priority => 0,
+        ValueConv => '100*exp(($val/12-5)*log(2))',
+        ValueConvInv => '(log($val/100)/log(2)+5)*12',
+        PrintConv => 'int($val + 0.5)',
+        PrintConvInv => '$val',
+    },
+);
+
+# High Efficiency NEF information (ref 40)
+%Image::ExifTool::Nikon::HEInfo = (
+    %binaryDataAttrs,
+    GROUPS => { 0 => 'MakerNotes', 2 => 'Image' },
+    0 => {
+        Name => 'HEInfoVersion',
+        Format => 'string[4]',
+    },
+    4 => {
+        Name => 'HEStripByteCount', # (0 if not HE or HE*)
+        Format => 'int32u',
+    },
+    8 => {
+        Name => 'HighEfficiency', # (HE or HE*)
+        PrintConv => { 0 => 'No', 1 => 'Yes' },
+    },
+);
+
+# AF custom settings (Z6III, ref 40)
+%Image::ExifTool::Nikon::AFCustomInfo = (
+    %binaryDataAttrs,
+    GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
+    0 => {
+        Name => 'AFCustomInfoVersion',
+        Format => 'string[4]',
+    },
+    4 => {
+        Name => 'AF-SPrioritySelection',
+        PrintConv => {
+            1 => 'Release',
+            2 => 'Focus',
+        },
+    },
+    5 => {
+        Name => 'AF-CPrioritySelection',
+        PrintConv => {
+            1 => 'Release',
+            2 => 'Focus',
+            4 => 'Release + Focus',
+        },
+    },
+    6 => {
+        Name => 'BlockShotAFResponse',
+        PrintConv => {
+            1 => '1 (Quick)',
+            2 => '2',
+            3 => '3 (Normal)',
+            4 => '4',
+            5 => '5 (Delayed)',
+        },
+    },
 );
 
 # Z-series distortion correction information (ref 28)
@@ -12541,6 +13291,7 @@ my %nikonFocalConversions = (
 # WarpRectilinear cx = 0.5 + x/width, cy = 0.5 + y/height from these values
 %Image::ExifTool::Nikon::OpticalCenterShift = (
     %binaryDataAttrs,
+    WRITABLE => 0,
     GROUPS => { 0 => 'MakerNotes', 2 => 'Camera' },
     0 => {
         Name => 'OpticalCenterShiftVersion',
@@ -12548,11 +13299,13 @@ my %nikonFocalConversions = (
     },
     0x04 => {
         Name => 'OpticalCenterShiftX',       # pixels of the active image area
-        Format => 'rational64s',             # den is always 256
+        Condition => '$$valPt !~ /^....\0\0\0\0/s',
+        Format => 'rational64s',             # valid den is always 256
         PrintConv => 'sprintf("%.3f",$val)',
     },
     0x0c => {
         Name => 'OpticalCenterShiftY',
+        Condition => '$$valPt !~ /^....\0\0\0\0/s',
         Format => 'rational64s',
         PrintConv => 'sprintf("%.3f",$val)',
     },
@@ -12856,7 +13609,7 @@ my %nikonFocalConversions = (
         Binary => 1,
         RawConv => 'length $val ? $val : undef',
     },
-    NCM2 => { #PH (guess - have only seen 0 bytes)
+    NCM2 => { #PH/40 (1920x1080, or 0 bytes if PreviewImage isn't larger than this)
         Name => 'PreviewImage2',
         Groups => { 2 => 'Preview' },
         Format => 'undef',
@@ -12883,7 +13636,7 @@ my %nikonFocalConversions = (
         videos from some Nikon cameras.
     },
     0x01 => 'Make',
-    0x02 => 'Model',
+    0x02 => { Name => 'Model', RawConv => '$$self{Model} = $val' },
     0x03 => 'Software',
     0x11 => {
         Name => 'CreateDate', #(guess, but matches QuickTime CreateDate)
@@ -12891,7 +13644,7 @@ my %nikonFocalConversions = (
         PrintConv => '$self->ConvertDateTime($val)',
     },
     0x12 => {
-        Name => 'DateTimeOriginal', #(guess, but time is 1 sec before tag 0x11)
+        Name => 'DateTimeOriginal', #(1 sec before tag 0x11 for some models, same for Z6III)
         Description => 'Date/Time Original',
         Groups => { 2 => 'Time' },
         PrintConv => '$self->ConvertDateTime($val)',
@@ -12908,13 +13661,28 @@ my %nikonFocalConversions = (
         Groups => { 2 => 'Video' },
         PrintConv => 'int($val * 1000 + 0.5) / 1000',
     },
-    # 0x17 - rational62u: same value as FrameRate
+    0x17 => { #40 (same as FrameRate unless played back at a different rate)
+        Name => 'CaptureFrameRate',
+        Groups => { 2 => 'Video' },
+        PrintConv => 'int($val * 1000 + 0.5) / 1000',
+    },
     # 0x18 - int16u: 1, 2
     0x19 => {
         Name => 'TimeZone',
         Groups => { 2 => 'Time' },
     },
-    # 0x21 - int16u: 1, 2
+    0x21 => { #40 (Z6III)
+        Name => 'VideoCodec',
+        Groups => { 2 => 'Video' },
+        PrintConv => {
+            # 1 - seen in older models
+            2 => 'H.264',
+            3 => 'H.265',
+            17 => 'ProRes 422',
+            33 => 'ProRes RAW',
+            49 => 'N-RAW',
+        },
+    },
     0x22 => {
         Name => 'FrameWidth',
         Groups => { 2 => 'Video' },
@@ -12923,8 +13691,38 @@ my %nikonFocalConversions = (
         Name => 'FrameHeight',
         Groups => { 2 => 'Video' },
     },
-    # 0x24 - int16u: 1, 2
-    # 0x31 - int16u: 0, 1, 2
+    0x24 => { #40 (only distinguishes quality settings for N-RAW)
+        Name => 'VideoQuality',
+        Groups => { 2 => 'Video' },
+        PrintConv => {
+            0 => 'n/a', # (ProRes)
+            1 => 'High',
+            2 => 'Normal',
+        },
+    },
+    0x25 => { #40 (Z6III)
+        Name => 'VideoBitDepth',
+        Groups => { 2 => 'Video' },
+    },
+    0x26 => { #40 (Z6III)
+        Name => 'ToneMode',
+        Groups => { 2 => 'Video' },
+        PrintConv => {
+            1 => 'SDR',
+            2 => 'N-Log',
+            3 => 'HLG',
+        },
+    },
+    0x31 => { #40
+        Name => 'AudioCodec',
+        Groups => { 2 => 'Audio' },
+        PrintConv => {
+            0 => 'None',
+            1 => 'Linear PCM',
+            2 => 'AAC',
+            3 => 'Linear PCM 32-bit float', #PH
+        },
+    },
     0x32 => { #(guess)
         Name => 'AudioChannels',
         Groups => { 2 => 'Audio' },
@@ -12937,8 +13735,8 @@ my %nikonFocalConversions = (
         Name => 'AudioSampleRate',
         Groups => { 2 => 'Audio' },
     },
-    # 0x101 - int16u[4]: "160 120 1280 720", "160 120 3840 2160"
-    # 0x102 - int16u[8]: "640 360 0 0 0 0 0 0", "640 360 1920 1080 0 0 0 0"
+    # 0x101 - int16u[4]: width/height of ThumbnailImage and PreviewImage: "160 120 1280 720", "160 120 3840 2160"
+    # 0x102 - int16u[8]: width/height of PreviewImage1 and PreviewImage2: "640 360 0 0 0 0 0 0", "640 360 1920 1080 0 0 0 0"
     0x1001 => { #forum18025
         Name => 'Rating',
         Notes => '0 to 5 stars',
@@ -12954,7 +13752,46 @@ my %nikonFocalConversions = (
         Name => 'ElectronicVR',
         PrintConv => \%offOn,
     },
-    # 0x1014 - int16u: 1
+    # 0x1014 - int16u: 1 (17 or 18 for time-lapse movies?)
+    0x1015 => { #40 (non-zero only in the MP4 proxy of a RAW video)
+        Name => 'ProxyMasterInfo',
+        Groups => { 2 => 'Video' },
+        Notes => q{
+            6 values: 1=proxy, and the VideoCodec, VideoQuality, VideoBitDepth, width and
+            height of the RAW video
+        },
+        RawConv => '$val =~ /^0 0 / ? undef : $val',
+    },
+    # 0x1016 - int16u: 0 (extended oversampling?)
+    0x1017 => { #40 (N-RAW only)
+        Name => 'ColorTemperature',
+        RawConv => '$val || undef',
+    },
+    # 0x1018 - undef[180]: N-RAW white balance table, 10 x { int16u Kelvin, rational64u red, rational64u blue }
+    # 0x1019 - int16u: 0
+    0x101a => { #40 (Z6III)
+        Name => 'MovieAFSpeed',
+        PrintConv => '$val > 0 ? "+$val" : $val',
+    },
+    0x101b => { #40 (Z6III)
+        Name => 'MovieAFSpeedApply',
+        PrintConv => {
+            1 => 'Always',
+            2 => 'Only During Recording',
+        },
+    },
+    0x101c => { #40 (Z6III)
+        Name => 'MovieAFTrackingSensitivity',
+        PrintConv => {
+            1 => '1 (High)',
+            2 => '2',
+            3 => '3',
+            4 => '4 (Normal)',
+            5 => '5',
+            6 => '6',
+            7 => '7 (Low)',
+        },
+    },
     # 0x1021 - int32u[32]: all zeros
 #
 # 0x110**** tags correspond to 0x**** tags in Exif::Main
@@ -12982,6 +13819,7 @@ my %nikonFocalConversions = (
           # 9 => 'Bulb', # (non-standard Canon value)
         },
     },
+    0x1108832 => 'RecommendedExposureIndex', #40
     0x1109204 => {
         Name => 'ExposureCompensation',
         PrintConv => 'Image::ExifTool::Exif::PrintFraction($val)',
@@ -13110,13 +13948,18 @@ my %nikonFocalConversions = (
         PrintConv => '$_=$val;s/^(\d{2})/$1\./;s/^0//;$_',
     },
     0x2000005 => 'WhiteBalance',
-    0x2000007 => { Name => 'FocusMode',    Writable => 'string' }, #34
+    0x2000007 => { Name => 'FocusMode',    Writable => 'string', RawConv => '$$self{FocusMode} = $val' }, #34
     0x200000b => 'WhiteBalanceFineTune',
     0x200001b => {
         Name => 'CropHiSpeed',
         Writable => 'int16u',
         Count => 7,
         PrintConv => \%cropHiSpeed,
+    },
+    0x200001c => { #28/40
+        Name => 'ExposureTuning',
+        ValueConv => 'my ($a,$b,$c)=unpack("c3",$val); $c ? $a*($b/$c) : 0',
+        PrintConv => 'Image::ExifTool::Exif::PrintFraction($val)',
     },
     0x200001e => {
         Name => 'ColorSpace',
@@ -13196,6 +14039,10 @@ my %nikonFocalConversions = (
             5 => 'High',
         },
     },
+    0x200002b => { #PH/40
+        Name => 'DistortInfo',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::DistortInfo' },
+    },
     0x200002c => {
         Name => 'UnknownInfo',
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::UnknownInfo' },
@@ -13211,14 +14058,43 @@ my %nikonFocalConversions = (
     },
     0x200003f => 'WhiteBalanceFineTune',
     # 0x200003f - rational64s[2]: "0 0"
-    # 0x2000042 - undef[6]: "0100\x03\0"
+    0x2000042 => { #40
+        Name => 'MeteringInfo',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::MeteringInfo' },
+    },
     # 0x2000043 - undef[12]: all zeros
-    # 0x200004d - undef[84]: "0100\0\0\0\0x020100\0\0\0\x010100\0\0\0\x05\0\0\..."
+    0x2000047 => { #40
+        Name => 'LensColorInfo',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::LensColorInfo' },
+    },
+    0x200004d => { #40
+        Name => 'ErrorHistory',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::ErrorHistory' },
+    },
     0x200004e => {
         Name => 'NikonSettings',
         SubDirectory => { TagTable => 'Image::ExifTool::NikonSettings::Main' },
     },
-    # 0x2000055 - undef[8]: "0100\x01\0\0\0"
+    0x2000055 => { #40
+        Name => 'DiffractionInfo',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::DiffractionInfo' },
+    },
+    0x2000057 => { #40
+        Name => 'SkinSofteningInfo',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::SkinSofteningInfo' },
+    },
+    0x200005a => { #40
+        Name => 'PortraitImpressionInfo',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::PortraitImpressionInfo' },
+    },
+    0x200005d => { #40
+        Name => 'FlickerInfo',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::FlickerInfo' },
+    },
+    0x2000060 => { #40
+        Name => 'SubjectDetectionInfo',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::SubjectDetectionInfo' },
+    },
     0x2000083 => {
         Name => 'LensType',
         # credit to Tom Christiansen (ref 7) for figuring this out...
@@ -13256,6 +14132,20 @@ my %nikonFocalConversions = (
             8 => 'Fired, Commander Mode',
             9 => 'Fired, TTL Mode',
             18 => 'LED Light', #G.F. (movie LED light)
+        },
+    },
+    0x200008b => { #8/40
+        Name => 'LensFStops',
+        ValueConv => 'my ($a,$b,$c)=unpack("C3",$val); $c ? $a*($b/$c) : 0',
+        PrintConv => 'sprintf("%.2f", $val)',
+    },
+    0x2000091 => { #28/40
+        Name => 'ShotInfoZ6III',
+        Condition => '$$valPt =~ /^0809/',
+        SubDirectory => {
+            TagTable => 'Image::ExifTool::Nikon::ShotInfoZ6III',
+            DecryptStart => 4,
+            ByteOrder => 'LittleEndian',
         },
     },
     0x2000098 => [
@@ -13395,6 +14285,16 @@ my %nikonFocalConversions = (
             6 => 'High',
         },
     },
+    0x20000b6 => { #PH/40
+        Name => 'PowerUpTime',
+        Groups => { 2 => 'Time' },
+        Notes => 'date/time when camera was last powered up',
+        RawConv => q{
+            return $val if length $val < 7;
+            return sprintf('%.4d:%.2d:%.2d %.2d:%.2d:%.2d', unpack('nC5', $val));
+        },
+        PrintConv => '$self->ConvertDateTime($val)',
+    },
     0x20000b7 => [{
         Name => 'AFInfo2',
         #  LiveView-enabled DSLRs introduced starting in 2007 (D3/D300)
@@ -13422,11 +14322,19 @@ my %nikonFocalConversions = (
         Condition => '$$valPt =~ /^040[012]/',
         SubDirectory => { TagTable => 'Image::ExifTool::Nikon::AFInfo2V0400' },
     }],
+    0x20000b9 => { #28/40
+        Name => 'AFTune',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::AFTune' },
+    },
     # 0x20000c0 - undef[8]:
     #    34 01 0c 00 90 01 0c 00
     #    34 01 0c 00 9c 01 0c 00
     #    3c 01 0c 00 9c 01 0c 00
     #    3c 01 0c 00 a8 01 0c 00
+    0x20000c0 => { #40
+        Name => 'NativeISOInfo',
+        SubDirectory => { TagTable => 'Image::ExifTool::Nikon::NativeISOInfo' },
+    },
     0x20000c3 => {
         Name => 'BarometerInfo',
         SubDirectory => {

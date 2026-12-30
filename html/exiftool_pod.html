@@ -523,7 +523,7 @@ exiftool -common -csv dir &gt; out.csv
 # update metadata for all images in a directory from CSV file
 exiftool -csv=a.csv dir</code></pre>
 
-<p>When importing, empty values are ignored unless the <b>-f</b> option is used and the API MissingTagValue is set to an empty string (in which case the tag is deleted). Also, FileName and Directory columns are ignored if they exist (ie. ExifTool will not attempt to write these tags with a CSV import), but all other columns are imported. To force a tag to be deleted, use the <b>-f</b> option and set the value to &quot;-&quot; in the CSV file (or to the MissingTagValue if this API option was used). Multiple databases may be imported in a single command.</p>
+<p>When importing, empty values are ignored unless the <b>-f</b> option is used and the API MissingTagValue is set to an empty string (in which case the tag is deleted). Also, any columns named FileName, Directory, SymLink or Hardlink are ignored if they exist (ie. ExifTool will not attempt to write these tags with a CSV import), but all other columns are imported. To force a tag to be deleted, use the <b>-f</b> option and set the value to &quot;-&quot; in the CSV file (or to the MissingTagValue if this API option was used). Multiple databases may be imported in a single command.</p>
 
 <p>Specific tags may be imported from the CSV database by adding <b>-</b><i>TAG</i> options to the command after <b>-csv=</b><i>CSVFILE</i>, or excluded with <b>--</b><i>TAG</i>, with exclusions taking priority. Group names and wildcards in tag names are allowed, but the group name must match exactly the group in the CSV file (eg. a <code>XMP-dc:Subject</code> column in the CSV file won&#39;t match <code>-XMP:Subject</code> on the command line. Also, tags from the CSV may be redirected and written to different tags in the target file with support for advanced-formatting expressions using the same syntax as the <b>-tagsFromFile</b> feature. If no tags are specified, then all tags except FileName, Directory and excluded tags are imported (in the same order as the database entries).</p>
 
@@ -621,7 +621,7 @@ exiftool -csv=a.csv dir</code></pre>
 
 <p>If <i>JSONFILE</i> is specified, the JSON file is imported and the tag definitions from the JSON are used to set tag values on a per-file basis for each file specified on the command line. A special &quot;SourceFile&quot; entry in each JSON object associates the information with a specific target file. An object with a missing SourceFile or a SourceFile of &quot;*&quot; defines default tags for all target files which are combined with any tags specified for the specific SourceFile processed. The imported JSON file must have the same format as the exported JSON files with the exception that options exporting JSON objects instead of simple values are not compatible with the import file format (ie. export with <b>-D</b>, <b>-H</b>, <b>-l</b>, or <b>-T</b> is not compatible, and use <b>-G</b> instead of <b>-g</b>). Additionally, tag names in the input JSON file may be suffixed with a <code>#</code> to disable print conversion.</p>
 
-<p>Specific tags may be imported from the JSON database by adding <b>-</b><i>TAG</i> options to the command after <b>-j=</b><i>JSONFILE</i>, or excluded with <b>--</b><i>TAG</i>, with exclusions taking priority. Group names and wildcards in tag names are allowed, but the group name must match exactly the group in the JSON file (eg. a <code>XMP-dc:Subject</code> entry in the JSON file won&#39;t match <code>-XMP:Subject</code> on the command line. Also, tags from JSON may be redirected and written to different tags in the target file with support for advanced-formatting expressions using the same syntax as the <b>-tagsFromFile</b> feature. If no tags are specified, then all tags except FileName, Directory and excluded tags are imported (in the same order as the database entries).</p>
+<p>Specific tags may be imported from the JSON database by adding <b>-</b><i>TAG</i> options to the command after <b>-j=</b><i>JSONFILE</i>, or excluded with <b>--</b><i>TAG</i>, with exclusions taking priority. Group names and wildcards in tag names are allowed, but the group name must match exactly the group in the JSON file (eg. a <code>XMP-dc:Subject</code> entry in the JSON file won&#39;t match <code>-XMP:Subject</code> on the command line. Also, tags from JSON may be redirected and written to different tags in the target file with support for advanced-formatting expressions using the same syntax as the <b>-tagsFromFile</b> feature. If no tags are specified, then all tags except FileName, Directory, SymLink, HardLink and excluded tags are imported (in the same order as the database entries).</p>
 
 <p>Unlike CSV import, empty values are not ignored, and will cause an empty value to be written if supported by the specific metadata type. Tags are deleted by using the <b>-f</b> option and setting the tag value to &quot;-&quot; (or to the MissingTagValue setting if this API option was used). Importing with <b>-j</b>+=<i>JSONFILE</i> causes new values to be added to existing lists in the target file.</p>
 
@@ -722,14 +722,14 @@ File: $FileName - $DateTimeOriginal
 
 <p>produces output like this:</p>
 
-<pre><code>-- Generated by ExifTool 13.71 --
+<pre><code>-- Generated by ExifTool 13.72 --
 File: a.jpg - 2003:10:31 15:44:19
 (f/5.6, 1/60s, ISO 100)
 File: b.jpg - 2006:05:23 11:57:38
 (f/8.0, 1/13s, ISO 100)
 -- end --</code></pre>
 
-<p>The values of List-type tags with multiple items, Shortcut tags representing multiple tags, and matching tags when the <code>All</code> group is specified are joined according the <b>-sep</b> option setting when interpolated in the string. (Note that when <code>All</code> is used as a group name, dupicate tags are included regardless of the Duplicates option setting.) When <code>All</code> is used as a tag name, a value of 1 is returned if any tag exists in the specified group, or 0 otherwise (unless the <code>All</code> group is also specified, in which case the values of all matching tags are joined).</p>
+<p>The values of List-type tags with multiple items, Shortcut tags representing multiple tags, and matching tags when the <code>All</code> group is specified are joined according the <b>-sep</b> option setting when interpolated in the string. (Note that when <code>All</code> is used as a group name, duplicate tags are included regardless of the Duplicates option setting.) When <code>All</code> is used as a tag name, a value of 1 is returned if any tag exists in the specified group, or 0 otherwise (unless the <code>All</code> group is also specified, in which case the values of all matching tags are joined).</p>
 
 <p>The <b>-p</b> output iterates through the family 3 group names, with each sub-document producing additional output when combined with the <b>-ee</b> (ExtractEmbedded) option.</p>
 
